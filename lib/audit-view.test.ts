@@ -184,3 +184,44 @@ test("the public view has no dash punctuation and no essay leftovers", () => {
   }
   assert.equal(getCompanyRecord("inconnu"), null);
 });
+
+test("each audit closes with four to six next steps", () => {
+  const banned = /—|–| -- |invisible|dépannage|fusion|Jean-Jacques|Lourmel/i;
+  for (const audit of views.values()) {
+    assert.ok(audit.help.length >= 4 && audit.help.length <= 6, audit.slug);
+    for (const sentence of audit.help) {
+      assert.match(sentence, /vous|votre|Vos/i, `${audit.slug}: ${sentence}`);
+      assert.doesNotMatch(sentence, banned, sentence);
+      assert.equal(sentence.endsWith("."), true, sentence);
+      assert.equal((sentence.match(/\. [A-ZÀ-Ÿ]/g) ?? []).length, 0, sentence);
+    }
+    for (const engine of audit.engines) {
+      if (engine.id !== "claude") continue;
+      for (const question of engine.questions) {
+        assert.equal(question.line, "pas de réponse");
+      }
+    }
+  }
+
+  const master = view("master-renovation").help.join(" ");
+  assert.match(master, /robots\.txt/);
+  assert.match(master, /Gemini ne vous cite pas/);
+
+  const art = view("art-de-la-finition").help.join(" ");
+  assert.match(art, /1er les trois fois sur la salle de bain/);
+  assert.match(art, /73 avis/);
+
+  const ha = view("ha-services").help.join(" ");
+  assert.match(ha, /4 fois sur 5/);
+  assert.match(ha, /vous n’avez pas de rang/);
+
+  const habiteum = view("habiteum").help.join(" ");
+  assert.match(habiteum, /10 rue Galilée/);
+  assert.match(habiteum, /45 avenue Victor Hugo/);
+  assert.match(habiteum, /qui sort en premier/);
+  assert.match(habiteum, /une fois sur cinq/);
+
+  const serrero = view("serrero").help.join(" ");
+  assert.match(serrero, /Gemini et Perplexity vous placent 1er/);
+  assert.match(serrero, /où Gemini ne vous nomme pas/);
+});

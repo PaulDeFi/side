@@ -107,6 +107,21 @@ export function AuditReport({ audit }: AuditReportProps) {
           <p className="mt-6 text-sm text-muted-foreground">{audit.onceLine}</p>
         ) : null}
       </section>
+
+      {audit.help.length > 0 ? (
+        <section aria-labelledby="help">
+          <h2 id="help" className="font-serif text-3xl tracking-tight">
+            Comment les aider
+          </h2>
+          <div className="mt-4 flex max-w-3xl flex-col gap-3">
+            {audit.help.map((sentence) => (
+              <p key={sentence} className="leading-relaxed">
+                {sentence}
+              </p>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }

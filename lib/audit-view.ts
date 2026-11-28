@@ -46,6 +46,7 @@ export type AuditView = {
   readonly email: string;
   readonly rating: string;
   readonly finding: string | null;
+  readonly help: readonly string[];
   readonly result: string;
   readonly questions: readonly { readonly index: number; readonly text: string }[];
   readonly engines: readonly EngineView[];
@@ -81,6 +82,7 @@ export function buildAuditView(record: CompanyRecord): AuditView {
     email: record.email,
     rating: record.rating,
     finding: record.finding,
+    help: record.help,
     result: engines.map((engine) => engineSentence(record, engine.id)).join(" "),
     questions: record.questions.map((question, index) => ({
       index: index + 1,
