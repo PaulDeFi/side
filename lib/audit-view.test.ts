@@ -185,10 +185,26 @@ test("the public view has no dash punctuation and no essay leftovers", () => {
   assert.equal(getCompanyRecord("inconnu"), null);
 });
 
-test("each audit closes with four to six next steps", () => {
+test("each audit closes with the recorded steps, then five ways to fix", () => {
   const banned = /—|–| -- |invisible|dépannage|fusion|Jean-Jacques|Lourmel/i;
+  const report = fs.readFileSync(
+    path.join(process.cwd(), "components/audit-report.tsx"),
+    "utf8",
+  );
+  assert.match(report, /Comment fixer \?/);
+  assert.doesNotMatch(report, /Comment les aider/);
   for (const audit of views.values()) {
-    assert.ok(audit.help.length >= 4 && audit.help.length <= 6, audit.slug);
+    assert.ok(audit.help.length >= 10 && audit.help.length <= 11, audit.slug);
+    const technical = audit.help.slice(-5);
+    assert.equal(technical.length, 5, audit.slug);
+    assert.match(technical[0] ?? "", /sans promesse de place sur Google/);
+    assert.match(technical[2] ?? "", /Domain Rating/);
+    assert.doesNotMatch(technical[2] ?? "", /Domain Rating\s*\d|\bDR\s*\d/i);
+    assert.match(technical[3] ?? "", /chatgpt\.com/);
+    assert.match(technical[3] ?? "", /gemini\.google\.com/);
+    assert.match(technical[3] ?? "", /perplexity\.ai/);
+    assert.match(technical[4] ?? "", /Comment nous avez-vous connu/);
+    assert.match(technical[4] ?? "", /en option/);
     for (const sentence of audit.help) {
       assert.match(sentence, /vous|votre|Vos/i, `${audit.slug}: ${sentence}`);
       assert.doesNotMatch(sentence, banned, sentence);
@@ -224,4 +240,22 @@ test("each audit closes with four to six next steps", () => {
   const serrero = view("serrero").help.join(" ");
   assert.match(serrero, /Gemini et Perplexity vous placent 1er/);
   assert.match(serrero, /où Gemini ne vous nomme pas/);
+
+  assert.match(
+    view("master-renovation").help.at(-4) ?? "",
+    /à commencer par renovation-ici\.fr et les pages de Laque & Renov\./,
+  );
+  assert.match(
+    view("art-de-la-finition").help.at(-4) ?? "",
+    /à commencer par renovation-ici\.fr\./,
+  );
+  assert.match(
+    view("ha-services").help.at(-4) ?? "",
+    /à commencer par renovation-ici\.fr\./,
+  );
+  assert.match(
+    view("habiteum").help.at(-4) ?? "",
+    /à commencer par renovation-ici\.fr et meilleursdeparis\.com\./,
+  );
+  assert.doesNotMatch(view("serrero").help.at(-4) ?? "", /\.(fr|com|ai)\b/);
 });

@@ -35,6 +35,19 @@ export type CompanyRecord = {
   readonly passes: readonly RecordedPass[];
 };
 
+function technicalHelp(sources: string | null): readonly string[] {
+  const links = sources
+    ? `Obtenez des liens vers votre site depuis les annuaires et les pages que cet audit cite déjà comme sources, à commencer par ${sources}.`
+    : "Obtenez des liens vers votre site depuis les annuaires et les pages que cet audit cite déjà comme sources.";
+  return [
+    "Publiez sur votre site quelques pages que les moteurs cherchent déjà : une page par prestation et par ville, plus deux ou trois articles qui répondent aux questions exactes de cet audit, sans promesse de place sur Google.",
+    links,
+    "Suivez votre Domain Rating dans le temps : cette mesure s’observe, elle ne se promet pas.",
+    "Comptez chaque mois vos apparitions sur ces trois mêmes questions, et les visites venues de chatgpt.com, gemini.google.com et perplexity.ai.",
+    "Ajoutez au formulaire de devis le champ « Comment nous avez-vous connu ? », avec, en option, un numéro de suivi des appels.",
+  ];
+}
+
 const master: CompanyRecord = {
   slug: "master-renovation",
   name: "Master Rénovation",
@@ -51,6 +64,7 @@ const master: CompanyRecord = {
     "Publiez une page salle de bain et une page appartement à Boulogne-Billancourt, avec l’adresse, le téléphone et les 41 avis, pour les cinq réponses où Gemini ne vous cite pas.",
     "Ajoutez sur le site de quoi répondre à « meilleur rénovateur » et à une rénovation d’appartement : Perplexity vous cite en 2e sur la salle de bain, avec masterrenovation92.fr, et ne vous nomme pas sur ces deux questions, où Italy Renovation est 1er.",
     "Vérifiez renovation-ici.fr et les pages de Laque & Renov, cité 10 fois avec un meilleur rang 1er : au premier passage, ChatGPT vous place 1er mais le lien montré est renovation-ici.fr, pas votre site.",
+    ...technicalHelp("renovation-ici.fr et les pages de Laque & Renov"),
   ],
   selfNames: ["Master Rénovation"],
   questions: [
@@ -260,6 +274,7 @@ const art: CompanyRecord = {
     "Publiez sur lartdelafinition.fr une page de rénovation de salle de bain dans le 14e, avec l’adresse, le téléphone et des réalisations : Gemini et Perplexity ne vous citent pas, et ils nomment Haussmann Renov, INTI Rénovation et ATG Services.",
     "Vérifiez le classement renovation-ici.fr du 14e, le lien montré les trois fois où ChatGPT vous place 1er sur la salle de bain.",
     "Écrivez sur le site une réponse à « Meilleur rénovateur Paris 14 » et à la rénovation d’appartement : ChatGPT ne vous y nomme pas, alors qu’il vous place 1er sur la salle de bain.",
+    ...technicalHelp("renovation-ici.fr"),
   ],
   selfNames: ["L'art de la Finition"],
   questions: [
@@ -481,6 +496,7 @@ const ha: CompanyRecord = {
     "Ajoutez une réponse à « Meilleur rénovateur Paris 15 » : ChatGPT ne vous y nomme pas, alors qu’il vous cite sur la salle de bain, au mieux en 3e.",
     "Vérifiez votre fiche et le classement du 15e sur renovation-ici.fr, pages que ChatGPT consulte sur les trois passes de la salle de bain.",
     "Sur les quatre questions posées ensuite, vous n’avez pas de rang : comparez votre page à celles de Watt Plus Père & Fils et de San Marco, qui ouvrent ces listes.",
+    ...technicalHelp("renovation-ici.fr"),
   ],
   selfNames: ["HA Services"],
   questions: [
@@ -686,6 +702,7 @@ const habiteum: CompanyRecord = {
     "Reprenez sur ces annuaires la formulation « Rénovation haut de gamme à Paris 16e, qui sort en premier ? », où ChatGPT vous place 1er, et ne la confondez pas avec « Haut de gamme, Paris 16e », où cette page ne vous nomme pas.",
     "Indiquez sur le site le siège au 10 rue Galilée, le rôle du 28 cours Albert 1er et celui de Lyon : Gemini vous place 1er près de l’avenue Victor Hugo et écrit « 45 avenue Victor Hugo », ce qui est une observation, pas la cause.",
     "Laissez le robots.txt de votre site en l’état : il autorise déjà les robots, et la citation de ChatGPT s’appuie sur des annuaires.",
+    ...technicalHelp("renovation-ici.fr et meilleursdeparis.com"),
   ],
   selfNames: ["Habiteum"],
   questions: [
@@ -878,6 +895,7 @@ const serrero: CompanyRecord = {
     "Faites figurer sur la page salle de bain à Issy de quoi répondre à ChatGPT : il ne vous cite qu’une fois sur cinq, en 4e, et pas sur les quatre autres réponses de cette page.",
     "Ajoutez « Meilleur rénovateur à Issy » sur la page que Perplexity cite déjà pour l’appartement : il ne vous nomme pas sur cette question.",
     "Laissez le robots.txt de votre site tel quel : il n’interdit ni Google-Extended, ni GPTBot, ni PerplexityBot, ni ClaudeBot.",
+    ...technicalHelp(null),
   ],
   selfNames: ["Serrero"],
   questions: [

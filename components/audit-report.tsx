@@ -111,7 +111,7 @@ export function AuditReport({ audit }: AuditReportProps) {
       {audit.help.length > 0 ? (
         <section aria-labelledby="help">
           <h2 id="help" className="font-serif text-3xl tracking-tight">
-            Comment les aider
+            Comment fixer ?
           </h2>
           <div className="mt-4 flex max-w-3xl flex-col gap-3">
             {audit.help.map((sentence) => (
