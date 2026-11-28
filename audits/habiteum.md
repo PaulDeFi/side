@@ -107,7 +107,7 @@ Sur ces quinze réponses, Habiteum apparaît une fois sur cinq chez ChatGPT, en 
 
 Quatre autres questions ont été posées le même jour, une fois chacune. ChatGPT vous place premier à « Rénovation haut de gamme à Paris 16e, qui sort en premier ? », comme premier résultat des classements spécialisés. Gemini vous place premier pour un appartement à rénover près de l’avenue Victor Hugo, puis nomme Aurélia Rénovation, puis Square Rénovation. Cette réponse de Gemini écrit « 45 avenue Victor Hugo ». Vos mentions légales indiquent le 10 rue Galilée.
 
-Ce n’est pas un blocage du site. Le fichier robots.txt de habiteum.com laisse passer les robots. Le jour où ChatGPT vous cite, il s’appuie sur renovation-ici.fr et meilleursdeparis.com, et il vous associe à 70 avis, note 5,0, au 10 rue Galilée. C’est aussi ce que j’ai lu sur votre fiche Google et sur vos mentions légales, avec le 06 38 82 55 05 et contact@habiteum.com. La même page de mentions indique aussi le 28 cours Albert 1er, 75008, et le site pointe vers une adresse à Lyon.
+Ce n’est pas un blocage du site. Le fichier robots.txt de habiteum.com laisse passer les robots. Quand ChatGPT vous place deuxième, à « Meilleur rénovateur Paris 16 », il s’appuie sur renovation-ici.fr et meilleursdeparis.com, et il vous associe à 70 avis, note 5,0, au 10 rue Galilée. C’est aussi ce que j’ai lu sur votre fiche Google et sur vos mentions légales, avec le 06 38 82 55 05 et contact@habiteum.com. La même page de mentions indique aussi le 28 cours Albert 1er, 75008, et le site pointe vers une adresse à Lyon.
 
 Je peux vous montrer le détail des quinze réponses et des quatre questions suivantes.
 
@@ -142,7 +142,7 @@ Habiteum : 1er
 
 « 4. Intérieur Particulier, 5/5, 38 avis. »
 
-Ce « 63 avis » est celui du classement Meilleurs de Paris cité dans la réponse. La fiche Google ouverte le même jour affiche 70 avis. ChatGPT écrit aussi « 10 rue Galilée, Paris 16e ». Les pages citées sont meilleursdeparis.com, renovation-ici.fr, aureliarenovation.fr et du-cray.fr.
+Les pages citées sont meilleursdeparis.com, renovation-ici.fr, aureliarenovation.fr et du-cray.fr.
 
 **Gemini**
 
