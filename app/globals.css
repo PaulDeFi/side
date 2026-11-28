@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1c1917;
+  --primary: #ff511b;
+  --primary-foreground: #ffffff;
+  --muted: #f6f3f0;
+  --muted-foreground: #57534e;
+  --border: #e7e0da;
+  --card: #ffffff;
+  --ring: #ff511b;
+  --glow-coral: #fc7a5a;
+  --glow-peach: #ffccbe;
+  --glow-pink: #e8899f;
+  --glow-lavender: #d3a7da;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-outfit), sans-serif;
+  --font-serif: var(--font-fraunces), serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.home-wash {
+  background:
+    radial-gradient(ellipse 55% 70% at 0% 18%, var(--glow-peach) 0%, transparent 62%),
+    radial-gradient(ellipse 42% 60% at 100% 12%, var(--glow-coral) 0%, transparent 58%),
+    radial-gradient(ellipse 36% 46% at 92% 100%, var(--glow-lavender) 0%, transparent 60%),
+    radial-gradient(ellipse 48% 42% at 50% 28%, #ffffff 0%, #ffffff 46%, transparent 72%),
+    #ffffff;
+}
+
+.audit :is(h1, h2, h3) {
+  font-family: var(--font-serif), serif;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.audit h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.audit h2 {
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.audit h3 {
+  font-size: 1.125rem;
+  margin-top: 1.5rem;
+}
+
+.audit p,
+.audit li {
+  color: var(--foreground);
+  line-height: 1.6;
+}
+
+.audit p {
+  margin: 0.75rem 0;
+}
+
+.audit a {
+  color: var(--primary);
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
+
+.audit ul,
+.audit ol {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+
+.audit ul {
+  list-style: disc;
+}
+
+.audit ol {
+  list-style: decimal;
+}
+
+.audit li + li {
+  margin-top: 0.35rem;
+}
+
+.audit table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.audit th,
+.audit td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.audit th {
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.audit pre {
+  overflow-x: auto;
+  border-radius: 16px;
+  background: var(--muted);
+  padding: 1rem;
+  font-size: 0.875rem;
+}
+
+.audit code {
+  font-size: 0.875em;
+}
+
+.audit :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

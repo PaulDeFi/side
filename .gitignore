@@ -1,2 +1,6 @@
 # Local npm cache created under a literal ${userHome} directory. Not project source.
 ${userHome}/
+
+node_modules/
+.next/
+*.tsbuildinfo
