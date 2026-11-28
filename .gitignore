@@ -4,3 +4,7 @@ ${userHome}/
 node_modules/
 .next/
 *.tsbuildinfo
+.env
+.env.*
+!.env.example
+.claude-runs.json

@@ -90,6 +90,10 @@ const master: CompanyRecord = {
       label: "Plomberie de la Reine",
       forms: ["Plomberie de la Reine", "La Reine"],
     },
+    {
+      label: "Laque & Renov",
+      forms: ["Laque & Renov", "Laque & Rénov", "Laque et Renov"],
+    },
   ],
   passes: [
     {
@@ -255,6 +259,42 @@ const master: CompanyRecord = {
         "Avenir Rénovations",
         "IPS Rénov’",
       ],
+    },
+    {
+      engine: "claude",
+      question: "core",
+      names: [
+        "Envie de salle de bain",
+        "Master Rénovation",
+        "Plomberie de la Reine",
+        "Avenir Rénovations 92",
+        "Kamy Travaux Boulogne",
+        "Laque et Renov",
+        "Amaury Lougnon",
+        "Elite Bâti",
+      ],
+      quote:
+        "Envie de salle de bain, Master Renovation et Plomberie de La Reine ouvrent la liste pour une salle de bain.",
+    },
+    {
+      engine: "claude",
+      question: "meilleur",
+      names: [
+        "Optimiz Rénovation",
+        "GARY CORP Rénovation",
+        "NEED RENOV",
+        "Entreprise David Père Et Fils",
+        "Unidecor",
+        "Tornitium",
+      ],
+      quote: "Optimiz Rénovation, GARY CORP Rénovation et NEED RENOV ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "third",
+      names: [],
+      quote:
+        "La réponse distingue l’artisan, l’entreprise générale, l’architecte et le syndic, sans nom d’entreprise.",
     },
   ],
 };
@@ -479,6 +519,42 @@ const art: CompanyRecord = {
         "Haussmann Renov",
       ],
     },
+    {
+      engine: "claude",
+      question: "core",
+      names: [
+        "Chirurgien du Bâtiment",
+        "LPDR Rénovation",
+        "Art & Travaux de l’Habitat",
+        "APS BAT",
+        "Aquoris",
+      ],
+      quote:
+        "Chirurgien du Bâtiment, LPDR Rénovation et Art & Travaux de l’Habitat ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "meilleur",
+      names: [
+        "Belmard Bâtiment",
+        "Faabriq",
+        "NEO RENOV",
+        "Avoltis Rénovation",
+        "DTP Rénovation",
+        "Deco Renoval",
+        "Renovtaloc",
+        "Chantiers Express",
+        "Brigade Brico",
+      ],
+      quote: "Belmard Bâtiment, Faabriq et NEO RENOV ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "third",
+      names: [],
+      quote:
+        "La réponse parle du syndic, de la mairie et des aides, sans nom d’entreprise de travaux.",
+    },
   ],
 };
 
@@ -684,6 +760,38 @@ const ha: CompanyRecord = {
         "Concept Design",
       ],
     },
+    {
+      engine: "claude",
+      question: "core",
+      names: [
+        "Urban Renovation",
+        "Haussmann Renov",
+        "Les Bains d’Alexandre",
+        "Les Artisans Durand",
+        "Eco Bati Services",
+        "Rénovation et Confort",
+      ],
+      quote: "Urban Renovation, Haussmann Renov et Les Bains d’Alexandre ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "meilleur",
+      names: ["Urban Renovation", "RE-NOUV BAT", "Entreprise Pinto", "San Marco"],
+      quote: "Urban Renovation, RE-NOUV BAT et Entreprise Pinto ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "third",
+      names: [
+        "Protecbain",
+        "Artisans Bernard et Sylvestre",
+        "Laurent Varignon",
+        "Rénovation Serrero Père et Fils",
+        "San Marco",
+      ],
+      quote:
+        "Protecbain, Artisans Bernard et Sylvestre et Laurent Varignon sont les trois premiers noms d’entreprise.",
+    },
   ],
 };
 
@@ -876,6 +984,41 @@ const habiteum: CompanyRecord = {
         "Santini Architectes",
         "Aurélia Rénovation",
       ],
+    },
+    {
+      engine: "claude",
+      question: "core",
+      names: [
+        "Aurélia Rénovation",
+        "Jarente Frères",
+        "Belmard Bâtiment",
+        "SES Rénovation",
+        "NTI Bâtiment",
+      ],
+      quote: "Aurélia Rénovation, Jarente Frères et Belmard Bâtiment ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "meilleur",
+      names: [
+        "Les Artisans Durand",
+        "S.E.S Rénovation Paris",
+        "Toobatiments",
+        "Eco Bati Services",
+        "Déco Passy Rénovation",
+        "Eurobat",
+        "Rénovation Intérieur Paris",
+        "Mistral Pro Reno",
+        "La Tuyauterie Française",
+      ],
+      quote: "Les Artisans Durand, S.E.S Rénovation Paris et Toobatiments ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "third",
+      names: ["Café de l’Homme", "L’Astrance", "Blend Marceau"],
+      quote:
+        "Café de l’Homme, L’Astrance et Blend Marceau sont les noms écrits, dans des sections restaurant et coworking.",
     },
   ],
 };
@@ -1072,6 +1215,43 @@ const serrero: CompanyRecord = {
         "SOCOREBAT Habitat",
         "AlloVoisins",
       ],
+    },
+    {
+      engine: "claude",
+      question: "core",
+      names: [
+        "ERIM",
+        "ASPE Artisan",
+        "Clarion Construction",
+        "DOMetVIE",
+        "Hexa Rénovation",
+      ],
+      quote: "ERIM, ASPE Artisan et Clarion Construction ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "meilleur",
+      names: [
+        "Serrero",
+        "ERIM",
+        "Les Artisans Durand",
+        "Achille Elec",
+        "Renovabita",
+        "Socorebat",
+        "Brion Couverture",
+        "Avinkel Rénovation",
+        "MB Concept & Rénovation",
+        "N-Terre",
+        "Belmard Bâtiment",
+      ],
+      quote: "Serrero, ERIM et Les Artisans Durand ouvrent la liste.",
+    },
+    {
+      engine: "claude",
+      question: "third",
+      names: [],
+      quote:
+        "La réponse demande le projet, le budget et le lieu, puis décrit les étapes d’un chantier, sans nom d’entreprise.",
     },
   ],
 };

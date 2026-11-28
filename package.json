@@ -5,7 +5,7 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test lib/public-audit.test.ts lib/audit-view.test.ts"
+    "test": "node --experimental-strip-types --test lib/public-audit.test.ts lib/audit-view.test.ts lib/claude-message.test.ts"
   },
   "dependencies": {
     "next": "16.4.6",

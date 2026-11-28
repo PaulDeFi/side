@@ -34,26 +34,26 @@ test("the three question strings are copied from each audit", () => {
   }
 });
 
-test("result lines use the recorded 5 answers and leave Claude empty", () => {
+test("result lines use the recorded answers, including one Claude pass per question", () => {
   assert.equal(
     view("master-renovation").result,
-    "ChatGPT vous cite 5 fois sur 5, meilleur rang 1er. Gemini vous cite 0 fois sur 5. Perplexity vous cite 3 fois sur 5, meilleur rang 2e. Claude : pas de réponse.",
+    "ChatGPT vous cite 5 fois sur 5, meilleur rang 1er. Gemini vous cite 0 fois sur 5. Perplexity vous cite 3 fois sur 5, meilleur rang 2e. Claude vous cite 1 fois sur 3, meilleur rang 2e.",
   );
   assert.equal(
     view("art-de-la-finition").result,
-    "ChatGPT vous cite 3 fois sur 5, meilleur rang 1er. Gemini vous cite 0 fois sur 5. Perplexity vous cite 0 fois sur 5. Claude : pas de réponse.",
+    "ChatGPT vous cite 3 fois sur 5, meilleur rang 1er. Gemini vous cite 0 fois sur 5. Perplexity vous cite 0 fois sur 5. Claude vous cite 0 fois sur 3.",
   );
   assert.equal(
     view("ha-services").result,
-    "ChatGPT vous cite 4 fois sur 5, meilleur rang 3e. Gemini vous cite 0 fois sur 5. Perplexity vous cite 0 fois sur 5. Claude : pas de réponse.",
+    "ChatGPT vous cite 4 fois sur 5, meilleur rang 3e. Gemini vous cite 0 fois sur 5. Perplexity vous cite 0 fois sur 5. Claude vous cite 0 fois sur 3.",
   );
   assert.equal(
     view("habiteum").result,
-    "ChatGPT vous cite 1 fois sur 5, meilleur rang 2e. Gemini vous cite 0 fois sur 5. Perplexity vous cite 0 fois sur 5. Claude : pas de réponse.",
+    "ChatGPT vous cite 1 fois sur 5, meilleur rang 2e. Gemini vous cite 0 fois sur 5. Perplexity vous cite 0 fois sur 5. Claude vous cite 0 fois sur 3.",
   );
   assert.equal(
     view("serrero").result,
-    "ChatGPT vous cite 1 fois sur 5, meilleur rang 4e. Gemini vous cite 4 fois sur 5, meilleur rang 2e. Perplexity vous cite 4 fois sur 5, meilleur rang 1er. Claude : pas de réponse.",
+    "ChatGPT vous cite 1 fois sur 5, meilleur rang 4e. Gemini vous cite 4 fois sur 5, meilleur rang 2e. Perplexity vous cite 4 fois sur 5, meilleur rang 1er. Claude vous cite 1 fois sur 3, meilleur rang 1er.",
   );
 });
 
@@ -117,8 +117,8 @@ test("competitors count repeated names from the three questions only", () => {
   const master = view("master-renovation");
   const laque = master.competitors.find((item) => item.name === "Laque & Renov");
   assert.ok(laque);
-  assert.equal(laque.count, 10);
-  assert.equal(laque.detail, "ChatGPT, Gemini, Perplexity, meilleur rang 1er");
+  assert.equal(laque.count, 11);
+  assert.equal(laque.detail, "ChatGPT, Gemini, Perplexity, Claude, meilleur rang 1er");
   assert.equal(
     master.competitors.some((item) => item.name === "Kamy Renov Bat"),
     false,
@@ -129,7 +129,7 @@ test("competitors count repeated names from the three questions only", () => {
     (item) => item.name === "Plomberie de la Reine",
   );
   assert.ok(reine);
-  assert.equal(reine.count, 4);
+  assert.equal(reine.count, 5);
 
   const art = view("art-de-la-finition");
   const haussmann = art.competitors.find((item) => item.name === "Haussmann Renov");
@@ -160,15 +160,16 @@ test("competitors count repeated names from the three questions only", () => {
         false,
       );
     }
-    for (const engine of audit.engines) {
-      if (engine.id !== "claude") continue;
-      for (const question of engine.questions) {
-        assert.equal(question.note, "pas de réponse");
-        assert.equal(question.places.length, 0);
-        assert.equal(question.selfRank, null);
-      }
-    }
   }
+
+  const claudeCore = questionView("master-renovation", "claude", "core");
+  assert.deepEqual(
+    claudeCore.places.map((place) => place.name),
+    ["Envie de salle de bain", "Master Rénovation", "Plomberie de la Reine"],
+  );
+  assert.equal(claudeCore.places[1]?.self, true);
+  assert.equal(questionView("serrero", "claude", "meilleur").places[0]?.self, true);
+  assert.equal(questionView("master-renovation", "claude", "third").note?.includes("pas de réponse"), false);
 });
 
 test("the public view has no dash punctuation and no essay leftovers", () => {
@@ -213,7 +214,7 @@ test("each audit closes with the recorded steps, then five ways to fix", () => {
     for (const engine of audit.engines) {
       if (engine.id !== "claude") continue;
       for (const question of engine.questions) {
-        assert.equal(question.note, "pas de réponse");
+        assert.notEqual(question.note, "pas de réponse");
       }
     }
   }
