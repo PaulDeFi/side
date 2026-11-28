@@ -12,6 +12,7 @@ export type RecordedPass = {
   readonly engine: EngineId;
   readonly question: QuestionId;
   readonly names: readonly string[];
+  readonly quote?: string;
 };
 
 export type NameAlias = {
@@ -1017,6 +1018,8 @@ const serrero: CompanyRecord = {
       engine: "gemini",
       question: "third",
       names: [],
+      quote:
+        "La réponse parle du syndic, de l’urbanisme de la ville et d’un architecte d’intérieur, sans nom d’entreprise de travaux.",
     },
     {
       engine: "perplexity",

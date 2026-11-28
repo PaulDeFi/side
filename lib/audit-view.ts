@@ -18,8 +18,9 @@ export type QuestionStatus = "cited" | "absent" | "no-answer";
 export type QuestionView = {
   readonly id: QuestionId;
   readonly index: number;
+  readonly text: string;
   readonly status: QuestionStatus;
-  readonly line: string;
+  readonly note: string | null;
   readonly places: readonly RankPlace[];
   readonly selfRank: number | null;
 };
@@ -105,24 +106,24 @@ function buildEngine(
       const passes = record.passes.filter(
         (pass) => pass.engine === engine && pass.question === question.id,
       );
-      return buildQuestion(record, question.repeats, question.id, index + 1, passes);
+      return buildQuestion(record, question, index + 1, passes);
     }),
   };
 }
 
 function buildQuestion(
   record: CompanyRecord,
-  repeats: number,
-  id: QuestionId,
+  question: CompanyRecord["questions"][number],
   index: number,
   passes: readonly RecordedPass[],
 ): QuestionView {
   if (passes.length === 0) {
     return {
-      id,
+      id: question.id,
       index,
+      text: question.text,
       status: "no-answer",
-      line: "pas de réponse",
+      note: "pas de réponse",
       places: [],
       selfRank: null,
     };
@@ -132,24 +133,39 @@ function buildQuestion(
   const cited = ranks.filter((rank): rank is number => rank !== null);
   const best = cited.length === 0 ? null : Math.min(...cited);
 
-  if (repeats > 1) {
+  if (question.repeats > 1) {
     return {
-      id,
+      id: question.id,
       index,
+      text: question.text,
       status: cited.length === 0 ? "absent" : "cited",
-      line: repeatLine(cited.length, passes.length, best),
-      places: [],
+      note: null,
+      places: recurringPlaces(record, passes),
       selfRank: best,
     };
   }
 
-  const names = passes[0]?.names ?? [];
+  const pass = passes[0];
+  const names = pass?.names ?? [];
   const rank = selfRank(names, record.selfNames);
+  if (names.length === 0) {
+    return {
+      id: question.id,
+      index,
+      text: question.text,
+      status: "absent",
+      note: quoteSentence(pass?.quote),
+      places: [],
+      selfRank: null,
+    };
+  }
+
   return {
-    id,
+    id: question.id,
     index,
+    text: question.text,
     status: rank === null ? "absent" : "cited",
-    line: rank === null ? "Vous : absent" : `Vous : ${ordinal(rank)}`,
+    note: null,
     places: names.slice(0, 3).map((listed, place) => ({
       position: place + 1,
       name: displayName(listed, record),
@@ -219,9 +235,62 @@ function engineSentence(record: CompanyRecord, engine: EngineId): string {
   return `${name} vous cite ${ranks.length} fois sur ${passes.length}, meilleur rang ${ordinal(Math.min(...ranks))}.`;
 }
 
-function repeatLine(cited: number, total: number, best: number | null): string {
-  if (cited === 0 || best === null) return `Cité 0 fois sur ${total}`;
-  return `Cité ${cited} fois sur ${total}, meilleur rang ${ordinal(best)}`;
+function recurringPlaces(
+  record: CompanyRecord,
+  passes: readonly RecordedPass[],
+): readonly RankPlace[] {
+  const tallies = new Map<
+    string,
+    { label: string; count: number; best: number; rankSum: number; self: boolean }
+  >();
+
+  for (const pass of passes) {
+    const seen = new Set<string>();
+    pass.names.forEach((listed, index) => {
+      const self = isSelf(listed, record.selfNames);
+      const identity = self
+        ? { key: `self:${fold(record.name)}`, label: record.name }
+        : identify(listed, record.aliases);
+      if (seen.has(identity.key)) return;
+      seen.add(identity.key);
+      const rank = index + 1;
+      const current = tallies.get(identity.key);
+      if (!current) {
+        tallies.set(identity.key, {
+          label: identity.label,
+          count: 1,
+          best: rank,
+          rankSum: rank,
+          self,
+        });
+        return;
+      }
+      current.count += 1;
+      current.best = Math.min(current.best, rank);
+      current.rankSum += rank;
+    });
+  }
+
+  return [...tallies.values()]
+    .sort(
+      (a, b) =>
+        b.count - a.count ||
+        a.best - b.best ||
+        a.rankSum - b.rankSum ||
+        a.label.localeCompare(b.label, "fr"),
+    )
+    .slice(0, 3)
+    .map((row, place) => ({
+      position: place + 1,
+      name: row.label,
+      self: row.self,
+      width: rankWidth(place + 1),
+    }));
+}
+
+function quoteSentence(quote: string | undefined): string | null {
+  const sentence = quote?.trim().split(/(?<=[.!?])\s/u)[0]?.trim() ?? "";
+  return sentence.length > 0 ? sentence : null;
 }
 
 function onceLine(count: number): string | null {

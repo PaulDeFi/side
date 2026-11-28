@@ -15,16 +15,12 @@ function view(slug: string): AuditView {
   return found;
 }
 
-function questionLine(
-  slug: string,
-  engine: string,
-  questionId: string,
-): string {
+function questionView(slug: string, engine: string, questionId: string) {
   const found = view(slug).engines.find((item) => item.id === engine);
   assert.ok(found, engine);
   const question = found.questions.find((item) => item.id === questionId);
   assert.ok(question, questionId);
-  return question.line;
+  return question;
 }
 
 test("the three question strings are copied from each audit", () => {
@@ -61,57 +57,60 @@ test("result lines use the recorded 5 answers and leave Claude empty", () => {
   );
 });
 
-test("a repeated question is one line, and a single question keeps the recorded rank", () => {
+test("each question shows its text and the first three names", () => {
+  const masterCore = questionView("master-renovation", "chatgpt", "core");
   assert.equal(
-    questionLine("master-renovation", "chatgpt", "core"),
-    "Cité 3 fois sur 3, meilleur rang 1er",
+    masterCore.text,
+    "Je cherche une entreprise de rénovation sérieuse à Boulogne-Billancourt pour refaire une salle de bain, tu me conseilles qui ?",
   );
-  assert.equal(
-    questionLine("master-renovation", "gemini", "core"),
-    "Cité 0 fois sur 3",
-  );
-  assert.equal(
-    questionLine("master-renovation", "perplexity", "core"),
-    "Cité 3 fois sur 3, meilleur rang 2e",
-  );
-  assert.equal(
-    questionLine("ha-services", "chatgpt", "core"),
-    "Cité 3 fois sur 3, meilleur rang 3e",
-  );
-  assert.equal(
-    questionLine("serrero", "chatgpt", "core"),
-    "Cité 1 fois sur 3, meilleur rang 4e",
-  );
-  assert.equal(
-    questionLine("habiteum", "chatgpt", "core"),
-    "Cité 0 fois sur 3",
+  assert.equal(masterCore.note, null);
+  assert.equal(masterCore.places[0]?.self, true);
+  assert.deepEqual(
+    masterCore.places.map((place) => place.name),
+    ["Master Rénovation", "Plomberie de la Reine", "Laque & Renov"],
   );
 
-  const masterThird = view("master-renovation")
-    .engines.find((engine) => engine.id === "chatgpt")
-    ?.questions.find((question) => question.id === "third");
-  assert.ok(masterThird);
+  const habiteumCore = questionView("habiteum", "chatgpt", "core");
+  assert.equal(habiteumCore.note, null);
+  assert.equal(habiteumCore.places.some((place) => place.self), false);
+  assert.equal(habiteumCore.places.length, 3);
+
+  const masterThird = questionView("master-renovation", "chatgpt", "third");
+  assert.equal(masterThird.text, "Qui contacter pour une rénovation d’appartement");
+  assert.equal(masterThird.note, null);
   assert.deepEqual(
     masterThird.places.map((place) => place.name),
     ["Laque & Renov", "Groupe EPF", "Avenir Rénovations"],
   );
-  assert.equal(masterThird.line, "Vous : 4e");
+  assert.equal(masterThird.places.some((place) => place.self), false);
   assert.equal(masterThird.selfRank, 4);
 
-  const serreroGemini = view("serrero")
-    .engines.find((engine) => engine.id === "gemini")
-    ?.questions.find((question) => question.id === "third");
-  assert.ok(serreroGemini);
+  const serreroGemini = questionView("serrero", "gemini", "third");
+  assert.equal(serreroGemini.text, "Rénovation d’appartement");
   assert.equal(serreroGemini.places.length, 0);
-  assert.equal(serreroGemini.line, "Vous : absent");
+  assert.equal(
+    serreroGemini.note,
+    "La réponse parle du syndic, de l’urbanisme de la ville et d’un architecte d’intérieur, sans nom d’entreprise de travaux.",
+  );
 
-  const serreroPerplexity = view("serrero")
-    .engines.find((engine) => engine.id === "perplexity")
-    ?.questions.find((question) => question.id === "third");
-  assert.ok(serreroPerplexity);
+  const serreroPerplexity = questionView("serrero", "perplexity", "third");
+  assert.equal(serreroPerplexity.note, null);
   assert.equal(serreroPerplexity.places[0]?.self, true);
   assert.equal(serreroPerplexity.places[0]?.name, "Rénovation Serrero Père et Fils");
-  assert.equal(serreroPerplexity.line, "Vous : 1er");
+
+  for (const audit of views.values()) {
+    for (const engine of audit.engines) {
+      for (const question of engine.questions) {
+        assert.equal(question.text.length > 0, true, audit.slug);
+        const shown = `${question.note ?? ""} ${question.places.map((place) => place.name).join(" ")}`;
+        assert.doesNotMatch(shown, /Vous :|absent|Absent/, `${audit.slug} ${engine.id}`);
+        if (question.places.length > 0) {
+          assert.equal(question.note, null);
+          assert.ok(question.places.length <= 3);
+        }
+      }
+    }
+  }
 });
 
 test("competitors count repeated names from the three questions only", () => {
@@ -164,7 +163,7 @@ test("competitors count repeated names from the three questions only", () => {
     for (const engine of audit.engines) {
       if (engine.id !== "claude") continue;
       for (const question of engine.questions) {
-        assert.equal(question.line, "pas de réponse");
+        assert.equal(question.note, "pas de réponse");
         assert.equal(question.places.length, 0);
         assert.equal(question.selfRank, null);
       }
@@ -214,7 +213,7 @@ test("each audit closes with the recorded steps, then five ways to fix", () => {
     for (const engine of audit.engines) {
       if (engine.id !== "claude") continue;
       for (const question of engine.questions) {
-        assert.equal(question.line, "pas de réponse");
+        assert.equal(question.note, "pas de réponse");
       }
     }
   }

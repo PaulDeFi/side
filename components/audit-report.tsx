@@ -63,13 +63,12 @@ export function AuditReport({ audit }: AuditReportProps) {
             <div className="mt-4 flex flex-col gap-5">
               {engine.questions.map((question) => (
                 <div key={question.id} className="border-t border-border pt-4">
-                  <p className="text-sm text-muted-foreground">
-                    Question {question.index}
-                  </p>
+                  <p className="leading-relaxed">{question.text}</p>
                   {question.places.length > 0 ? (
                     <RankList places={question.places} />
+                  ) : question.note ? (
+                    <p className="mt-2 leading-relaxed">{question.note}</p>
                   ) : null}
-                  <p className="mt-2 font-medium leading-relaxed">{question.line}</p>
                 </div>
               ))}
             </div>
@@ -155,7 +154,10 @@ function RankList({ places }: { readonly places: readonly RankPlace[] }) {
   return (
     <ol className="mt-3 flex flex-col gap-3">
       {places.map((place) => (
-        <li key={place.position} className="grid grid-cols-[1.75rem_1fr] gap-3">
+        <li
+          key={place.position}
+          className={`grid grid-cols-[1.75rem_1fr] gap-3 ${place.self ? "rounded-2xl bg-primary/10 px-2 py-2" : ""}`}
+        >
           <span className="font-serif text-xl leading-none">{place.position}</span>
           <span>
             <span
