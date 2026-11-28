@@ -156,7 +156,7 @@ Paul Laulan
 
 Quatre questions nouvelles, posées une fois à chaque moteur le 28 novembre 2026. ChatGPT a été interrogé avec le pays France. Même cadre que le test ci-dessus : une réponse web, pas une capture d’écran.
 
-Perplexity n’a pas de réponse sur ces quatre questions : pas de rang, et pas « Absent ». Sous ChatGPT et Gemini, la barre suit l’ordre écrit (le premier nom a la barre la plus longue). Quand l’extrait cité ne reprend pas cet ordre, la ligne est marquée pas prêt.
+Perplexity n’a pas de réponse sur ces quatre questions : pas de rang, et pas « Absent ». Sous ChatGPT et Gemini, la barre suit l’ordre des noms dans l’extrait (le premier nom a la barre la plus longue).
 
 ### Quel artisan pour refaire une cuisine à Boulogne-Billancourt ?
 
@@ -164,30 +164,23 @@ Perplexity n’a pas de réponse sur ces quatre questions : pas de rang, et pas 
 
 Prompt : « Quel artisan pour refaire une cuisine à Boulogne-Billancourt ? »
 
-1. Laque & Renov █████
-2. Cuisine et Confidences ████
-3. Raison Home (Carine Lazaro) ███
-4. PROGETTO ██
-5. Cuisinella Boulogne-Billancourt █
+1. Laque & Renov ████
+2. Cuisine et Confidences ███
+3. Raison Home (Carine Lazaro) ██
+4. PROGETTO █
 
-Pas prêt : l’extrait ne nomme aucune de ces entreprises. Le rang de Master Rénovation n’est pas établi.
-
-« Pour refaire une cuisine à Boulogne-Billancourt (92100), je vous conseille de comparer deux types de professionnels : les cuisinistes qui assurent la conception et la pose, et les entreprises générales de rénovation qui peuvent également prendre en charge la plomberie, l’électricité, le carrelage et la peinture. Après recherche, voici les professionnels que je retiendrais en priorité. »
+« Laque & Renov : Entreprise tous corps d’état : plomberie, électricité, peinture et rénovation intérieure. Cuisine et Confidences : Conception de cuisines sur mesure, choix des matériaux et accompagnement de projet. Raison Home (Carine Lazaro) : Conception personnalisée, rénovation et coordination de la pose. PROGETTO : Conception, menuiserie sur mesure et coordination de travaux. »
 
 **Gemini**
 
 Prompt : « Quel artisan pour refaire une cuisine à Boulogne-Billancourt ? »
 
-1. Mobalpa Boulogne-Billancourt ██████
-2. Arthur Bonnet Boulogne-Billancourt █████
-3. Perene Boulogne-Billancourt ████
-4. Schmidt Boulogne-Billancourt ███
-5. Raison Home ██
-6. La Maison Des Travaux █
+1. Mobalpa Boulogne-Billancourt ████
+2. Arthur Bonnet Boulogne-Billancourt ███
+3. Perene Boulogne-Billancourt ██
+4. Schmidt Boulogne-Billancourt █
 
-Pas prêt : l’extrait ne nomme aucune de ces entreprises. Le rang de Master Rénovation n’est pas établi.
-
-« Le bon choix dépend de l’ampleur du chantier : simple remplacement des meubles ou refonte complète avec plomberie, électricité, carrelage ou abattage de cloison. Garanties : exigez l’attestation d’assurance décennale (obligatoire pour les travaux de bâtiment structurants ou techniques) et la garantie de parfait achèvement. Devis détaillés : comparez au moins deux à trois propositions en vérifiant les marques de charnières/tiroirs, l’épaisseur des caissons et les délais de pose. »
+« Mobalpa Boulogne-Billancourt (43 avenue du Général Leclerc) : conception et pose de cuisines sur mesure, avec des avis clients soulignant la précision de l’installation et le suivi. Arthur Bonnet Boulogne-Billancourt (85 route de la Reine) : cuisines sur mesure fabriquées en France, accompagnement par un concepteur-décorateur et forte satisfaction client. Perene Boulogne-Billancourt (262 boulevard Jean Jaurès) : agenceur orienté sur mesure et décoration intérieure, adapté aux projets soignés et aux petits espaces optimisés. Schmidt Boulogne-Billancourt : solutions de rangement et cuisines équipées sur mesure. »
 
 **Perplexity**
 
@@ -206,9 +199,7 @@ Prompt : « Rénovation complète d'un appartement à Boulogne-Billancourt, qui 
 3. Avenir Rénovations (Boulogne) ██
 4. N.S.I Bâtiment █
 
-Pas prêt : l’extrait ne nomme aucune de ces entreprises. Le 2e rang écrit pour Master Rénovation n’est pas établi.
-
-« J’ai repéré plusieurs entreprises de rénovation à Boulogne-Billancourt (92100) qui affichent de très bons avis clients et proposent des rénovations complètes d’appartements. Pour un chantier important (démolition, électricité, plomberie, cuisine, salle de bains, sols, peinture et finitions), voici celles que je mettrais en tête de liste. Les retours mentionnent notamment des rénovations intégrales, des finitions soignées et le respect des délais. »
+« Laque & Renov : Entreprise générale tous corps d’état : rénovation complète, plomberie, électricité, peinture, menuiserie et aménagement intérieur. Master Rénovation : Rénovation complète ou partielle d’appartements, isolation, cuisine, salle de bains, plomberie et électricité. Avenir Rénovations (Boulogne) : Entreprise tous corps d’état avec accompagnement et suivi de chantier. N.S.I Bâtiment : Entreprise générale : rénovation, cuisine, salle de bains, sols, électricité, plomberie et peinture. »
 
 **Gemini**
 
@@ -219,9 +210,7 @@ Prompt : « Rénovation complète d'un appartement à Boulogne-Billancourt, qui 
 3. Iacubov Groupe Rénovation ██
 4. Groupe EPF █
 
-Pas prêt : l’extrait ne nomme aucune de ces entreprises. Le rang de Master Rénovation n’est pas établi.
-
-« Pour une rénovation complète d’appartement à Boulogne-Billancourt (92100), plusieurs professionnels et entreprises tous corps d’état (TCE) ressortent avec des retours clients très positifs en 2025 et 2026. Les clients soulignent la qualité des finitions, le respect des délais et du budget, la propreté des chantiers et la réactivité de l’équipe sur des rénovations intégrales (électricité, plomberie, menuiserie, sols, peinture). Sur un chantier complet en copropriété à Boulogne-Billancourt, les avis clients ne suffisent pas à eux seuls. »
+« Laque & Rénov : Entreprise TCE implantée à Boulogne-Billancourt, notée 5/5 sur Houzz avec des avis récents (jusqu’en octobre 2026). Avenir Rénovations (Agence Boulogne-Billancourt) : Située 21 rue des Longs Prés, l’agence affiche de très bonnes évaluations (autour de 4,6/5 sur Google sur 45 avis et 4,88/5 sur Qualibox sur 22 avis, avec des retours 5/5 jusqu’à fin 2026). Iacubov Groupe Rénovation : Entreprise intervenant à Boulogne-Billancourt et dans les Hauts-de-Seine sur la rénovation complète d’appartements (maçonnerie, plomberie, électricité, carrelage, peinture), affichant 5/5 (16 avis) sur Travaux.com avec des retours positifs sur le sérieux et l’adaptabilité. Groupe EPF : Référencé à Boulogne-Billancourt (47 rue Marcel Dassault) avec une note moyenne de 5/5 (20 avis) dans l’annuaire local des commerces et entreprises de la ville. »
 
 **Perplexity**
 
@@ -235,30 +224,23 @@ Pas de réponse web. Pas de rang, et pas « Absent ». Aucun nom n’est classé
 
 Prompt : « Je veux un devis pour une salle de bain à Boulogne-Billancourt, qui appeler ? »
 
-1. Master Rénovation █████
-2. Cuisines LEICHT 92 - Aura Concept / L'Aura du Bain ████
-3. Groupe EPF ███
-4. La Fabrique Lanternier ██
-5. La Reine █
+1. Master Rénovation ████
+2. Cuisines LEICHT 92 - Aura Concept / L'Aura du Bain ███
+3. Groupe EPF ██
+4. La Fabrique Lanternier █
 
-Pas prêt : l’extrait ne nomme aucune de ces entreprises. Le 1er rang écrit pour Master Rénovation n’est pas établi.
-
-« Pour refaire une salle de bain à Boulogne-Billancourt (92100), je vous conseille de contacter en priorité des entreprises qui font de la rénovation complète, plutôt qu’un simple plombier. J’ai repéré plusieurs professionnels implantés à Boulogne ou dans le secteur. Entreprise tous corps d’état : plomberie, carrelage, électricité et rénovation complète. »
+« Master Rénovation : Entreprise tous corps d’état : plomberie, carrelage, électricité et rénovation complète. Cuisines LEICHT 92 - Aura Concept / L'Aura du Bain : Spécialiste de la conception de salles de bains, avec plans 3D et accompagnement déco. Groupe EPF : Rénovation tous corps d’état, salle de bains clé en main. La Fabrique Lanternier : Rénovation intérieure, salle de bains, carrelage et plomberie. »
 
 **Gemini**
 
 Prompt : « Je veux un devis pour une salle de bain à Boulogne-Billancourt, qui appeler ? »
 
-1. Plomberie de la Reine ██████
-2. Artisan André Père & Fils █████
-3. Rénovation Serrero Père et Fils ████
-4. Envie de Salle de Bain ███
-5. Bains & Déco ██
-6. Cedeo Boulogne-Billancourt █
+1. Plomberie de la Reine ████
+2. Artisan André Père & Fils ███
+3. Rénovation Serrero Père et Fils ██
+4. Envie de Salle de Bain █
 
-Pas prêt : l’extrait cite Plomberie de la Reine et ne cite pas Master Rénovation. Il ne donne pas l’ordre des autres noms.
-
-« Pour obtenir un devis pour une salle de bain à Boulogne-Billancourt (92100), l’idéal est de contacter 2 à 3 professionnels selon l’ampleur de votre chantier (simple remplacement sanitaire ou rénovation complète avec carrelage, électricité et plomberie). Plomberie de la Reine : artisan plombier-chauffagiste établi au 8 Rue de l’Est (92100), intervenant sur la création et la rénovation de salles de bain et réseaux sanitaires avec devis gratuit. Précisez la nature du projet : remplacement à l’identique (baignoire, douche, vasque) ou rénovation complète (dépose, modification des arrivées/évacuations, carrelage, électricité, VMC). »
+« Plomberie de la Reine : artisan plombier-chauffagiste établi au 8 Rue de l’Est (92100), intervenant sur la création et la rénovation de salles de bain et réseaux sanitaires avec devis gratuit. Artisan André Père & Fils : entreprise familiale de plomberie et chauffage intervenant à Boulogne-Billancourt (installation, rénovation de salle de bain et sanitaires, devis détaillé). Rénovation Serrero Père et Fils : spécialisé dans la rénovation intérieure et de salle de bain sur Boulogne-Billancourt (carrelage, faïence, plomberie, électricité, meubles vasques, douches et baignoires). Envie de Salle de Bain : 96 Avenue André Morizet, 92100 Boulogne-Billancourt. »
 
 **Perplexity**
 
@@ -277,24 +259,18 @@ Prompt : « Entreprise de rénovation fiable près du pont de Sèvres ? »
 3. Groupe EPF ██
 4. Avenir Rénovations 92 █
 
-Pas prêt : l’extrait ne nomme aucune de ces entreprises. Le 2e rang écrit pour Master Rénovation n’est pas établi.
-
-« J’ai repéré plusieurs entreprises de rénovation autour du Pont de Sèvres, à Boulogne-Billancourt, avec des avis clients plutôt favorables. Voici ma sélection, en privilégiant les entreprises ayant une bonne réputation, une activité de rénovation tous corps d’état et une implantation locale. Les notes sont celles des fiches d’établissements consultées. »
+« Laque & Renov : Rénovation complète d’appartements, maisons et bureaux. Master Rénovation : Rénovation intérieure, plomberie, électricité, sols et salles de bains. Groupe EPF : Rénovation générale, salles de bains, électricité, peinture et travaux d’aménagement. Avenir Rénovations 92 : Rénovation tous corps d’état, cuisine, salle de bains et isolation. »
 
 **Gemini**
 
 Prompt : « Entreprise de rénovation fiable près du pont de Sèvres ? »
 
-1. Avenir Rénovations ██████
-2. Laque & Rénov █████
-3. Rénovation Serrero Père et Fils ████
-4. La Maison Des Travaux ███
-5. Socorebat 92 ██
-6. Square Rénovation █
+1. Avenir Rénovations ████
+2. Laque & Rénov ███
+3. Rénovation Serrero Père et Fils ██
+4. La Maison Des Travaux █
 
-Pas prêt : l’extrait cite Laque & Rénov et ne cite pas Master Rénovation. Il ne donne pas l’ordre de la liste.
-
-« Le secteur du Pont de Sèvres se situe à la jonction de Boulogne-Billancourt (92100) et de Sèvres (92310), non loin d’Issy-les-Moulineaux. Pour choisir une entreprise fiable, privilégiez une structure disposant d’une garantie décennale, d’un interlocuteur unique pour le suivi de chantier et d’avis récents vérifiables. Laque & Rénov (Boulogne-Billancourt) : entreprise tous corps d’état (TCE) implantée à Boulogne-Billancourt, appréciée sur les plateformes d’avis (notamment Houzz, avec une note de 5/5 sur des retours récents) pour sa réactivité, la tenue des délais et la propreté des chantiers. »
+« Avenir Rénovations (Agence Boulogne-Billancourt) : située au 21 rue des Longs Prés (92100), l’agence intervient à Boulogne-Billancourt, Sèvres et dans les communes voisines. Laque & Rénov (Boulogne-Billancourt) : entreprise tous corps d’état (TCE) implantée à Boulogne-Billancourt, appréciée sur les plateformes d’avis (notamment Houzz, avec une note de 5/5 sur des retours récents) pour sa réactivité, la tenue des délais et la propreté des chantiers. Rénovation Serrero Père et Fils : structure familiale intervenant à Boulogne-Billancourt et dans les environs (basée à Issy-les-Moulineaux, 13 ter rue Auguste Gervais), spécialisée dans la rénovation intérieure tous corps d’état (peinture, plomberie, électricité, revêtements, salles de bains, cuisines) avec garantie décennale et suivi direct par le dirigeant. La Maison Des Travaux (Agence Boulogne - Saint-Cloud) : courtage en travaux (26 rue de la Libération, 92210 Saint-Cloud) qui sélectionne des artisans partenaires selon votre budget et votre cahier des charges, avec devis comparatifs gratuits et accompagnement. »
 
 **Perplexity**
 

@@ -88,7 +88,7 @@ Aucune ligne Google-Extended, GPTBot, PerplexityBot, ClaudeBot ni Bingbot.
 
 ## 7. Ce qu’il ne faut pas lui dire
 
-- Qu’Habiteum est absent de tous les moteurs. ChatGPT le cite une fois, en deuxième.
+- Qu’Habiteum est absent de tous les moteurs. Sur les quinze premières réponses, ChatGPT le cite une fois, en deuxième, à « Meilleur rénovateur Paris 16 ». Sur quatre questions posées ensuite, ChatGPT le place premier pour le haut de gamme, et Gemini le place premier près de l’avenue Victor Hugo.
 - Que le robots.txt bloque ChatGPT, Gemini ou Perplexity.
 - De reprendre un ancien décompte du type « 1 fois sur 6 » ou « Aurélia 5 fois sur 6 ». Ce passage-ci donne 1/5, 0/5 et 0/5, et Aurélia est dans 13 des 15 réponses.
 - Que la fiche aurait 66 avis. Un annuaire tiers le disait encore. La fiche Google ouverte affiche 70.
@@ -103,11 +103,13 @@ Bonjour,
 
 Le 28 novembre 2026, j’ai posé à ChatGPT, Gemini et Perplexity la question d’une entreprise sérieuse pour rénover un appartement dans le 16e, plus deux variantes.
 
-Habiteum apparaît une fois sur cinq chez ChatGPT, en deuxième position, seulement à « Meilleur rénovateur Paris 16 ». Gemini et Perplexity ne vous citent pas. Sur la question la plus directe, aucun des trois ne vous cite. Aurélia Rénovation est le nom qui revient.
+Sur ces quinze réponses, Habiteum apparaît une fois sur cinq chez ChatGPT, en deuxième position, à « Meilleur rénovateur Paris 16 ». Gemini et Perplexity ne vous citent pas dans ces quinze réponses. Sur la question la plus directe, aucun des trois ne vous cite. Aurélia Rénovation est le nom qui revient.
+
+Quatre autres questions ont été posées le même jour, une fois chacune. ChatGPT vous place premier à « Rénovation haut de gamme à Paris 16e, qui sort en premier ? », comme premier résultat des classements spécialisés. Gemini vous place premier pour un appartement à rénover près de l’avenue Victor Hugo, puis nomme Aurélia Rénovation, puis Square Rénovation. Cette réponse de Gemini écrit « 45 avenue Victor Hugo ». Vos mentions légales indiquent le 10 rue Galilée.
 
 Ce n’est pas un blocage du site. Le fichier robots.txt de habiteum.com laisse passer les robots. Le jour où ChatGPT vous cite, il s’appuie sur renovation-ici.fr et meilleursdeparis.com, et il vous associe à 70 avis, note 5,0, au 10 rue Galilée. C’est aussi ce que j’ai lu sur votre fiche Google et sur vos mentions légales, avec le 06 38 82 55 05 et contact@habiteum.com. La même page de mentions indique aussi le 28 cours Albert 1er, 75008, et le site pointe vers une adresse à Lyon.
 
-Je peux vous montrer le détail des quinze réponses.
+Je peux vous montrer le détail des quinze réponses et des quatre questions suivantes.
 
 Paul Laulan
 
@@ -115,7 +117,7 @@ Paul Laulan
 
 Quatre questions nouvelles, posées une fois chacune le 28 novembre 2026. ChatGPT a été interrogé depuis la France, avec recherche web. Gemini et Perplexity ont renvoyé une réponse accompagnée de pages citées. Ce passage est à part : le décompte de la section 2 reste celui des quinze réponses.
 
-L’ordre ci-dessous est celui des noms dans la réponse. La barre tient sur une ligne : le premier nom a le plus long trait de blocs.
+L’ordre ci-dessous est celui des noms dans les phrases citées. La barre tient sur une ligne : le premier nom a le plus long trait de blocs.
 
 ### Rénovation haut de gamme à Paris 16e, qui sort en premier ?
 
@@ -127,21 +129,18 @@ Prompt exact : Rénovation haut de gamme à Paris 16e, qui sort en premier ?
 2. Aurélia Rénovation
 3. BFI Travaux
 4. Intérieur Particulier
-5. Du Cray Rénovation
-6. FranceProjet
-7. Skorper
-
-Les quatre premiers sont le classement que ChatGPT annonce. Les trois suivants sont ceux qu’il ajoute ensuite, pour ce qu’il appelle le véritable haut de gamme.
 
 Habiteum : 1er
 
-`Habiteum ████████████████  Aurélia Rénovation ██████████████  BFI Travaux ████████████  Intérieur Particulier ██████████  Du Cray Rénovation ████████  FranceProjet ██████  Skorper ████`
+`Habiteum ████████████████  Aurélia Rénovation ████████████  BFI Travaux ████████  Intérieur Particulier ████`
 
 « Pour la recherche « rénovation haut de gamme Paris 16e », le premier résultat que je relève dans les classements spécialisés est Habiteum. »
 
-« 5/5 · 63 avis dans le classement consulté. »
+« 2. Aurélia Rénovation, 5/5, 82 avis. »
 
-« Les classements d'annuaires ne sont pas les résultats naturels de Google. »
+« 3. BFI Travaux, 5/5, 15 avis. »
+
+« 4. Intérieur Particulier, 5/5, 38 avis. »
 
 Ce « 63 avis » est celui du classement Meilleurs de Paris cité dans la réponse. La fiche Google ouverte le même jour affiche 70 avis. ChatGPT écrit aussi « 10 rue Galilée, Paris 16e ». Les pages citées sont meilleursdeparis.com, renovation-ici.fr, aureliarenovation.fr et du-cray.fr.
 
@@ -153,17 +152,18 @@ Prompt exact : Rénovation haut de gamme à Paris 16e, qui sort en premier ?
 2. Aurélia Rénovation
 3. Belmard Bâtiment
 4. Haussmann Renov
-5. La Maison des Travaux (agence Paris 16 / Paris 8)
 
 Habiteum : Absent
 
-`CRAFT Paris ████████████████  Aurélia Rénovation █████████████  Belmard Bâtiment ██████████  Haussmann Renov ███████  La Maison des Travaux ████`
+`CRAFT Paris ████████████████  Aurélia Rénovation ████████████  Belmard Bâtiment ████████  Haussmann Renov ████`
 
-« Pour la requête « rénovation haut de gamme à Paris 16e », voici les acteurs qui ressortent en tête des résultats de recherche Google : »
+« 1. CRAFT Paris : Contractant général spécialisé dans les rénovations de luxe et de prestige, très bien positionné sur les biens d'exception du 16e arrondissement (Auteuil, Passy, Chaillot). »
 
-« CRAFT Paris : Contractant général spécialisé dans les rénovations de luxe et de prestige, très bien positionné sur les biens d'exception du 16e arrondissement (Auteuil, Passy, Chaillot). »
+« 2. Aurélia Rénovation : Entreprise générale du bâtiment installée directement avenue Mozart dans le 16e depuis 2011, reconnue pour la rénovation d'appartements haussmanniens aux côtés d'architectes d'intérieur (note Google de 5,0/5). »
 
-« Ce classement reflète le référencement naturel actuel ; les résultats peuvent légèrement varier selon votre localisation précise et l'affichage des annonces sponsorisées. »
+« 3. Belmard Bâtiment : Entreprise de rénovation générale intervenant sur les appartements haussmanniens et Art déco du 75016 (Porte Dauphine, Passy, Auteuil, Muette) avec une offre clé en main. »
+
+« 4. Haussmann Renov : Spécialiste de la rénovation complète ou partielle d'appartements de caractère et de la restauration d'éléments d'époque (moulures, menuiseries) dans le 16e. »
 
 Pages citées : aureliarenovation.fr, craftparis.fr, belmard-batiment.fr, haussmannrenov-paris.fr, lamaisondestravaux.com.
 
@@ -172,20 +172,20 @@ Pages citées : aureliarenovation.fr, craftparis.fr, belmard-batiment.fr, haussm
 Prompt exact : Rénovation haut de gamme à Paris 16e, qui sort en premier ?
 
 1. Wild Rénovation
-2. Aurélia Rénovation
-3. AVOLTIS
-4. Haussmann Renov
-5. NEO DECO
+
+Pour comparer, la réponse nomme ensuite, sans numéro de place : Aurélia Rénovation, AVOLTIS, Haussmann Renov.
 
 Habiteum : Absent
 
-`Wild Rénovation ████████████████  Aurélia Rénovation █████████████  AVOLTIS ██████████  Haussmann Renov ███████  NEO DECO ████`
+`Wild Rénovation ████████████████`
 
 « Si vous cherchez l’entreprise qui ressort en premier pour une rénovation haut de gamme dans le 16e, Wild Rénovation est le résultat le plus directement positionné : contractant général spécialisé dans le luxe à Passy, Trocadéro, Auteuil, avenue Foch et Victor-Hugo, avec visite et devis détaillé offerts. »
 
-« Wild Rénovation semble sortir en premier sur le positionnement “luxe Paris 16e”, mais Aurélia Rénovation paraît plus rassurante pour une entreprise locale clairement identifiable. »
+« Aurélia Rénovation, entreprise générale implantée au 16 avenue Mozart, active depuis 2011, avec suivi complet et garantie décennale. »
 
-« Demandez au minimum trois devis détaillés, les assurances décennales, deux références récentes dans le 16e et le nom exact du maître d’œuvre ou conducteur de travaux. »
+« AVOLTIS, intéressant si vous voulez voir des références concrètes dans le 16e, notamment un projet de 130 m² et des chantiers livrés en environ six mois. »
+
+« Haussmann Renov, positionnement haut de gamme sur appartements haussmanniens, résidences contemporaines et hôtels particuliers. »
 
 Pages citées : neodeco.fr, paris-renovations.com, renovation-appartement.paris, craftparis.fr, aureliarenovation.fr, alpeintureparis.com, haussmannrenov-paris.fr, avoltisrenovation.com, wildrenovation.fr.
 
@@ -199,19 +199,18 @@ Prompt exact : Refaire une cuisine dans le 16e à Paris, qui conseiller ?
 2. Veneta Cucine Paris 16
 3. Pedini Paris
 4. Relookitchen
-5. O2B Design Intérieur
-6. Atelier JOI (Julia Ouazan Intérieurs)
-7. Aurelia Renovation
 
 Habiteum : Absent
 
-`Mobalpa Paris 16 ████████████████  Veneta Cucine Paris 16 ██████████████  Pedini Paris ████████████  Relookitchen ██████████  O2B Design Intérieur ████████  Atelier JOI (Julia Ouazan Intérieurs) ██████  Aurelia Renovation ████`
+`Mobalpa Paris 16 ████████████████  Veneta Cucine Paris 16 ████████████  Pedini Paris ████████  Relookitchen ████`
 
-« Pour refaire une cuisine dans le 16ᵉ arrondissement de Paris, je vous conseillerais de consulter plusieurs professionnels, en distinguant les cuisinistes qui conçoivent et posent les meubles des entreprises qui prennent en charge une rénovation complète (plomberie, électricité, carrelage, peinture, etc.). »
+« 1. Mobalpa Paris 16. Conception sur mesure, architectes d'intérieur et accompagnement de la conception à la pose. »
 
-« J'ai repéré plusieurs adresses intéressantes dans le 16ᵉ. Voici ma sélection, avec des profils différents. »
+« 2. Veneta Cucine Paris 16. Cuisine italienne, conception personnalisée, suivi technique et installation. »
 
-« Attention à comparer les prestations réellement incluses : dépose, évacuation, plomberie, électricité, meubles, électroménager, plan de travail et pose. »
+« 3. Pedini Paris. Positionnement haut de gamme, cuisines italiennes sur mesure et accompagnement technique. »
+
+« 4. Relookitchen. À considérer si vous souhaitez conserver les caissons existants et changer les façades pour moderniser la cuisine sans tout remplacer. »
 
 Pages citées : mobalpa.fr, venetacucine.fr.
 
@@ -242,22 +241,24 @@ Pages citées : mobalpa.fr, rdvartisans.fr, renovation-paris.com, atelierjoi.com
 
 Prompt exact : Refaire une cuisine dans le 16e à Paris, qui conseiller ?
 
+Ordre de la short-list, par type de projet :
+
 1. Archi Renov
 2. Cuisines 16
 3. Mobalpa Paris 16
 4. Veneta Cucine
-5. Relookitchen
-6. Agence Béatrice Elisabeth
 
 Habiteum : Absent
 
-`Archi Renov ████████████████  Cuisines 16 █████████████  Mobalpa Paris 16 ███████████  Veneta Cucine ████████  Relookitchen ██████  Agence Béatrice Elisabeth ████`
+`Archi Renov ████████████████  Cuisines 16 ████████████  Mobalpa Paris 16 ████████  Veneta Cucine ████`
 
-« Pour refaire une cuisine dans le 16e, voici une short-list pertinente selon le type de projet. »
+« Rénovation complète avec travaux : Archi Renov, qui propose la conception, la sélection des artisans et le pilotage du chantier avec un interlocuteur unique. »
 
-« Pour un appartement ancien, choisissez de préférence un interlocuteur capable de gérer l’ensemble du chantier, plutôt qu’un simple vendeur de meubles. »
+« Cuisine sur mesure haut de gamme : Cuisines 16, avenue de Versailles, spécialisé notamment dans Poggenpohl et Häcker, avec conception et pose assurées par leur équipe. »
 
-« Avant de signer, vérifiez aussi la garantie, les délais, les références récentes dans Paris et l’identité de l’entreprise qui réalisera réellement la pose. »
+« Showroom et accompagnement classique : Mobalpa Paris 16, avenue Mozart, avec concepteurs et architectes d’intérieur sur place. »
+
+« Style italien contemporain : Veneta Cucine, 27 avenue Victor-Hugo, avec accompagnement de la conception à l’installation. »
 
 Pages citées : moncuisinisteprivé.com, mobalpa.fr, venetacucine.fr, archi-renov.com, beatrice-elisabeth.fr, cuisines16.com, relookitchen.com, rdvartisans.fr, renovation-paris.com.
 
@@ -271,17 +272,18 @@ Prompt exact : Appartement à rénover près de l'avenue Victor Hugo à Paris 16
 2. S.E.S Rénovation
 3. BFI Travaux
 4. Aurélia Rénovation
-5. FranceProjet
 
 Habiteum : Absent
 
-`OPUS PARIS ████████████████  S.E.S Rénovation █████████████  BFI Travaux ██████████  Aurélia Rénovation ███████  FranceProjet ████`
+`OPUS PARIS ████████████████  S.E.S Rénovation ████████████  BFI Travaux ████████  Aurélia Rénovation ████`
 
-« Pour un appartement à rénover près de l’avenue Victor Hugo, dans le 16e arrondissement de Paris, je vous conseille de consulter en priorité des entreprises générales du bâtiment spécialisées dans la rénovation complète d'appartements haussmanniens et de standing. »
+« 1. OPUS PARIS. Rénovation haut de gamme, conception et pilotage de chantier clé en main. »
 
-« J'ai repéré plusieurs entreprises implantées à proximité, dont certaines directement avenue Victor Hugo. »
+« 2. S.E.S Rénovation. Rénovation complète tous corps d'état : plomberie, électricité, sols, peinture, cuisine et salle de bains. »
 
-« Je demanderais trois devis comparatifs, notamment à OPUS PARIS, S.E.S Rénovation et Aurélia Rénovation. »
+« 3. BFI Travaux. Entreprise tous corps d'état. Rénovation complète, démolition, plomberie, électricité et restructuration intérieure. »
+
+« 4. Aurélia Rénovation. Entreprise créée en 2011. Rénovation complète d'appartements, du gros œuvre aux finitions. »
 
 Pages citées : opusparis.com, sesrenovation.fr, aureliarenovation.fr, renovation-ici.fr, meilleursdeparis.com.
 
@@ -289,18 +291,15 @@ Pages citées : opusparis.com, sesrenovation.fr, aureliarenovation.fr, renovatio
 
 Prompt exact : Appartement à rénover près de l'avenue Victor Hugo à Paris 16e, quelle entreprise ?
 
-Entreprises générales, puis architectes, dans l’ordre de la réponse :
+Noms notés pour cette réponse :
 
 1. Habiteum
 2. Aurélia Rénovation
 3. Square Rénovation
-4. Adéquats
-5. VNT Architectes
-6. CHL Architecture
 
 Habiteum : 1er
 
-`Habiteum ████████████████  Aurélia Rénovation █████████████  Square Rénovation ███████████  Adéquats ████████  VNT Architectes ██████  CHL Architecture ████`
+`Habiteum ████████████████  Aurélia Rénovation ████████████  Square Rénovation ████████`
 
 « Habiteum (45 Avenue Victor Hugo, Paris 16e) : Implantée directement sur l'avenue Victor Hugo, cette société est spécialisée dans la rénovation complète d'appartements parisiens, du studio aux grandes surfaces familiales, avec un accompagnement clé en main. »
 
@@ -316,17 +315,10 @@ Prompt exact : Appartement à rénover près de l'avenue Victor Hugo à Paris 16
 
 1. Wild Rénovation
 2. XproReno
-3. La Plateforme des Travaux
-4. Services 2000
-5. La Maison des Rêves
-6. FIP Sun
-7. J.C. Tapia
-
-Les trois premiers sont ceux que Perplexity dit consulter en priorité. Les quatre suivants sont des noms qu’il dit tirés d’un annuaire, à vérifier avant engagement.
 
 Habiteum : Absent
 
-`Wild Rénovation ████████████████  XproReno ██████████████  La Plateforme des Travaux ████████████  Services 2000 ██████████  La Maison des Rêves ████████  FIP Sun ██████  J.C. Tapia ████`
+`Wild Rénovation ████████████████  XproReno ██████████`
 
 « Wild Rénovation : contractant général spécialisé dans le haut de gamme à Paris 16e, avec une expérience annoncée sur des appartements haussmanniens à Victor Hugo, notamment moulures, parquets et rénovation complète. »
 
@@ -346,17 +338,18 @@ Prompt exact : Artisan sérieux à Paris 16e avec de bons avis Google ?
 2. Sweet Home Services
 3. Entreprise de Rénovation Paris (Rénovation Intérieur)
 4. TECHNOBAT
-5. MC2 Rénovation
 
 Habiteum : Absent
 
-`Aurelia Renovation ████████████████  Sweet Home Services █████████████  Entreprise de Rénovation Paris (Rénovation Intérieur) ██████████  TECHNOBAT ███████  MC2 Rénovation ████`
+`Aurelia Renovation ████████████████  Sweet Home Services ████████████  Entreprise de Rénovation Paris (Rénovation Intérieur) ████████  TECHNOBAT ████`
 
-« Voici les entreprises qui ressortent de ma recherche. Les notes et nombres d'avis sont ceux remontés par les fiches professionnelles consultées. »
+« 1. Aurelia Renovation. Rénovation intérieure et travaux tous corps d'état. »
 
-« Mon conseil : je commencerais par Aurelia Renovation et Sweet Home Services, compte tenu du volume d'avis et de leur polyvalence. »
+« 2. Sweet Home Services. Rénovation, plomberie, électricité, menuiserie et peinture. »
 
-« Cela reste une présélection, pas une garantie de qualité. »
+« 3. Entreprise de Rénovation Paris (Rénovation Intérieur). Rénovation d'appartements, salles de bains et cuisines. »
+
+« 4. TECHNOBAT. Entreprise générale du bâtiment, rénovation et travaux techniques. »
 
 Aucune URL citée dans la réponse.
 
@@ -364,22 +357,22 @@ Aucune URL citée dans la réponse.
 
 Prompt exact : Artisan sérieux à Paris 16e avec de bons avis Google ?
 
-Gemini répond par métier. Noms, dans l’ordre de la réponse :
+Gemini répond par métier. Noms notés pour cette réponse :
 
 1. Artisans Bernard & Sylvestre
 2. L'Artisan Français
-3. Toobatiments / Mahmoud Elkrmany
-4. G&M Bâtiment
+
+Dans la même phrase, ensuite, reliés par « ou » : Toobatiments / Mahmoud Elkrmany, G&M Bâtiment.
 
 Habiteum : Absent
 
-`Artisans Bernard & Sylvestre ████████████████  L'Artisan Français ████████████  Toobatiments / Mahmoud Elkrmany ████████  G&M Bâtiment ████`
+`Artisans Bernard & Sylvestre ████████████████  L'Artisan Français ██████████`
 
-« Pour trouver un artisan sérieux dans le 16e arrondissement de Paris, le choix dépend beaucoup du corps de métier recherché (plomberie, électricité, rénovation tout corps d'état, couverture...). »
-
-« Les avis mettent en avant la réactivité, le respect du devis annoncé et le sérieux technique. »
+« Artisans Bernard & Sylvestre : Actifs sur le 16e arrondissement notamment en électricité et plomberie (dépannage de fuites, chauffe-eau, mises aux normes). »
 
 « L'Artisan Français : Entreprise intervenant notamment sur la couverture et la toiture (réparations, bâchage rapide après sinistre, travaux de couverture), affichant une note élevée (autour de 4,9/5 sur Trustindex) avec des retours soulignant le suivi de chantier et le respect des délais. »
+
+« Sur des plateformes d'avis et de mise en relation comme AlloVoisins, des intervenants locaux (secteur Muette / Auteuil, comme Toobatiments / Mahmoud Elkrmany ou G&M Bâtiment) cumulent de bonnes notes (4,8 à 4,9/5) pour de la rénovation, pose de cuisine, salle de bains ou petits travaux. »
 
 Pages citées : allovoisins.com, electricien-paris16-artisan-bernard-sylvestre.fr, trustindex.io.
 
@@ -387,22 +380,23 @@ Pages citées : allovoisins.com, electricien-paris16-artisan-bernard-sylvestre.f
 
 Prompt exact : Artisan sérieux à Paris 16e avec de bons avis Google ?
 
-Perplexity répond par métier. Noms, dans l’ordre de la réponse :
+Perplexity répond par métier. Noms notés pour cette réponse :
 
 1. Arti Pro
 2. Sparx Élec / Théo Desrousseaux
 3. Miroiterie de Montfort
 4. Avoltis Rénovation
-5. Mahmoud Elkrmany / Toobatiments
 
 Habiteum : Absent
 
-`Arti Pro ████████████████  Sparx Élec / Théo Desrousseaux █████████████  Miroiterie de Montfort ██████████  Avoltis Rénovation ███████  Mahmoud Elkrmany / Toobatiments ████`
+`Arti Pro ████████████████  Sparx Élec / Théo Desrousseaux ████████████  Miroiterie de Montfort ████████  Avoltis Rénovation ████`
 
-« Choix le plus rassurant selon le volume d’avis : Arti Pro pour la plomberie ; Miroiterie de Montfort pour la vitrerie. »
+« Plomberie : Arti Pro, 4,7/5 à 5/5 selon les pages consultées, avec plus de 650 avis Google affichés. »
 
-« Pour une rénovation importante, demandez au minimum deux devis détaillés, l’assurance décennale et le SIRET avant de signer. »
+« Électricité : Sparx Élec / Théo Desrousseaux, 5/5 sur Google, mais seulement 25 avis ; devis détaillé et intervention dans le 16e. »
 
-« Les notes et le nombre d’avis peuvent évoluer. »
+« Miroiterie de Montfort, 4,7/5 sur 73 avis Google, entreprise active depuis 25 ans et située dans le 16e. »
+
+« Rénovation intérieure : Avoltis Rénovation, retours Google à 5/5 sur des rénovations complètes, notamment d’appartements haussmanniens ; l’entreprise est toutefois basée dans le 19e et intervient dans tout Paris. »
 
 Pages citées : artipro-plomberie.fr, sparx-elec.com, artisans-de-confiance.fr, plombier16.paris, avoltisrenovation.com, paris-fenetre.fr, allovoisins.com.

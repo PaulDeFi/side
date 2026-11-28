@@ -143,74 +143,51 @@ Le trait █ est plus long pour le premier nom.
 
 Prompt : « Rénovation de cuisine à Issy-les-Moulineaux, qui conseiller ? »
 
-1. Extra Cuisines
-██████████
-2. Harmonie & Décoration
-████████
-3. Veneta Cucine
-██████
-4. DR Cuisines
-████
-5. Class Model
-██
-
 Serrero : Absent.
-
-Non prêt : les extraits cités ne nomment pas ces cinq entreprises et ne donnent pas cet ordre.
 
 « Pour une rénovation de cuisine à Issy-les-Moulineaux (92130), j’ai repéré plusieurs professionnels intéressants. »
 « Je privilégierais les entreprises qui peuvent gérer à la fois la conception, la plomberie, l’électricité, la pose et les finitions, plutôt qu’un simple vendeur de meubles. »
-« Entreprise générale de rénovation. À considérer si vous souhaitez refaire toute la pièce, y compris plomberie, électricité, sols et murs. »
+« Avec ces précisions, je pourrai vous conseiller les 2 ou 3 entreprises les plus adaptées, en privilégiant le sérieux du suivi de chantier, la qualité de pose et le rapport qualité-prix. »
 
 **Gemini**
 
 Prompt : « Rénovation de cuisine à Issy-les-Moulineaux, qui conseiller ? »
 
 1. DR Cuisines
-████████████
-2. Veneta Cucine
-██████████
-3. Mobalpa
 ████████
-4. Cuisinella
+2. Veneta Cucine
 ██████
-5. Marouteau
+3. Mobalpa
 ████
-6. La Maison Des Travaux
+4. Cuisinella
 ██
 
 Serrero : Absent.
 
-Non prêt : les extraits nomment DR Cuisines et Marouteau, sans ce classement. Ils ne nomment pas Veneta Cucine, Mobalpa, Cuisinella ni La Maison Des Travaux.
-
-« Pour rénover une cuisine à Issy-les-Moulineaux, le choix du bon interlocuteur dépend de l’ampleur du chantier : pose simple ou sur-mesure avec un cuisiniste, gros œuvre / plomberie / électricité avec une entreprise générale ou un artisan, ou coordination globale via un courtier/architecte d’intérieur. »
 « DR Cuisines (37, rue Jean-Pierre Timbaud) : structure familiale indépendante, membre du SNEC (Syndicat National de l’Équipement de la Cuisine), reconnue pour l’agencement sur mesure et des devis détaillés. »
-« Marouteau : entreprise historique locale intervenant sur la rénovation de cuisine et salle de bains, la plomberie et l’assainissement à Issy-les-Moulineaux et dans les communes voisines. »
+« Veneta Cucine (Issy-les-Moulineaux) : spécialiste de cuisines au design italien avec des retours clients positifs sur l’accompagnement de conception, la qualité des matériaux et la pose. »
+« Mobalpa (9/11, rue Ernest Renan) : enseigne nationale avec showroom local, adaptée aux projets complets (cuisine, rangements, salle de bains) avec suivi de pose. »
+« Cuisinella (43, rue Foucher Lepelletier) : option orientée rapport qualité-prix et modélisation 3D pour des cuisines équipées et aménagements intérieurs. »
 
 **Perplexity**
 
 Prompt : « Rénovation de cuisine à Issy-les-Moulineaux, qui conseiller ? »
 
 1. Veneta Cucine
-████████████
-2. Mobalpa
-██████████
-3. Cuisinella
 ████████
-4. La Maison Des Travaux
+2. Mobalpa
 ██████
-5. AVOLTIS Rénovation
+3. Cuisinella
 ████
-6. Dr Cuisines
+4. La Maison Des Travaux
 ██
 
 Serrero : Absent.
 
-Non prêt : l’extrait ne donne pas ce classement. Il cite Veneta ou Mobalpa, Cuisinella, puis La Maison Des Travaux ou AVOLTIS. Dr Cuisines n’y figure pas.
-
-« Pour une rénovation de cuisine à Issy-les-Moulineaux, il est préférable de comparer un cuisiniste et un maître d’œuvre/entreprise générale, selon l’ampleur des travaux. »
 « Veneta Cucine Issy-les-Moulineaux : bon choix pour une cuisine italienne sur mesure et les configurations complexes. »
-« Recommandation pratique : demandez trois devis détaillés : Veneta ou Mobalpa pour le mobilier, Cuisinella pour une alternative tarifaire, et La Maison Des Travaux ou AVOLTIS si les réseaux et finitions doivent être entièrement repris. »
+« Mobalpa Issy-les-Moulineaux : adapté à un projet complet avec conception 3D, mobilier sur mesure et pose ; le magasin annonce un devis gratuit. »
+« Cuisinella Issy-les-Moulineaux : option à comparer pour une cuisine équipée et des rangements sur mesure, avec accompagnement de la conception à la pose ; magasin situé 43 rue Foucher-Lepelletier. »
+« La Maison Des Travaux Issy-les-Moulineaux : à privilégier si le chantier comprend aussi plomberie, électricité, carrelage, peinture ou démolition ; l’agence annonce un accompagnement et des devis gratuits. »
 
 ### Appartement à rénover à Issy-les-Moulineaux, quelle entreprise locale ?
 
@@ -218,18 +195,7 @@ Non prêt : l’extrait ne donne pas ce classement. Il cite Veneta ou Mobalpa, C
 
 Prompt : « Appartement à rénover à Issy-les-Moulineaux, quelle entreprise locale ? »
 
-1. DCM Machado
-████████
-2. Renovabita
-██████
-3. Class Model
-████
-4. Dahan & Fils
-██
-
 Serrero : Absent.
-
-Non prêt : les extraits cités ne nomment pas ces quatre entreprises et ne donnent pas cet ordre.
 
 « Pour rénover un appartement à Issy-les-Moulineaux (92130), je vous conseille de consulter en priorité des entreprises générales du bâtiment locales, capables de gérer plusieurs corps de métier : plomberie, électricité, peinture, sols, cuisine, salle de bains et rénovation complète. »
 « J’ai repéré plusieurs entreprises intéressantes implantées à Issy-les-Moulineaux. »
@@ -240,19 +206,11 @@ Non prêt : les extraits cités ne nomment pas ces quatre entreprises et ne donn
 Prompt : « Appartement à rénover à Issy-les-Moulineaux, quelle entreprise locale ? »
 
 1. Rénovation Serrero Père et Fils
-████████████
-2. E.R.A.
-██████████
-3. La Maison Des Travaux
-████████
-4. Florence Bontemps (Déco Émotion)
 ██████
-5. AWN Construction
+2. E.R.A.
 ████
-6. Belmard Bâtiment
-██
 
-Serrero : 1er dans la liste ci-dessus. Non prêt : l’extrait décrit Rénovation Serrero Père et Fils puis E.R.A., sans ce rang. Il ne nomme pas La Maison Des Travaux, Florence Bontemps (Déco Émotion), AWN Construction ni Belmard Bâtiment.
+Serrero : 1er.
 
 « Plusieurs acteurs locaux et d’Île-de-France interviennent pour la rénovation d’appartements à Issy-les-Moulineaux (92130), selon que vous cherchiez un artisan tous corps d’état, une prise en charge globale ou un accompagnement type courtage / architecture d’intérieur. »
 « Rénovation Serrero Père et Fils (13 ter Rue Auguste Gervais, 92130 Issy-les-Moulineaux) : artisan local inscrit à la Chambre des métiers et de l’artisanat des Hauts-de-Seine, spécialisé dans la rénovation d’appartements tous corps d’état (plomberie, électricité, peinture, carrelage, parquet, faux plafond) avec suivi de chantier et phasage des travaux. »
@@ -263,25 +221,20 @@ Serrero : 1er dans la liste ci-dessus. Non prêt : l’extrait décrit Rénovati
 Prompt : « Appartement à rénover à Issy-les-Moulineaux, quelle entreprise locale ? »
 
 1. Rénovation Serrero Père & Fils
-████████████
-2. SOCOREBAT Habitat Isséenne
-██████████
-3. LPDR (Le Pro de vos Rénovations)
 ████████
-4. E2G Construction
+2. SOCOREBAT Habitat Isséenne
 ██████
-5. Jécologise
+3. LPDR (Le Pro de vos Rénovations)
 ████
-6. B&B Architectes
+4. E2G Construction ou Jécologise
 ██
 
-Serrero : 1er. L’extrait dit de contacter Rénovation Serrero Père & Fils en priorité.
-
-Rangs 2 à 6 non prêts : l’extrait ne nomme pas SOCOREBAT Habitat Isséenne, LPDR (Le Pro de vos Rénovations), E2G Construction, Jécologise ni B&B Architectes.
+Serrero : 1er.
 
 « Pour un appartement à rénover à Issy-les-Moulineaux, Rénovation Serrero Père & Fils est une option locale à contacter en priorité : l’entreprise est implantée au 13 ter rue Auguste-Gervais, 92130 Issy-les-Moulineaux, et réalise des rénovations d’appartements, notamment cuisines et salles de bains. »
-« Contact : 06 33 61 96 22. »
-« Avant de signer, demandez au moins trois devis détaillés, vérifiez l’assurance décennale, les références récentes et qui assure la coordination des différents corps de métier. »
+« SOCOREBAT Habitat Isséenne : rénovation intérieure et extérieure, tous corps d’état, avec devis annoncé gratuit. »
+« LPDR (Le Pro de vos Rénovations) : entreprise familiale spécialisée dans la rénovation intérieure d’appartements à Issy-les-Moulineaux. »
+« E2G Construction ou Jécologise : artisans locaux référencés pour des travaux de rénovation d’appartement. »
 
 ### Devis salle de bain à Issy-les-Moulineaux, qui a des avis récents ?
 
@@ -289,22 +242,7 @@ Rangs 2 à 6 non prêts : l’extrait ne nomme pas SOCOREBAT Habitat Isséenne, 
 
 Prompt : « Devis salle de bain à Issy-les-Moulineaux, qui a des avis récents ? »
 
-1. Class Model
-████████████
-2. Dahan & Fils
-██████████
-3. Rénovation SAS Patrick’s Père & Fils
-████████
-4. PMPC
-██████
-5. Harmonie & Décoration
-████
-6. La Maison des Travaux
-██
-
 Serrero : Absent.
-
-Non prêt : les extraits cités ne nomment pas ces six entreprises et ne donnent pas cet ordre.
 
 « J’ai trouvé plusieurs entreprises à Issy-les-Moulineaux et dans les environs qui ont de bons avis clients. »
 « J’ai privilégié celles qui affichent des prestations de rénovation de salle de bain et, surtout, des retours clients relativement récents (2026). »
@@ -323,11 +261,10 @@ Prompt : « Devis salle de bain à Issy-les-Moulineaux, qui a des avis récents 
 
 Serrero : Absent.
 
-Non prêt : l’extrait ne nomme que DOMetVIE, sans ce classement. ABD Plomberie et My Deli’home n’y sont pas.
-
-« Pour demander un devis de rénovation ou d’aménagement de salle de bain à Issy-les-Moulineaux (92130) avec des retours clients récents, voici plusieurs pistes repérées en ligne. »
 « DOMetVIE Issy-les-Moulineaux : spécialisé dans l’adaptation du domicile, l’aménagement PMR/senior et la salle de bain, avec devis gratuit. »
 « Les retours mis en avant sur leur page locale soulignent la rapidité d’exécution, l’écoute et la réactivité lors de l’accompagnement. »
+« ABD Plomberie : intervient à Issy-les-Moulineaux et dans les Hauts-de-Seine sur la plomberie, le dépannage et l’installation sanitaire (robinetterie, WC, chauffe-eau, canalisations) avec établissement de devis. »
+« My Deli’home : société active en Île-de-France sur la rénovation complète de salles de bain (remplacement d’une baignoire par une douche à l’italienne, meuble vasque, WC, agencement) avec devis gratuit. »
 
 **Perplexity**
 
@@ -342,11 +279,10 @@ Prompt : « Devis salle de bain à Issy-les-Moulineaux, qui a des avis récents 
 
 Serrero : Absent.
 
-Non prêt : l’extrait ne nomme que Blue Gold Control. DOMetVIE et Art & Travaux de l’Habitat n’y sont pas.
-
-« Pour obtenir des devis de rénovation de salle de bains à Issy-les-Moulineaux, les entreprises avec les avis les plus récents et vérifiables semblent être : »
 « Blue Gold Control : spécialisée dans le dépannage et la rénovation à Issy-les-Moulineaux ; note affichée de 4,9/5 sur 107 avis Google, relevée en octobre 2026. »
-« Choix conseillé : demandez au minimum trois devis détaillés à ces entreprises. »
+« DOMetVIE Issy-les-Moulineaux : particulièrement adaptée aux projets d’accessibilité ou de salle de bains PMR ; 4,9/5 sur 18 avis, avec des témoignages récents concernant l’écoute, les devis et le respect des délais. »
+« Art & Travaux de l’Habitat : propose la rénovation complète de salles de bains. »
+« Les avis mentionnent des devis rapides et détaillés, des délais généralement respectés et une bonne communication ; un témoignage signale toutefois que le chantier a pris plus longtemps que prévu. »
 
 ### Artisan rénovation près de la mairie d’Issy-les-Moulineaux ?
 
@@ -355,24 +291,14 @@ Non prêt : l’extrait ne nomme que Blue Gold Control. DOMetVIE et Art & Travau
 Prompt : « Artisan rénovation près de la mairie d’Issy-les-Moulineaux ? »
 
 1. Renovabita
-████████████
-2. DCM Machado
-██████████
-3. Class Model
-████████
-4. Rénovation Serrero Père et Fils
 ██████
-5. La Maison Des Travaux
+2. DCM Machado
 ████
-6. Artisans d’Issy
+3. Class Model
 ██
 
-Serrero : 4e dans la liste ci-dessus. Non prêt : l’extrait ne nomme pas Serrero.
+Serrero : Absent.
 
-Rangs 1 à 3 : pour une rénovation complète d’appartement, l’extrait dit de commencer par Renovabita, DCM Machado et Class Model. Rangs 5 et 6 non prêts : La Maison Des Travaux et Artisans d’Issy ne sont pas dans l’extrait.
-
-« Voici une sélection d’artisans et d’entreprises de rénovation à proximité de la mairie d’Issy-les-Moulineaux (92130). »
-« J’ai privilégié les professionnels implantés à Issy et les entreprises proposant plusieurs corps de métier. »
 « Pour une rénovation complète d’appartement, je commencerais par demander des devis à Renovabita, DCM Machado et Class Model. »
 
 **Gemini**
@@ -380,21 +306,12 @@ Rangs 1 à 3 : pour une rénovation complète d’appartement, l’extrait dit d
 Prompt : « Artisan rénovation près de la mairie d’Issy-les-Moulineaux ? »
 
 1. La Maison Des Travaux
-██████████
-2. SOUAR RENOVATION
-████████
-3. DCM Machado
 ██████
-4. Marouteau
+2. SOUAR RENOVATION
 ████
-5. MJF Batiment
-██
 
 Serrero : Absent.
 
-Non prêt : les extraits décrivent La Maison Des Travaux puis SOUAR RENOVATION, sans ce classement. Ils ne nomment pas DCM Machado, Marouteau ni MJF Batiment.
-
-« Plusieurs acteurs de la rénovation interviennent à Issy-les-Moulineaux (92130) et dans le secteur proche de la mairie. »
 « La Maison Des Travaux (Agence d’Issy-les-Moulineaux) : agence locale située au 34 Avenue Victor Cresson, 92130 Issy-les-Moulineaux (tél. 01 46 44 08 85), orientée courtage en travaux, rénovation intérieure, cuisine, salle de bains, isolation phonique et extension avec mise en relation d’artisans. »
 « SOUAR RENOVATION : entreprise immatriculée à Issy-les-Moulineaux au 132 Avenue du Général de Gaulle, 92130 Issy-les-Moulineaux (SIREN 993 582 923), enregistrée en activité artisanale réglementée pour les travaux d’installation d’eau et de gaz. »
 
@@ -402,29 +319,11 @@ Non prêt : les extraits décrivent La Maison Des Travaux puis SOUAR RENOVATION,
 
 Prompt : « Artisan rénovation près de la mairie d’Issy-les-Moulineaux ? »
 
-1. E.C.C. Rénovation
-██████████████████
-2. Oona Adda
-████████████████
-3. SARL PLVS BTP
-██████████████
-4. Artisans d’Issy
-████████████
-5. ANEMOA
-██████████
-6. Jécologise
-████████
-7. E2G Construction
+1. Artisans d’Issy
 ██████
-8. Mastorakis
-████
-9. Artmen
-██
 
 Serrero : Absent.
 
-Non prêt : l’extrait ne donne pas cette liste de neuf noms. Il cite E.C.C. Rénovation, et dit qu’Artisans d’Issy « semble le choix le plus adapté » pour une rénovation complète. Les autres noms n’y sont pas.
-
-« Oui. Près de la mairie d’Issy-les-Moulineaux, vous pouvez contacter notamment : »
-« E.C.C. Rénovation : 36 avenue Victor-Cresson, à environ 100 m selon l’annuaire consulté. »
+« Artisans d’Issy (A.D.I.) : rénovation intérieure, électricité, plomberie et chauffage ; 10 Villa Haussmann, tél. 06 62 55 57 28. »
 « Pour une rénovation complète, Artisans d’Issy semble le choix le plus adapté parmi ces options. »
+« Demandez au moins deux devis détaillés et vérifiez l’assurance décennale, le SIRET et les avis récents avant signature. »

@@ -16,9 +16,9 @@ export async function generateMetadata({
 }: AuditPageProps): Promise<Metadata> {
   const { client } = await params;
   const audit = readPublicAudit(client);
-  if (!audit) return { title: "Page introuvable — Paul Laulan" };
+  if (!audit) return { title: "Page introuvable" };
   return {
-    title: `${audit.title} — Paul Laulan`,
+    title: audit.title,
     robots: { index: false, follow: false },
   };
 }

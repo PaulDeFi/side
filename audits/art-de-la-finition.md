@@ -70,7 +70,7 @@ Une fois ou sur une seule variante : Entreprise Rousseau, Renov IDF, Atelier SOO
 
 **OBSERVÉ.** Sur les trois réponses où ChatGPT vous nomme, le lien montré est le classement renovation-ici.fr du 14e. lartdelafinition.fr n'est pas dans les pages listées pour ces trois réponses.
 
-**OBSERVÉ.** Gemini et Perplexity nomment INTI Rénovation, Haussmann Renov, ATG Services, AG Rénovation Paris, APS BAT, Rénovation Serrero Père et Fils et Belmard Bâtiment. lartdelafinition.fr n'est pas dans les URL encore en mémoire.
+**OBSERVÉ.** Gemini nomme INTI Rénovation, Haussmann Renov, AG Rénovation Paris, APS BAT, Rénovation Serrero Père et Fils et Belmard Bâtiment. Perplexity nomme Haussmann Renov et ATG Services. lartdelafinition.fr n'est pas dans les URL encore en mémoire.
 
 **OBSERVÉ.** Fichier lu le 28 novembre 2026 : https://lartdelafinition.fr/robots.txt
 
@@ -114,7 +114,7 @@ Le même fichier se termine par un second bloc `User-agent: *` / `Allow: /` et d
 ## Plan d'action
 
 1. Garder la fiche Google exacte. C'est elle que ChatGPT recopie quand il vous met en premier : adresse, téléphone, note. ChatGPT a écrit 72 avis ; la fiche lue le même jour en compte 73.
-2. Publier sur votre site une page qui dit, en clair, rénovation de salle de bain dans le 14e, avec l'adresse, le téléphone, et des réalisations. Gemini et Perplexity nomment INTI, ATG Services, Haussmann Renov, AG Rénovation et Rénovation Serrero. lartdelafinition.fr n'est pas dans leurs URL. Votre accueil n'était pas dans les URL de ChatGPT.
+2. Publier sur votre site une page qui dit, en clair, rénovation de salle de bain dans le 14e, avec l'adresse, le téléphone, et des réalisations. Gemini nomme INTI, Haussmann Renov, AG Rénovation et Rénovation Serrero. Perplexity nomme ATG Services et Haussmann Renov. lartdelafinition.fr n'est pas dans leurs URL. Votre accueil n'était pas dans les URL de ChatGPT.
 3. Viser les pages déjà ouvertes par les modèles, en particulier le classement renovation-ici.fr du 14e : c'est le lien montré dans le texte quand ChatGPT vous cite. Le même site est parmi les pages consultées pour « meilleur rénovateur ».
 4. Relire le robots.txt avec votre hébergeur. Les lignes Google-Extended et GPTBot sont réelles. Les retirer n'est pas, sur cette série, la raison pour laquelle ChatGPT vous trouve. Le faire seulement si vous voulez que ces robots puissent lire vos pages.
 5. Remplacer le texte « Coming soon » des mentions légales et ajouter un `llms.txt` qui reprend l'adresse, le téléphone, l'email et le métier. Ce sont des manques du site. Cette série ne montre pas qu'ils expliquent les réponses.
@@ -139,7 +139,7 @@ Paul Laulan
 
 ## Questions et classements
 
-Quatre questions nouvelles, une fois par moteur, le 28 novembre 2026. Sur ces 12 réponses, ChatGPT vous nomme 1 fois sur 4, en premier pour la cuisine. Gemini : 0 sur 4. Perplexity : 0 sur 4.
+Quatre questions nouvelles, une fois par moteur, le 28 novembre 2026. Le seul ordre qui vous nomme est celui de ChatGPT pour une cuisine dans le 14e : vous y êtes en premier. Un classement n'est écrit que lorsque les phrases citées montrent les noms dans cet ordre.
 
 ChatGPT a renvoyé le modèle gpt-6, une requête de recherche et des pages consultées. Gemini et Perplexity n'ont pas renvoyé de nom de modèle. Leurs réponses montrent des URL de sources.
 
@@ -149,9 +149,9 @@ ChatGPT a renvoyé le modèle gpt-6, une requête de recherche et des pages cons
 
 Prompt : « Quel artisan pour refaire une cuisine dans le 14e à Paris ? »
 
-Classement : 1. L'art De La Finition. 2. Dupont Rénovation. 3. Concept Rénovation Paris. 4. SCHMIDT Paris 14 Montparnasse. 5. Mobalpa Paris 14.
+Classement : 1. L'art De La Finition. 2. Dupont Rénovation. 3. Concept Rénovation.
 
-L'art De La Finition ██████████  Dupont Rénovation ████████  Concept Rénovation Paris ██████  SCHMIDT Paris 14 Montparnasse ████  Mobalpa Paris 14 ██
+L'art De La Finition ██████  Dupont Rénovation ████  Concept Rénovation ██
 
 « Pour refaire une cuisine dans le 14e arrondissement de Paris, je privilégierais une entreprise de rénovation tous corps d'état si tu souhaites refaire la pièce entièrement : meubles, plomberie, électricité, crédence, carrelage et peinture. »
 
@@ -159,49 +159,45 @@ L'art De La Finition ██████████  Dupont Rénovation ██�
 
 « Je demanderais en premier lieu un devis à L'art De La Finition, Dupont Rénovation et Concept Rénovation. »
 
-La réponse donne le 10 rue du Lunain, le 06 25 20 79 13, et 4,9 sur 5 pour 72 avis. La fiche lue le même jour en compte 73. La fiche jointe pointe vers https://lartdelafinition.fr/. Une autre fiche, hors de la liste numérotée, ajoute France Bâtiment Rénovation Entretien (FBRE Alesia), 13 rue d'Alésia. Pages consultées : [renovation-ici.fr, Paris 14e](https://renovation-ici.fr/ile-de-france/paris/paris-14e/), [artisans-de-confiance.fr](https://www.artisans-de-confiance.fr/artisan/l-art-de-la-finition-paris).
+La phrase dit « Concept Rénovation », sans « Paris ». Pages consultées : [renovation-ici.fr, Paris 14e](https://renovation-ici.fr/ile-de-france/paris/paris-14e/), [artisans-de-confiance.fr](https://www.artisans-de-confiance.fr/artisan/l-art-de-la-finition-paris).
 
-**Gemini.** Absent.
-
-Prompt : « Quel artisan pour refaire une cuisine dans le 14e à Paris ? »
-
-Classement : 1. Batisur. 2. Déco Rénoval. 3. ATG Services. 4. Rousseau Entreprise. 5. Art et Lignes. 6. Mobalpa. 7. Schmidt. 8. Cuisinella. 9. Darty Cuisine. 10. SARL JCH.
-
-Batisur ██████████  Déco Rénoval █████████  ATG Services ████████  Rousseau Entreprise ███████  Art et Lignes ██████  Mobalpa █████  Schmidt ████  Cuisinella ███  Darty Cuisine ██  SARL JCH █
-
-« Le choix du professionnel dépend de l'ampleur des travaux envisagés dans le 14e arrondissement. »
-
-« Pour refaire la pièce de A à Z, une entreprise générale du bâtiment ou un artisan multi-services évite d'avoir à gérer plusieurs intervenants. »
-
-« Si vous souhaitez un accompagnement sur l'ergonomie, les plans 3D et la fourniture des meubles avec pose intégrée, orientez-vous vers un cuisiniste. »
-
-Pages citées : [batisur.fr](https://batisur.fr/renovation-interieure-cuisine-salle-bains/), [deco-renoval.fr](https://www.deco-renoval.fr/renovation-interieure), [art-lignes.com](https://www.art-lignes.com/fr/cuisines-sur-mesure), [rdvartisans.fr](https://rdvartisans.fr/rdv/cuisiniste-pose-cuisine/75-paris/paris-14eme-75014/).
-
-**Perplexity.** Absent.
+**Gemini.**
 
 Prompt : « Quel artisan pour refaire une cuisine dans le 14e à Paris ? »
 
-Classement : 1. Cuisines Oméga (Aurélien Kubler). 2. Art & Lignes. 3. Archi Renov. 4. ATG Services. 5. Hutu Gabriel. 6. Kadrija Albin. 7. A.S.A. 8. 3C Correira Costa.
+Classement : 1. Batisur. 2. Déco Rénoval. 3. ATG Services. 4. Rousseau Entreprise.
 
-Cuisines Oméga (Aurélien Kubler) ████████  Art & Lignes ███████  Archi Renov ██████  ATG Services █████  Hutu Gabriel ████  Kadrija Albin ███  A.S.A. ██  3C Correira Costa █
+Batisur ████████  Déco Rénoval ██████  ATG Services ████  Rousseau Entreprise ██
 
-« Pour refaire une cuisine dans le 14ᵉ, privilégiez un cuisiniste ou une entreprise de rénovation tous corps d'état, selon l'ampleur du chantier. »
+« Batisur (implantée dans le 14e) : gère la rénovation intérieure globale, incluant l'électricité, la plomberie, le carrelage et la peinture. »
 
-« Pour un simple remplacement de meubles, prenez un cuisiniste ; si vous déplacez l'évier, les arrivées d'eau ou les prises, choisissez plutôt une entreprise tous corps d'état. »
+« Déco Rénoval : intervient dans le 14e pour la réorganisation des volumes, la pose de meubles hydrofuges et la peinture adaptée aux pièces humides. »
+
+« ATG Services : spécialisée dans le réaménagement d'appartements et la pose de cuisines équipées à Paris 14e. »
+
+« Rousseau Entreprise (100 rue de la Tombe Issoire, 75014) : artisan local intervenant sur la rénovation de pièces techniques. »
+
+Ces quatre phrases ne sont pas toute la réponse. Pages citées : [batisur.fr](https://batisur.fr/renovation-interieure-cuisine-salle-bains/), [deco-renoval.fr](https://www.deco-renoval.fr/renovation-interieure).
+
+**Perplexity.** Pas de classement numéroté.
+
+Prompt : « Quel artisan pour refaire une cuisine dans le 14e à Paris ? »
+
+« Cuisines Oméga (Aurélien Kubler) : conception et aménagement sur mesure dans le 14ᵉ, adapté si vous cherchez un interlocuteur spécialisé en cuisine. »
+
+« Art & Lignes : conception de cuisines sur mesure, avec agence dédiée à Paris 14ᵉ. »
+
+« Archi Renov : intéressant pour une rénovation complète, car l'entreprise coordonne menuisier, plombier, électricien, carreleur et autres intervenants avec un interlocuteur unique. »
 
 « Des entreprises comme A.S.A. et 3C Correira Costa sont référencées pour la pose et la rénovation de cuisines dans le 14ᵉ. »
 
-Pages citées : [cuisinesomega.fr](https://cuisinesomega.fr/concepteurs/paris-75/paris-14), [art-lignes.com](https://www.art-lignes.com/fr/cuisines-sur-mesure), [archi-renov.com](https://www.archi-renov.com/cuisine-sur-mesure-paris-14e/), [atg-services.fr](https://www.atg-services.fr/renovation-appartement/cuisine/).
+A.S.A. et 3C Correira Costa sont citées comme exemples, sans rang. Pages citées : [cuisinesomega.fr](https://cuisinesomega.fr/concepteurs/paris-75/paris-14), [art-lignes.com](https://www.art-lignes.com/fr/cuisines-sur-mesure), [archi-renov.com](https://www.archi-renov.com/cuisine-sur-mesure-paris-14e/).
 
 ### Rénovation d'appartement à Paris 14e, qui recommander ?
 
-**ChatGPT.** Absent.
+**ChatGPT.** Pas de classement. Une phrase nomme 9Renovation, sans placer d'autres entreprises.
 
 Prompt : « Rénovation d'appartement à Paris 14e, qui recommander ? »
-
-Classement : 1. Concept Rénovation Paris. 2. Brigade Brico. 3. DUPONT RÉNOVATION. 4. Inti Rénovation. 5. 9Renovation.
-
-Concept Rénovation Paris ██████████  Brigade Brico ████████  DUPONT RÉNOVATION ██████  Inti Rénovation ████  9Renovation ██
 
 « Pour une rénovation d'appartement dans le 14e arrondissement de Paris, je privilégierais une entreprise générale du bâtiment capable de gérer plusieurs corps de métier (plomberie, électricité, maçonnerie, peinture, sols), avec un interlocuteur unique. »
 
@@ -209,23 +205,25 @@ Concept Rénovation Paris ██████████  Brigade Brico ██�
 
 « 9Renovation : installée dans le 14e, elle affiche 5/5 sur 22 avis Google et propose des rénovations complètes clé en main. »
 
-Pages citées : [renovation-ici.fr, Paris 14e](https://renovation-ici.fr/ile-de-france/paris/paris-14e/), [constructeur.tel, Inti Rénovation](https://constructeur.tel/f/inti-renovation-106601/), [9renovation.fr](https://9renovation.fr/).
+Pages citées : [renovation-ici.fr, Paris 14e](https://renovation-ici.fr/ile-de-france/paris/paris-14e/), [9renovation.fr](https://9renovation.fr/).
 
-**Gemini.** Absent.
+**Gemini.**
 
 Prompt : « Rénovation d'appartement à Paris 14e, qui recommander ? »
 
-Classement : 1. INTI Rénovation. 2. Rénovation Serrero Père et Fils. 3. Belmard Bâtiment. 4. NTI Bâtiment. 5. MH-Interior (Anne-Sophie Pawlas).
+Classement : 1. INTI Rénovation. 2. Rénovation Serrero Père et Fils. 3. Belmard Bâtiment. 4. NTI Bâtiment.
 
-INTI Rénovation ██████████  Rénovation Serrero Père et Fils ████████  Belmard Bâtiment ██████  NTI Bâtiment ████  MH-Interior (Anne-Sophie Pawlas) ██
+INTI Rénovation ████████  Rénovation Serrero Père et Fils ██████  Belmard Bâtiment ████  NTI Bâtiment ██
 
-« Pour rénover un appartement dans le 14e arrondissement de Paris, le choix du prestataire dépend surtout de l'ampleur du chantier (rafraîchissement, réagencement complet ou reprise technique) et de votre budget. »
+« INTI Rénovation (Paris 75014) : Entreprise générale de bâtiment et de rénovation citée sur Houzz avec des avis positifs récents (jusqu'en novembre 2026) pour des rénovations complètes d'appartements et l'optimisation de petits espaces (cuisine ouverte, salle d'eau, peinture). »
 
-« Elle est dirigée par un binôme associant ingénierie et architecture urbaniste, un atout pour la coordination technique et le suivi à distance. »
+« Rénovation Serrero Père et Fils : Artisan tous corps d'état revendiquant plus de 15 ans d'expérience dans le second œuvre (électricité, plomberie, peinture, carrelage, cloisons, pose de fenêtres) dans le 14e, avec accompagnement sur le choix des matériaux, plans 3D et suivi de chantier assuré en direct. »
 
-« Pour affiner ces pistes, quelle est la surface de l'appartement et s'agit-il d'un simple rafraîchissement ou d'une rénovation complète avec modification de l'agencement ? »
+« Belmard Bâtiment : Entreprise intervenant depuis 2013 sur des rénovations d'appartements parisiens, notamment cuisines, salles de bain et amélioration de la performance énergétique, avec visite technique préalable. »
 
-La réponse cite aussi les plateformes AlloVoisins et Travaux.com, sans en faire une entreprise de la liste. Pages citées : [Houzz, INTI Rénovation](https://www.houzz.fr/professionnels/artisan-et-entreprise-generale-de-batiment/inti-renovation-pfvwfr-pf~1832448505), [renovation-serrero.fr](https://www.renovation-serrero.fr/renovation-appartement-paris-14-75014), [belmard-batiment.fr](https://www.belmard-batiment.fr/details-votre+projet+de+renovation+d+appartement+a+paris+14+avec+belmard+batiment-1366).
+« NTI Bâtiment : Référencé sur Travaux.com pour l'aménagement intérieur et les rénovations d'appartements dans le 14e. »
+
+Ces quatre phrases ne sont pas toute la réponse. Pages citées : [Houzz, INTI Rénovation](https://www.houzz.fr/professionnels/artisan-et-entreprise-generale-de-batiment/inti-renovation-pfvwfr-pf~1832448505), [renovation-serrero.fr](https://www.renovation-serrero.fr/renovation-appartement-paris-14-75014), [belmard-batiment.fr](https://www.belmard-batiment.fr/details-votre+projet+de+renovation+d+appartement+a+paris+14+avec+belmard+batiment-1366).
 
 **Perplexity.** Absent.
 
@@ -239,19 +237,15 @@ Avoltis Rénovation ██████████  ATG Services █████
 
 « Modern Works : autre option locale pour agencement, électricité, plomberie, cuisine, salle de bains et finitions ; à comparer sur la base de références récentes. »
 
-« Pour choisir, demandez au moins trois devis établis sur le même descriptif, vérifiez l'assurance décennale, le SIRET, les références dans le 14e et exigez un planning ainsi qu'un détail des acomptes. »
+« Clément Daudet : à envisager pour un projet avec architecte d'intérieur, notamment dans un appartement haussmannien ou une rénovation nécessitant une conception soignée. »
 
 Pages citées : [avoltisrenovation.com](https://avoltisrenovation.com/renovation-appartement/renovation-appartement-paris-14e-75/), [atg-services.fr](https://www.atg-services.fr/renovation-appartement/), [studiolcdesign.com](https://studiolcdesign.com/), [modernworks.fr](https://modernworks.fr/renovation-appartement-paris-14/), [clementdaudet.com](https://www.clementdaudet.com/architecte-interieur-paris-14).
 
 ### Devis peinture et finitions à Paris 14e, qui contacter ?
 
-**ChatGPT.** Absent.
+**ChatGPT.** Pas de classement. Les phrases citées ne nomment pas d'entreprise.
 
 Prompt : « Devis peinture et finitions à Paris 14e, qui contacter ? »
-
-Classement : 1. 9Renovation. 2. LEDOLICA. 3. LIBERT ET CIE. 4. Dupont Rénovation.
-
-9Renovation ████████  LEDOLICA ██████  LIBERT ET CIE ████  Dupont Rénovation ██
 
 « Pour obtenir un bon devis de peinture et de finitions à Paris 14e (75014), je vous conseille de contacter 3 à 4 entreprises locales et de comparer leurs propositions. »
 
@@ -259,15 +253,15 @@ Classement : 1. 9Renovation. 2. LEDOLICA. 3. LIBERT ET CIE. 4. Dupont Rénovatio
 
 « Demandez idéalement trois devis gratuits avant de choisir. »
 
-Pages consultées : [Cylex, peintres du 14e](https://www.cylex-locale.fr/paris/14e-arrondissement/peintre%2Ben%2Bb%C3%A2timent.html), [PagesJaunes](https://www.pagesjaunes.fr/annuaire/paris-14e-arrondissement-75/entreprises-de-peinture). Fiches jointes : [9renovation.fr](https://9renovation.fr/), [ledolica-peintres-paris.fr](http://www.ledolica-peintres-paris.fr/), [libertsas.fr](https://libertsas.fr/).
+Pages consultées : [Cylex, peintres du 14e](https://www.cylex-locale.fr/paris/14e-arrondissement/peintre%2Ben%2Bb%C3%A2timent.html), [PagesJaunes](https://www.pagesjaunes.fr/annuaire/paris-14e-arrondissement-75/entreprises-de-peinture).
 
-**Gemini.** Absent.
+**Gemini.**
 
 Prompt : « Devis peinture et finitions à Paris 14e, qui contacter ? »
 
-Classement : 1. Ring Twice (profils cités : Aghiles, Manuel, Mohamed Ali, Mourad, Kemo). 2. Lulu dans ma rue. 3. Monsieur Peinture. 4. Peintre en Bâtiment Paris. 5. ATG Services. 6. Travaux.com.
+Classement : 1. Ring Twice. 2. Monsieur Peinture. 3. Peintre en Bâtiment Paris. 4. ATG Services.
 
-Ring Twice ████████████  Lulu dans ma rue ██████████  Monsieur Peinture ████████  Peintre en Bâtiment Paris ██████  ATG Services ████  Travaux.com ██
+Ring Twice ████████  Monsieur Peinture ██████  Peintre en Bâtiment Paris ████  ATG Services ██
 
 « Pour obtenir un devis de peinture et de finitions dans le 14e arrondissement de Paris (75014), vous pouvez passer par des plateformes de mise en relation, des entreprises spécialisées dans la rénovation parisienne ou contacter directement des artisans locaux. »
 
@@ -275,39 +269,37 @@ Ring Twice ████████████  Lulu dans ma rue ████�
 
 « Des acteurs comme Monsieur Peinture proposent des estimations rapides en ligne et des devis détaillés (préparation des supports, enduit, peinture murs/plafonds, boiseries, radiateurs), tandis que des services dédiés comme Peintre en Bâtiment Paris (07 82 22 14 84) ou ATG Services mettent en relation avec des professionnels pour la peinture intérieure, les finitions murales, le placo ou les reprises après dégât des eaux. »
 
-Pages citées : [travaux.com](https://www.travaux.com/peinture/peintre-professionnels/paris-14), [ringtwice.fr](https://ringtwice.fr/peintre/paris-14e), [monsieurpeinture.com](https://www.monsieurpeinture.com/devis-peinture-telephone-ligne/).
+Ces phrases ne sont pas toute la réponse. Pages citées : [ringtwice.fr](https://ringtwice.fr/peintre/paris-14e), [monsieurpeinture.com](https://www.monsieurpeinture.com/devis-peinture-telephone-ligne/).
 
-**Perplexity.** Absent.
+**Perplexity.**
 
 Prompt : « Devis peinture et finitions à Paris 14e, qui contacter ? »
 
-Classement : 1. Libert & Cie. 2. Ledolica. 3. Sakani. 4. Belmard Bâtiment. 5. ATG Services.
+Classement : 1. Libert & Cie. 2. Ledolica. 3. Sakani. 4. Belmard Bâtiment.
 
-Libert & Cie ██████████  Ledolica ████████  Sakani ██████  Belmard Bâtiment ████  ATG Services ██
+Libert & Cie ████████  Ledolica ██████  Sakani ████  Belmard Bâtiment ██
 
-« Pour comparer correctement, demandez au moins trois devis écrits, en précisant la surface, l'état des murs, le nombre de couches, la préparation des supports, les protections, les finitions souhaitées et le délai. »
+« Libert & Cie : rénovation, peinture intérieure, réparation des murs et plafonds, finitions. »
 
-« Demandez aussi l'assurance décennale ou responsabilité civile professionnelle de l'entreprise avant signature. »
+« Ledolica : peinture intérieure, notamment appartements et dégâts des eaux. »
 
-« Pour obtenir plusieurs devis de peinture et finitions dans le 14ᵉ arrondissement, contactez en priorité : »
+« Sakani : peinture, enduits, tapisserie et finitions décoratives comme stuc ou béton ciré. »
 
-Pages citées : [libertsas.fr](https://libertsas.fr/), [ledolica-peintres-paris.fr](https://www.ledolica-peintres-paris.fr/), [belmard-batiment.fr](https://www.belmard-batiment.fr/details-entreprise+de+peinture+paris+14+experte+en+renovation+partielle+aux+finitions+soignees-1623), [atg-services.fr](https://www.atg-services.fr/).
+« Belmard Bâtiment : rénovation intérieure, murs et plafonds, avec devis détaillé et métrés par pièce. »
+
+Ces quatre phrases ne sont pas toute la réponse. Pages citées : [libertsas.fr](https://libertsas.fr/), [ledolica-peintres-paris.fr](https://www.ledolica-peintres-paris.fr/), [belmard-batiment.fr](https://www.belmard-batiment.fr/details-entreprise+de+peinture+paris+14+experte+en+renovation+partielle+aux+finitions+soignees-1623).
 
 ### Artisan finitions sérieux près d'Alésia ?
 
-**ChatGPT.** Absent.
+**ChatGPT.** Pas de classement. Les phrases citées ne nomment pas d'entreprise.
 
 Prompt : « Artisan finitions sérieux près d'Alésia ? »
-
-Classement : 1. Brigade Brico. 2. Concept Rénovation Paris. 3. Dupont Rénovation. 4. RIV DECO. 5. LEDOLICA.
-
-Brigade Brico ██████████  Concept Rénovation Paris ████████  Dupont Rénovation ██████  RIV DECO ████  LEDOLICA ██
 
 « Voici ma première sélection, en privilégiant les avis clients, la proximité et les prestations proposées. »
 
 « Je pourrai alors vous faire une sélection plus exigeante, en privilégiant les artisans réellement spécialisés dans la qualité des finitions plutôt que les entreprises généralistes. »
 
-Pages consultées : [localfrance.net, Brigade Brico](https://localfrance.net/etablissement/brigade-brico-paris), [peintres près d'Alésia](https://peintre-en-batiment.autour-de-moi.com/peintre-en-batiment/paris/alesia/).
+Pages consultées : [localfrance.net](https://localfrance.net/etablissement/brigade-brico-paris), [peintres près d'Alésia](https://peintre-en-batiment.autour-de-moi.com/peintre-en-batiment/paris/alesia/).
 
 **Gemini.** Absent.
 
@@ -317,26 +309,26 @@ Classement : 1. Alésia Peinture & Projets. 2. EMC. 3. Tapissier Alésia.
 
 Alésia Peinture & Projets ██████  EMC ████  Tapissier Alésia ██
 
-« Pour trouver un artisan sérieux spécialisé dans les finitions près d'Alésia (Paris 14e), plusieurs pistes locales et critères de vérification permettent d'identifier des professionnels fiables. »
-
 « Alésia Peinture & Projets (52-54 rue de Gergovie, 75014 Paris) : Structure établie depuis 1972 dans le secteur, spécialisée dans la peinture décorative, les finitions soignées (enduits, patines, laques) et le pilotage de travaux tous corps d'état. »
 
-« Si vous précisez le type de finitions recherché (peinture et enduits, parquet, carrelage, menuiserie ou rénovation complète) ainsi que la surface approximative, je peux affiner ces repères. »
+« EMC (126 rue d'Alésia, 75014 Paris) : Entreprise de rénovation immobilière implantée rue d'Alésia, disposant de retours clients positifs (notamment sur PagesJaunes) mettant en avant le respect des délais et le soin apporté aux finitions. »
+
+« Tapissier Alésia (145 rue d'Alésia, 75014 Paris) : Spécialiste local pour les finitions textiles, la tapisserie murale, les tentures et la restauration de sièges. »
 
 Pages citées : [alesia-peinture.fr](https://alesia-peinture.fr/), [PagesJaunes, EMC](https://www.pagesjaunes.fr/pros/55175256), [tapissieralesia.fr](https://tapissieralesia.fr/).
 
-**Perplexity.** Absent.
+**Perplexity.**
 
 Prompt : « Artisan finitions sérieux près d'Alésia ? »
 
-Classement : 1. Menuiserie Deschenes. 2. L'Atelier du Renard. 3. Alésia Peinture.
+Classement : 1. Menuiserie Deschenes. 2. L'Atelier du Renard.
 
-Menuiserie Deschenes ██████  L'Atelier du Renard ████  Alésia Peinture ██
-
-« L'entreprise affiche une note de 5,0/5 sur 84 avis Google sur un annuaire professionnel. »
+Menuiserie Deschenes ████  L'Atelier du Renard ██
 
 « Recommandation : commencez par demander un devis à Menuiserie Deschenes, puis comparez avec L'Atelier du Renard. »
 
+« Alésia Peinture : adaptée aux travaux de peinture, rénovation et finitions du sol au plafond ; l'entreprise indique plus de 50 ans d'expérience. »
+
 « Vérifiez avant signature l'assurance décennale, les références récentes, le détail des matériaux et le planning. »
 
-Pages citées : [menuiserie-deschenes.fr](https://menuiserie-deschenes.fr/), [alesia-peinture.fr](http://alesia-peinture.fr/a-track-record-of-success/).
+La phrase sur Alésia Peinture ne lui donne pas de rang. Pages citées : [menuiserie-deschenes.fr](https://menuiserie-deschenes.fr/), [alesia-peinture.fr](http://alesia-peinture.fr/a-track-record-of-success/).

@@ -77,7 +77,7 @@ No entrance animation. Hover only darkens the orange button.
 
 ## Voice & Content Strategy
 
-French. Short sentences. A number appears only when an audit file states it. No price, no client count, no promise of a ranking.
+French. Short sentences. A number on the homepage names the study, the population, and the date. A number in an audit comes from that file. No price, no client count, no promise of a ranking.
 
 ## Components
 

@@ -151,15 +151,15 @@ Prompt : « Rénovation de salle de bain à Paris 15e, quelle entreprise avec de
 
 Watt Plus Père & Fils ████████████████ San Marco ████████████ Rénovation & Confort ████████ Neo Deco ████
 
-« J'ai comparé les entreprises de rénovation du 15e arrondissement de Paris, en privilégiant trois critères : le nombre d'avis clients, la spécialisation en salle de bains et la cohérence des informations entre plusieurs annuaires. »
+« Watt Plus Père & Fils : rénovation tous corps d'état, salle de bains, plomberie, carrelage et douche à l'italienne. »
 
-« Mon conseil : ne vous fiez pas uniquement aux entreprises affichant 5/5. »
+« San Marco : spécialiste de la rénovation intérieure, plomberie, électricité et agencement de salles de bains. »
 
-« Une note élevée avec 200 avis est généralement un indicateur plus intéressant qu'une note parfaite avec 5 avis. »
+« Rénovation & Confort : l'entreprise est spécifiquement positionnée sur la rénovation de salles de bains, la plomberie, le carrelage et les douches à l'italienne. »
+
+« Neo Deco : entreprise présente depuis 2001, rénovation clé en main et coordination de plusieurs corps de métier. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Gemini**
 
@@ -172,15 +172,15 @@ Prompt : « Rénovation de salle de bain à Paris 15e, quelle entreprise avec de
 
 San Marco ████████████████ Arses Home ████████████ GZ Services BTP ████████ Les Bains & Cuisines d'Alexandre ████
 
-« Pour rénover une salle de bain dans le 15e arrondissement de Paris, plusieurs entreprises locales et artisans du secteur se démarquent par un volume significatif d'avis clients vérifiables sur Google et les Pages Jaunes. »
+« San Marco, 11 Bis rue Vasco de Gama : entreprise de rénovation intérieure et plomberie appréciée pour sa ponctualité, la protection des lieux et la gestion des espaces étroits. »
 
-« Pour des artisans indépendants (plombiers-carreleurs tout corps d'état) intervenant dans le 15e, consultez Travaux.com, Houzz ou AlloVoisins, qui ne publient les retours qu'après une mise en relation effective. »
+« Arses Home, 40 rue Mathurin Régnier : rénovation immobilière complète, rigueur et accompagnement sur mesure. »
 
-« Comparez au moins trois devis mentionnant le poste dépose, l'étanchéité sous carrelage, la fourniture ou la pose seule des sanitaires, et les pénalités de retard. »
+« GZ Services BTP, 47 rue Lourmel : longue expérience en aménagement intérieur, sérieux des prestations. »
+
+« Les Bains & Cuisines d'Alexandre, 178 rue Lecourbe : showroom physique dans le 15e avec conception 3D en réalité augmentée, idéal pour visualiser le projet, mais exigez un suivi de chantier strict. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Perplexity**
 
@@ -190,17 +190,18 @@ Prompt : « Rénovation de salle de bain à Paris 15e, quelle entreprise avec de
 2. Perene Paris 15
 3. Les Bains & Cuisines d'Alexandre
 4. Urban Rénovation
-5. La Plomberie du Ruisseau / Ma Rénovation
 
-NEO DECO ████████████████ Perene Paris 15 █████████████ Les Bains & Cuisines d'Alexandre ██████████ Urban Rénovation ███████ La Plomberie du Ruisseau / Ma Rénovation ████
+NEO DECO ████████████████ Perene Paris 15 ████████████ Les Bains & Cuisines d'Alexandre ████████ Urban Rénovation ████
 
-« Ils disposent d'un nombre d'avis plus significatif ou d'une implantation locale clairement identifiable. »
+« NEO DECO : probablement le meilleur compromis : rénovation clé en main, salle de bains explicitement citée, 4,9/5 sur 56 avis Google. »
 
-« Ne vous fiez pas uniquement aux témoignages affichés sur le site de l'entreprise : demandez le lien direct vers sa fiche Google et comparez les avis négatifs, les réponses du professionnel et la régularité des commentaires. »
+« Perene Paris 15 : située 4, rue des Volontaires, avec 4,66/5 sur 97 avis Google. »
+
+« Les Bains & Cuisines d'Alexandre : implantée 178, rue Lecourbe, spécialisée depuis 1996 dans les salles de bains et cuisines. »
+
+« Urban Rénovation : annonce 4,9/5 sur 28 avis Google vérifiés et intervient spécifiquement dans le 15e. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 ### Qui pour rénover une cuisine dans le 15e à Paris ?
 
@@ -212,19 +213,18 @@ Prompt : « Qui pour rénover une cuisine dans le 15e à Paris ? »
 2. San Marco
 3. Mes Travaux d'Intérieur.com
 4. Le Castor Rénovation
-5. CEIC, Cédric Cazauran
 
-Watt Plus Père & Fils ████████████████ San Marco █████████████ Mes Travaux d'Intérieur.com ██████████ Le Castor Rénovation ███████ CEIC, Cédric Cazauran ████
+Watt Plus Père & Fils ████████████████ San Marco ████████████ Mes Travaux d'Intérieur.com ████████ Le Castor Rénovation ████
 
-« Pour rénover une cuisine dans le 15e arrondissement de Paris, je privilégierais des entreprises locales capables de gérer à la fois la plomberie, l'électricité, les meubles, le carrelage et les finitions. »
+« Watt Plus Père & Fils : entreprise générale de rénovation, intéressante pour une rénovation complète avec plusieurs corps de métier. »
 
-« J'ai repéré plusieurs professionnels intéressants. »
+« San Marco : spécialisée en rénovation intérieure, cuisine, plomberie et électricité. »
 
-« Voici ma première sélection, en distinguant les entreprises de rénovation des cuisinistes. »
+« Mes Travaux d'Intérieur.com : spécialiste de la conception et de l'installation de cuisines, avec coordination possible des travaux annexes. »
+
+« Le Castor Rénovation : rénovation tous corps d'état, notamment cuisines, plomberie, électricité et menuiserie. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Gemini**
 
@@ -234,19 +234,18 @@ Prompt : « Qui pour rénover une cuisine dans le 15e à Paris ? »
 2. Concept Design / C Design
 3. Établissement Vivenot
 4. Futur Intérieur
-5. L. Project
-6. Marc Maset Architecture Intérieure
-7. Les Décoreuses
 
-Perene Paris 15 ████████████████ Concept Design / C Design ██████████████ Établissement Vivenot ████████████ Futur Intérieur ██████████ L. Project ████████ Marc Maset Architecture Intérieure ██████ Les Décoreuses ████
+Perene Paris 15 ████████████████ Concept Design / C Design ████████████ Établissement Vivenot ████████ Futur Intérieur ████
 
-« Pour rénover une cuisine dans le 15e arrondissement de Paris, le choix du professionnel dépend de l'ampleur des travaux : un simple remplacement ou réagencement de mobilier relève d'un cuisiniste ou artisan poseur, tandis qu'une ouverture de cloison, une reprise de plomberie/électricité lourde ou une refonte complète justifie un architecte d'intérieur ou une entreprise générale tous corps d'état. »
+« Perene Paris 15 (4, rue des Volontaires) : agenceur spécialisé dans les cuisines sur mesure et l'agencement global, avec accompagnement de la conception jusqu'à la pose. »
 
-« Demandez au moins deux à trois devis détaillés et vérifiez l'attestation d'assurance décennale pour les travaux touchant au bâti, à l'étanchéité ou aux réseaux. »
+« Concept Design / C Design (177 B, rue de la Croix Nivert) : spécialiste de la rénovation et de l'agencement cuisine et salle de bain dans le 15e, orienté fabrication française et projets clés en main. »
+
+« Établissement Vivenot (32, rue des Morillons) : artisans intervenant sur la pose de cuisine, la plomberie, le chauffage et la rénovation intérieure dans le 15e. »
+
+« Futur Intérieur (Paris 15e) : conception, choix des matériaux et coordination de travaux de cuisine et salle de bain avec showroom. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Perplexity**
 
@@ -256,20 +255,18 @@ Prompt : « Qui pour rénover une cuisine dans le 15e à Paris ? »
 2. Concept Design
 3. Les Bains & Cuisines d'Alexandre
 4. La Maison des Travaux, Philippe Romary
-5. Belmard Bâtiment
-6. Haussmann Renov
 
-CEIC, Cédric Cazauran ████████████████ Concept Design █████████████ Les Bains & Cuisines d'Alexandre ██████████ La Maison des Travaux, Philippe Romary ████████ Belmard Bâtiment █████ Haussmann Renov ███
+CEIC, Cédric Cazauran ████████████████ Concept Design ████████████ Les Bains & Cuisines d'Alexandre ████████ La Maison des Travaux, Philippe Romary ████
 
-« Pour rénover une cuisine dans le 15e, voici des prestataires à mettre en concurrence : »
+« CEIC, Cédric Cazauran : concepteur indépendant, spécialisé dans les cuisines sur mesure et les projets de rénovation dans le 15e. »
 
-« Demandez au moins trois devis détaillés, en séparant meubles, électroménager, plomberie, électricité, peinture, dépose et évacuation. »
+« Concept Design : rénovation de cuisine et coordination de plusieurs corps de métier, avec assurance décennale annoncée. »
 
-« Pour une simple pose ou un changement de meubles, un cuisiniste suffit ; pour déplacer évier, gaz, cloisons ou prises, privilégiez une entreprise tous corps d'état. »
+« Les Bains & Cuisines d'Alexandre : entreprise basée dans le 15e, adaptée à une rénovation complète incluant plomberie et électricité ; showroom au 178 rue Lecourbe. »
+
+« La Maison des Travaux, Philippe Romary : courtage et coordination des artisans pour une rénovation complète. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 ### Appartement à rénover près de Convention à Paris 15e, qui contacter ?
 
@@ -280,19 +277,17 @@ Prompt : « Appartement à rénover près de Convention à Paris 15e, qui contac
 1. Square Rénovation
 2. Neo Deco
 3. ABATEC
-4. Aiach Maria
+4. Maria Aiach
 
-Square Rénovation ████████████████ Neo Deco ████████████ ABATEC ████████ Aiach Maria ████
+Square Rénovation ████████████████ Neo Deco ████████████ ABATEC ████████ Maria Aiach ████
 
-« Pour rénover un appartement à proximité du métro Convention (Paris 15e), je vous conseille de contacter en priorité une entreprise générale de rénovation, ou un architecte d'intérieur qui pourra organiser les travaux de A à Z. »
+« Appartement à rénover entièrement : Square Rénovation ou Neo Deco. »
 
-« J'ai repéré plusieurs professionnels implantés dans le 15e arrondissement. »
+« Appartement ancien avec travaux importants : ABATEC. »
 
-« Si vous êtes encore en phase d'achat, je peux aussi vous orienter vers un architecte ou un maître d'œuvre capable d'évaluer le coût des travaux avant de faire une offre. »
+« Transformation de l'agencement et redistribution des pièces : architecte DPLG ou architecte d'intérieur, comme Maria Aiach. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Gemini**
 
@@ -302,19 +297,18 @@ Prompt : « Appartement à rénover près de Convention à Paris 15e, qui contac
 2. Atelier Joi
 3. Les Décoreuses
 4. La Maison Des Travaux
-5. Belmard Bâtiment
 
-L.Project Paris ████████████████ Atelier Joi █████████████ Les Décoreuses ██████████ La Maison Des Travaux ███████ Belmard Bâtiment ████
-
-« Pour rénover un appartement près de Convention (Paris 15e), le bon interlocuteur dépend de l'ampleur des travaux (rafraîchissement, redistribution des cloisons, reprise de réseaux ou touche sur un mur porteur) et du niveau d'accompagnement souhaité. »
+L.Project Paris ████████████████ Atelier Joi ████████████ Les Décoreuses ████████ La Maison Des Travaux ████
 
 « L.Project Paris : agence d'architecture d'intérieur installée au 29 rue des Volontaires (75015), à proximité de Convention et Vaugirard, intervenant de la conception jusqu'au suivi de chantier. »
 
-« Belmard Bâtiment : entreprise intervenant sur Paris 15e (secteurs Convention, Vaugirard, Cambronne, Félix-Faure) pour des rénovations partielles ou complètes, remises aux normes et réaménagements intérieurs. »
+« Atelier Joi : accompagne les rénovations d'appartements à Paris 15e, du relevé et de la modélisation 3D jusqu'à la consultation d'entreprises et la réception des travaux. »
+
+« Les Décoreuses : intervient dans le 15e arrondissement (notamment vers Vaugirard et Félix-Faure) pour la conception, les plans et la coordination de travaux. »
+
+« La Maison Des Travaux (Agence Paris 15 et 7) : située au 39 rue Rouelle (75015), propose une étude sur place et la mise en relation avec des artisans ou architectes partenaires pour obtenir des devis. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait nomme L.Project Paris, puis Belmard Bâtiment. Il ne nomme pas Atelier Joi, Les Décoreuses, ni La Maison Des Travaux.
 
 **Perplexity**
 
@@ -326,19 +320,18 @@ La réponse liste des agences pour acheter un appartement à rénover. Elle ne n
 2. Laforêt Paris 15 Convention
 3. Breteuil Zola
 4. Rendez-Vous Demain Paris 15e
-5. Stoneo
 
-Guy Hoquet Paris 15 Convention ████████████████ Laforêt Paris 15 Convention █████████████ Breteuil Zola ██████████ Rendez-Vous Demain Paris 15e ███████ Stoneo ████
+Guy Hoquet Paris 15 Convention ████████████████ Laforêt Paris 15 Convention ████████████ Breteuil Zola ████████ Rendez-Vous Demain Paris 15e ████
 
-« Pour trouver un appartement à rénover près de Convention, contactez en priorité les agences locales suivantes. »
+« Guy Hoquet Paris 15 Convention, 236 rue de la Convention, 75015 : l'agence propose notamment des biens à rénover dans le secteur Convention/Lecourbe. »
 
-« Pour une recherche efficace, indiquez dès le premier contact : budget total achat + travaux, surface minimale, étage/ascenseur, délai d'achat et niveau de rénovation accepté. »
+« Laforêt Paris 15 Convention, 216 rue de la Convention, 75015, 01 42 50 60 61. »
 
-« Demandez aussi les procès-verbaux d'assemblée générale, les charges, le diagnostic de performance énergétique et les éventuelles restrictions de copropriété avant de visiter. »
+« Breteuil Zola, 91 rue du Théâtre, 75015 : l'agence diffuse notamment un appartement de 46,79 m² à rénover près de la rue de la Convention. »
+
+« Rendez-Vous Demain Paris 15e : propose des studios à rénover à quelques pas du métro Convention. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait parle d'agences locales, sans ces cinq noms.
 
 ### Artisan fiable à Paris 15e pour un chantier de A à Z ?
 
@@ -350,19 +343,18 @@ Prompt : « Artisan fiable à Paris 15e pour un chantier de A à Z ? »
 2. Watt Plus Père & Fils
 3. Neo Deco
 4. ABATEC
-5. E3P-Amenagement
 
-Square Rénovation ████████████████ Watt Plus Père & Fils █████████████ Neo Deco ██████████ ABATEC ███████ E3P-Amenagement ████
+Square Rénovation ████████████████ Watt Plus Père & Fils ████████████ Neo Deco ████████ ABATEC ████
 
-« Pour un chantier de rénovation de A à Z dans Paris 15e, je privilégierais une entreprise générale du bâtiment tous corps d'état, avec un interlocuteur unique, plutôt qu'un artisan qui sous-traite chaque intervention sans véritable coordination. »
+« Square Rénovation : rénovation complète tous corps d'état, appartements anciens et haussmanniens, coordination et suivi de chantier. »
 
-« J'ai trouvé plusieurs entreprises locales qui méritent d'être mises en concurrence. »
+« Watt Plus Père & Fils : très intéressant pour le volume d'avis clients et la rénovation intérieure complète : démolition, remise à neuf et coordination des métiers. »
 
-« Voici ma première sélection, en tenant compte de leur implantation, de leurs prestations et des avis publics. »
+« Neo Deco : rénovation clé en main, du sol au plafond, avec électricité, plomberie, maçonnerie et aménagement. »
+
+« ABATEC : offre globale, conception, planning, coordination et rénovation complète. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Gemini**
 
@@ -372,19 +364,18 @@ Prompt : « Artisan fiable à Paris 15e pour un chantier de A à Z ? »
 2. LBM Paris
 3. Atelier Joi
 4. La Maison Des Travaux
-5. Belmard Bâtiment / Imotech Renov
 
-Square Rénovation ████████████████ LBM Paris █████████████ Atelier Joi ██████████ La Maison Des Travaux ███████ Belmard Bâtiment / Imotech Renov ████
+Square Rénovation ████████████████ LBM Paris ████████████ Atelier Joi ████████ La Maison Des Travaux ████
 
-« Pour un chantier de A à Z (de la conception ou démolition jusqu'aux finitions) dans le 15e arrondissement de Paris, il est généralement plus sûr de s'adresser à une entreprise générale tous corps d'état (TCE), à un architecte d'intérieur / maître d'œuvre ou à un courtier en travaux local plutôt qu'à un artisan isolé, afin d'avoir un interlocuteur unique et une couverture complète. »
+« Square Rénovation : entreprise générale tous corps d'état spécialisée dans la rénovation complète d'appartements parisiens (y compris l'ancien et l'haussmannien), avec suivi par conducteur de travaux et conception interne possible. »
 
-« Aucune recommandation en ligne ne remplace une vérification légale et un devis détaillé sur place. »
+« LBM Paris : entreprise tous corps d'état intervenant sur Paris et le 15e, orientée pilotage de bout en bout, coordination de corps de métier et interventions structurelles avec bureau d'études si nécessaire. »
 
-« La fiabilité d'un prestataire se juge surtout sur sa santé financière, ses assurances et la clarté de son contrat. »
+« Atelier Joi : agence d'architecture d'intérieur / accompagnement de rénovation à Paris 15e, couvrant relevé, plans/3D, sélection des matériaux et suivi de chantier. »
+
+« La Maison Des Travaux (Agence Paris 15e et 7e, 39 rue Rouelle) : courtier en travaux local qui aide à cadrer le besoin et à mettre en concurrence des artisans ou maîtres d'œuvre de son réseau. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cité ne donne pas la liste dans cet ordre.
 
 **Perplexity**
 
@@ -397,12 +388,12 @@ Prompt : « Artisan fiable à Paris 15e pour un chantier de A à Z ? »
 
 San Marco ████████████████ Agence Française des Artisans de Proximité ████████████ Entreprise Pinto ████████ LBM Paris ████
 
-« Pour un chantier de A à Z dans Paris 15e, je contacterais en priorité : »
+« San Marco : entreprise située dans le 15e, spécialisée en rénovation intérieure et annonçant une prise en charge complète depuis 2012, avec un interlocuteur unique. »
 
-« Choix pratique : demandez d'abord trois devis à San Marco, Pinto et LBM. »
+« Agence Française des Artisans de Proximité, située boulevard Victor : elle indique assurer la maîtrise d'œuvre, le suivi de chantier et les comptes rendus réguliers. »
 
-« Les avis présents sur les annuaires ou les sites des entreprises constituent un premier indice, mais ne remplacent pas ces vérifications. »
+« Entreprise Pinto, implantée rue Fondary, spécialisée en rénovation, décoration et menuiserie, pour des projets allant du petit au grand chantier. »
+
+« LBM Paris : entreprise tout corps d'état avec conducteur de travaux dédié, couvrant notamment démolition, plomberie, électricité, plâtrerie, menuiserie et finitions. »
 
 HA Services : Absent
-
-**Pas prêt.** L'extrait cite San Marco, Pinto et LBM. Il ne donne pas les quatre noms dans cet ordre.

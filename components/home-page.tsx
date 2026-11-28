@@ -25,6 +25,29 @@ const steps = [
   "Le nom, le rang, les sources, puis un plan limité à ce passage.",
 ];
 
+const stats = [
+  {
+    value: "57,1 %",
+    label:
+      "de la population française a visité un service d’IA en mars 2026. Cela fait 33 millions de personnes.",
+    source: "Arcom et Médiamétrie, mars 2026",
+    href: "https://www.arcom.fr/se-documenter/etudes-et-donnees/etudes-bilans-et-rapports-de-larcom/barometre-daudience-des-services-dintelligence-artificielle-1ere-edition",
+  },
+  {
+    value: "73 %",
+    label:
+      "des utilisateurs d’IA générative s’en servent au moins une fois par mois pour chercher une information. C’est le premier motif.",
+    source: "Crédoc, Baromètre du numérique, 5–21 juin 2025, 4 145 personnes",
+    href: "https://www.vie-publique.fr/en-bref/301989-barometre-du-numerique-2026-48-dutilisateurs-de-lia",
+  },
+  {
+    value: "85 %",
+    label: "des 18-24 ans ont utilisé une IA générative en 2025.",
+    source: "Crédoc, Baromètre du numérique, juin 2025",
+    href: "https://www.vie-publique.fr/en-bref/301989-barometre-du-numerique-2026-48-dutilisateurs-de-lia",
+  },
+];
+
 export function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col px-6 pb-24">
@@ -44,6 +67,34 @@ export function HomePage() {
               className={`rounded-full px-3 py-1 text-sm ${engine.className}`}
             >
               {engine.name}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="py-8" aria-labelledby="measures">
+        <h2 id="measures" className="text-center font-serif text-4xl tracking-tight">
+          En France, on demande déjà à l’IA
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-center text-muted-foreground">
+          Le premier motif d’usage n’est pas d’écrire un texte. C’est de trouver
+          une information.
+        </p>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+          {stats.map((stat) => (
+            <li
+              key={stat.href}
+              className="rounded-3xl border border-border bg-card px-5 py-6"
+            >
+              <p className="font-serif text-5xl tracking-tight">{stat.value}</p>
+              <p className="mt-3 text-sm leading-6">{stat.label}</p>
+              <a
+                href={stat.href}
+                className="mt-4 inline-block text-xs leading-5 text-muted-foreground underline"
+                rel="noreferrer"
+              >
+                {stat.source}
+              </a>
             </li>
           ))}
         </ul>

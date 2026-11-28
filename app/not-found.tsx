@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Page introuvable — Paul Laulan",
+  title: "Page introuvable",
 };
 
 export default function NotFound() {
