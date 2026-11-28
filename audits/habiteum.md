@@ -97,19 +97,19 @@ Aucune ligne Google-Extended, GPTBot, PerplexityBot, ClaudeBot ni Bingbot.
 
 ## 8. Message non envoyé
 
-Objet : Qui est cité pour une rénovation dans le 16e
+Objet : Qui est cité pour rénover un appartement dans le 16e
 
 Bonjour,
 
-Le 28 novembre 2026, j’ai posé à ChatGPT, Gemini et Perplexity la question d’une entreprise sérieuse pour rénover un appartement dans le 16e, plus deux variantes.
+Je m’appelle Paul Laulan. Je regarde quels noms sortent quand quelqu’un demande à une IA quelle entreprise appeler.
 
-Sur ces quinze réponses, Habiteum apparaît une fois sur cinq chez ChatGPT, en deuxième position, à « Meilleur rénovateur Paris 16 ». Gemini et Perplexity ne vous citent pas dans ces quinze réponses. Sur la question la plus directe, aucun des trois ne vous cite. Aurélia Rénovation est le nom qui revient.
+J’ai posé à ChatGPT, Gemini, Perplexity et Claude la question d’une entreprise sérieuse pour rénover un appartement dans le 16e, plus deux variantes.
 
-Quatre autres questions ont été posées le même jour, une fois chacune. ChatGPT vous place premier à « Rénovation haut de gamme à Paris 16e, qui sort en premier ? », comme premier résultat des classements spécialisés. Gemini vous place premier pour un appartement à rénover près de l’avenue Victor Hugo, puis nomme Aurélia Rénovation, puis Square Rénovation. Cette réponse de Gemini écrit « 45 avenue Victor Hugo ». Vos mentions légales indiquent le 10 rue Galilée.
+Sur la question la plus directe, ChatGPT, Gemini et Perplexity ne citent pas Habiteum. Le nom qui revient est Aurélia Rénovation, dans 13 des 15 réponses de ces trois moteurs. Habiteum y apparaît une seule fois : deuxième chez ChatGPT, à « Meilleur rénovateur Paris 16 ». Cette réponse s’appuie sur renovation-ici.fr et meilleursdeparis.com, pas sur habiteum.com. Elle reprend pourtant votre fiche : 70 avis, note 5,0, 10 rue Galilée.
 
-Ce n’est pas un blocage du site. Le fichier robots.txt de habiteum.com laisse passer les robots. Quand ChatGPT vous place deuxième, à « Meilleur rénovateur Paris 16 », il s’appuie sur renovation-ici.fr et meilleursdeparis.com, et il vous associe à 70 avis, note 5,0, au 10 rue Galilée. C’est aussi ce que j’ai lu sur votre fiche Google et sur vos mentions légales, avec le 06 38 82 55 05 et contact@habiteum.com. La même page de mentions indique aussi le 28 cours Albert 1er, 75008, et le site pointe vers une adresse à Lyon.
+Le site n’est pas bloqué. Le fichier robots.txt laisse passer les robots.
 
-Je peux vous montrer le détail des quinze réponses et des quatre questions suivantes.
+Le détail, y compris Claude, est ici : https://www.paullaulan.fr/audits/habiteum
 
 Paul Laulan
 
