@@ -1,31 +1,32 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AuditDocument } from "@/components/audit-document";
-import { listAudits, readPublicAudit } from "@/lib/audits";
+import { AuditReport } from "@/components/audit-report";
+import { getCompanyRecord, listCompanyRecords } from "@/lib/audit-records";
+import { buildAuditView } from "@/lib/audit-view";
 
 type AuditPageProps = {
   params: Promise<{ client: string }>;
 };
 
 export function generateStaticParams() {
-  return listAudits().map((audit) => ({ client: audit.slug }));
+  return listCompanyRecords().map((record) => ({ client: record.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: AuditPageProps): Promise<Metadata> {
   const { client } = await params;
-  const audit = readPublicAudit(client);
-  if (!audit) return { title: "Page introuvable" };
+  const record = getCompanyRecord(client);
+  if (!record) return { title: "Page introuvable" };
   return {
-    title: audit.title,
+    title: record.name,
     robots: { index: false, follow: false },
   };
 }
 
 export default async function AuditPage({ params }: AuditPageProps) {
   const { client } = await params;
-  const audit = readPublicAudit(client);
-  if (!audit) notFound();
-  return <AuditDocument markdown={audit.markdown} />;
+  const record = getCompanyRecord(client);
+  if (!record) notFound();
+  return <AuditReport audit={buildAuditView(record)} />;
 }
