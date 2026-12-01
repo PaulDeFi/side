@@ -1,5 +1,4 @@
 import { AuditSiteCheck } from "@/components/visibility-check";
-import { HomeMark } from "@/components/home-mark";
 import type { AuditView, RankPlace } from "@/lib/audit-view";
 import { checkerHref } from "@/lib/visibility-check";
 
@@ -16,9 +15,8 @@ type AuditReportProps = {
 
 export function AuditReport({ audit }: AuditReportProps) {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 pt-6 pb-24">
-      <HomeMark />
-      <div className="mt-8 flex flex-col gap-12">
+    <main className="mx-auto w-full max-w-5xl px-6 pt-10 pb-24">
+      <div className="flex flex-col gap-12">
       <header>
         <p className="text-sm text-muted-foreground">28 novembre 2026</p>
         <h1 className="mt-3 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
