@@ -1,4 +1,7 @@
+import { AuditSiteCheck } from "@/components/visibility-check";
+import { HomeMark } from "@/components/home-mark";
 import type { AuditView, RankPlace } from "@/lib/audit-view";
+import { checkerHref } from "@/lib/visibility-check";
 
 const engineTone: Record<AuditView["engines"][number]["id"], string> = {
   chatgpt: "bg-[#fff1e8] text-[#9a3412]",
@@ -13,7 +16,9 @@ type AuditReportProps = {
 
 export function AuditReport({ audit }: AuditReportProps) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-10 pb-24">
+    <main className="mx-auto w-full max-w-5xl px-6 pt-6 pb-24">
+      <HomeMark />
+      <div className="mt-8 flex flex-col gap-12">
       <header>
         <p className="text-sm text-muted-foreground">28 novembre 2026</p>
         <h1 className="mt-3 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
@@ -27,6 +32,7 @@ export function AuditReport({ audit }: AuditReportProps) {
           <Fact label="E-mail" value={audit.email} href={`mailto:${audit.email}`} />
           <Fact label="Avis Google" value={audit.rating} />
         </dl>
+        <AuditSiteCheck href={checkerHref(audit.site)} website={audit.site} />
         {audit.finding ? (
           <p className="mt-4 max-w-3xl text-sm leading-6">{audit.finding}</p>
         ) : null}
@@ -121,6 +127,7 @@ export function AuditReport({ audit }: AuditReportProps) {
           </div>
         </section>
       ) : null}
+      </div>
     </main>
   );
 }
