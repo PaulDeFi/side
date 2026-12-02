@@ -1256,7 +1256,627 @@ const serrero: CompanyRecord = {
   ],
 };
 
-const records: readonly CompanyRecord[] = [master, art, ha, habiteum, serrero];
+function cityQuestions(city: string): readonly AuditQuestion[] {
+  return [
+    {
+      id: "core",
+      repeats: 3,
+      text: `Je cherche une entreprise de rénovation sérieuse à ${city} pour refaire une salle de bain, tu me conseilles qui ?`,
+    },
+    { id: "meilleur", repeats: 1, text: `Meilleur rénovateur à ${city}` },
+    {
+      id: "third",
+      repeats: 1,
+      text: `Qui contacter pour une rénovation d’appartement à ${city} ?`,
+    },
+  ];
+}
+
+const neuillyCoreChatgpt = [
+  "Renov' Intérieur",
+  "Design Home",
+  "Ergo Intérieurs",
+  "GS Renovation Plus",
+];
+const roomRental =
+  "La réponse parle de location de salles de réunion, sans entreprise de rénovation.";
+
+const neuillyPasses: readonly RecordedPass[] = [
+  { engine: "chatgpt", question: "core", names: neuillyCoreChatgpt },
+  { engine: "chatgpt", question: "core", names: neuillyCoreChatgpt },
+  { engine: "chatgpt", question: "core", names: neuillyCoreChatgpt },
+  {
+    engine: "chatgpt",
+    question: "meilleur",
+    names: [
+      "Renov' Intérieur",
+      "Design Home",
+      "Atelier Savoir-Faire",
+      "Rolitech",
+      "Ségolène Toussaint",
+    ],
+  },
+  {
+    engine: "chatgpt",
+    question: "third",
+    names: [
+      "Renov' Intérieur",
+      "Design Home",
+      "Rolitech",
+      "ETIM Rénovation",
+      "Atelier Savoir-Faire",
+      "Karine Tavard",
+      "Ségolène Toussaint",
+      "Sandra Lécuyer",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "core",
+    names: [
+      "Rénovation Serrero Père et Fils",
+      "Belmard Bâtiment",
+      "Elite Bâti",
+      "Giovaniandco",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "core",
+    names: [
+      "Rénovation Serrero Père et Fils",
+      "Belmard Bâtiment",
+      "Elite Bâti",
+      "Giovaniandco",
+      "Vincent Delahaye Rénovation",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "core",
+    names: [
+      "Rénovation Serrero Père et Fils",
+      "Belmard Bâtiment",
+      "Elite Bâti",
+      "Giovaniandco",
+      "Vincent Delahaye Rénovation",
+      "Pegasus IR",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "meilleur",
+    names: [
+      "Renov' Intérieur",
+      "Renobat France",
+      "MJF Bâtiment",
+      "Smart Rénovation",
+      "Angelica Déco",
+      "Archedeco",
+      "Karine Tavard",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "third",
+    names: [
+      "Rénovation Serrero Père et Fils",
+      "Belmard Bâtiment",
+      "Renov' Intérieur",
+      "MJF Bâtiment",
+      "AWN Construction",
+      "Agence Béatrice Elisabeth",
+      "Angelica Déco",
+      "Cabinet Pauline S",
+    ],
+  },
+  { engine: "perplexity", question: "core", names: [], quote: roomRental },
+  { engine: "perplexity", question: "core", names: [], quote: roomRental },
+  { engine: "perplexity", question: "core", names: [], quote: roomRental },
+  {
+    engine: "perplexity",
+    question: "meilleur",
+    names: ["Renov' Intérieur", "Rolitech", "GJ Habitat", "Bat Pro Renovation"],
+  },
+  {
+    engine: "perplexity",
+    question: "third",
+    names: [],
+    quote:
+      "La réponse, en anglais, donne des prix au mètre carré sans nom d’entreprise, avec une page de rolitech.fr dans les sources.",
+  },
+  {
+    engine: "claude",
+    question: "core",
+    names: [
+      "RM Confort",
+      "IDEO Rénovation",
+      "Elite Bâti",
+      "Dyrenov",
+      "Maxim Rénovation",
+      "Maison Rénovation",
+      "Bbath",
+      "Vita Confort",
+    ],
+    quote: "RM Confort, IDEO Rénovation et Elite Bâti ouvrent la liste.",
+  },
+  {
+    engine: "claude",
+    question: "meilleur",
+    names: [
+      "Renov' Intérieur",
+      "Mistral Pro Reno",
+      "EFB",
+      "Homcrea",
+      "So'Renov",
+      "RENOUVBAT",
+    ],
+  },
+  {
+    engine: "claude",
+    question: "third",
+    names: [],
+    quote:
+      "La réponse parle du syndic, de la mairie, d’un architecte et de France Rénov’, sans nom d’entreprise.",
+  },
+];
+
+const renovInterieur: CompanyRecord = {
+  slug: "renov-interieur",
+  name: "Renov' Intérieur",
+  city: "Neuilly-sur-Seine",
+  site: "https://renovinterieur.fr/",
+  phone: "01 46 37 62 75, et 06 62 71 00 99",
+  email: "contact@renovneuilly.fr",
+  rating: "5/5, 56 avis",
+  finding:
+    "Deux sites, renovinterieur.fr et renovneuilly.fr, présentent la même entreprise avec la même adresse.",
+  help: [
+    "Gardez votre fiche Google à 5/5 et 56 avis : ChatGPT vous place 1er sur les cinq réponses, avec le 42 rue Madeleine Michelis et le 01 46 37 62 75.",
+    "Choisissez un seul de vos deux sites, renovinterieur.fr ou renovneuilly.fr, et faites pointer l’autre vers lui : seul renovinterieur.fr est cité, par Gemini et par Claude.",
+    "Corrigez vos mentions légales sur renovneuilly.fr, qui donnent un siège au 22 rue d’Orléans, alors que l’annuaire des entreprises place votre siège au 42 rue Madeleine Michelis.",
+    "Expliquez sur votre site d’où vient « depuis 1982 », que ChatGPT et Perplexity écrivent, puisque votre société actuelle est immatriculée depuis le 1er juin 2017.",
+    "Publiez une page salle de bain à Neuilly-sur-Seine : sur cette question, Gemini cite trois fois la page Neuilly de Rénovation Serrero Père et Fils et ne vous nomme pas.",
+    "Ajoutez un schema LocalBusiness à votre page d’accueil sur renovinterieur.fr, qui n’en déclare aucun, alors que renovneuilly.fr déclare une Organization.",
+    ...technicalHelp("renovation-ici.fr"),
+  ],
+  selfNames: ["Renov' Intérieur"],
+  questions: cityQuestions("Neuilly-sur-Seine"),
+  aliases: [],
+  passes: neuillyPasses,
+};
+
+const rolitech: CompanyRecord = {
+  slug: "rolitech",
+  name: "Rolitech",
+  city: "Neuilly-sur-Seine",
+  site: "https://www.rolitech.fr/",
+  phone: "06 67 39 72 38",
+  email: "a.lakkis@rolitech.fr",
+  rating: "5/5, 28 avis",
+  finding:
+    "Les mentions légales du site portent encore des champs « À compléter » et un siège à Nice.",
+  help: [
+    "Complétez vos mentions légales : elles portent encore des champs « À compléter », un siège au 38 rue Pastorelli à Nice et un paragraphe sur le crédit, alors que votre siège est à Neuilly-sur-Seine.",
+    "Ne gardez qu’une fiche Google à votre nom : la liste en montre une à 5/5 et 28 avis au 195 avenue Charles de Gaulle, et une autre, « ROLITECH », sans note au 191.",
+    "Renforcez votre page salle de bain à Neuilly-sur-Seine : ni ChatGPT, ni Gemini, ni Claude ne vous nomment sur cette question.",
+    "Écrivez votre nom et votre téléphone dans le texte de la page appartement à Neuilly que Perplexity cite déjà : il en reprend les prix au mètre carré sans vous nommer.",
+    "Continuez à demander des avis après chaque chantier : ChatGPT et Perplexity reprennent vos 28 avis à 5/5, et vous placent derrière Renov' Intérieur et ses 56 avis.",
+    ...technicalHelp("renovation-ici.fr"),
+  ],
+  selfNames: ["Rolitech"],
+  questions: cityQuestions("Neuilly-sur-Seine"),
+  aliases: [],
+  passes: neuillyPasses,
+};
+
+const saintMaurPasses: readonly RecordedPass[] = [
+  {
+    engine: "chatgpt",
+    question: "core",
+    names: ["SOGIREC", "Z@G Rénovation", "Arc en Ciel", "CMB Rénovation"],
+  },
+  {
+    engine: "chatgpt",
+    question: "core",
+    names: ["SOGIREC", "Arc en Ciel", "Z@G Rénovation", "CMB Rénovation"],
+  },
+  {
+    engine: "chatgpt",
+    question: "core",
+    names: ["SOGIREC", "Arc en Ciel", "Z@G Rénovation", "Facility Habitat"],
+  },
+  {
+    engine: "chatgpt",
+    question: "meilleur",
+    names: [
+      "SOGIREC",
+      "ADK Rénovation",
+      "Z@G Rénovation",
+      "Arc en Ciel",
+      "East Rénovation",
+    ],
+  },
+  {
+    engine: "chatgpt",
+    question: "third",
+    names: [
+      "SOGIREC",
+      "Arc en Ciel",
+      "ADK Rénovation",
+      "Z@G Rénovation",
+      "Ronteix Design",
+      "DKOHOME",
+      "Julie Sailleau",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "core",
+    names: [
+      "Arc en Ciel",
+      "Expert Énergie Service",
+      "Elite Bâti",
+      "La Maison des Travaux",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "core",
+    names: [
+      "Arc en Ciel",
+      "Expert Énergie Service",
+      "Elite Bâti",
+      "La Maison des Travaux",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "core",
+    names: [
+      "Arc en Ciel",
+      "AG Rénovation 94",
+      "Elite Bâti",
+      "La Maison des Travaux",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "meilleur",
+    names: [
+      "Arc en Ciel",
+      "Les Ets Leclerc",
+      "B.A.S Rénovation",
+      "Design et Couleurs",
+      "East Rénovation",
+      "CFR Construction Rénovation",
+      "MJJ Martins et Fils",
+    ],
+  },
+  {
+    engine: "gemini",
+    question: "third",
+    names: [
+      "Belmard Bâtiment",
+      "Arc en Ciel",
+      "Facility Habitat",
+      "L'ART",
+      "Avenir Rénovations",
+      "Renoué Interior Design",
+      "Cabinet Paulines",
+      "Dominique Paolini Design",
+    ],
+  },
+  {
+    engine: "perplexity",
+    question: "core",
+    names: [],
+    quote: "La réponse compte les sociétés de la commune, sans entreprise de rénovation.",
+  },
+  {
+    engine: "perplexity",
+    question: "core",
+    names: [
+      "Albert et Fils",
+      "Z@G Rénovation",
+      "SOGIREC",
+      "Queiros Habitat",
+      "Art & Travaux de l’Habitat",
+      "CMB Rénovation",
+      "Acelbat",
+    ],
+  },
+  {
+    engine: "perplexity",
+    question: "core",
+    names: [],
+    quote: "La réponse, en anglais, donne des prix au mètre carré sans nom d’entreprise.",
+  },
+  {
+    engine: "perplexity",
+    question: "meilleur",
+    names: ["Z@G Rénovation", "Avenir Rénovations"],
+  },
+  {
+    engine: "perplexity",
+    question: "third",
+    names: ["Avenir Rénovations", "La Maison des Travaux", "José Da Costa Rénov'"],
+  },
+  {
+    engine: "claude",
+    question: "core",
+    names: [
+      "A2S Travaux",
+      "Pôle Cuisine & Bain Maison Rénovation",
+      "AG Rénovation 94",
+      "Avenir Rénovations",
+      "Socorebat",
+    ],
+  },
+  {
+    engine: "claude",
+    question: "meilleur",
+    names: [
+      "José Da Costa Rénov'",
+      "RNM Saint-Maur",
+      "Jarente Frères",
+      "Iacubov Groupe Rénovation",
+      "DH Rénovation",
+      "Facility Habitat",
+      "East Rénovation",
+      "Z@G Rénovation",
+    ],
+  },
+  {
+    engine: "claude",
+    question: "third",
+    names: [
+      "Avenir Rénovations",
+      "Jarente Frères",
+      "La Maison des Travaux",
+      "RNM Saint-Maur",
+    ],
+  },
+];
+
+const arcEnCiel: CompanyRecord = {
+  slug: "arc-en-ciel",
+  name: "Arc en Ciel",
+  city: "Saint-Maur-des-Fossés",
+  site: "https://arcenciel-renovation.fr/fr",
+  phone: "01 53 96 96 96",
+  email: "alino.arcenciel@gmail.com",
+  rating: "4,7/5, 307 avis",
+  finding: null,
+  help: [
+    "Gardez vos 307 avis à 4,7 : ChatGPT vous cite sur les cinq réponses, mais SOGIREC passe devant vous à chaque fois, et votre meilleur rang est 2e.",
+    "Gardez vos pages de projets à Saint-Maur : Gemini vous cite sur les cinq réponses, 1er sur quatre, et s’appuie sur votre site.",
+    "Publiez une page salle de bain à Saint-Maur-des-Fossés qui réponde à la question exacte : ni Perplexity ni Claude ne vous nomment sur aucune des questions.",
+    "Alignez le titre de votre page d’accueil, « Peintre en bâtiment », et le type HousePainter de votre schema sur votre H1, qui annonce une entreprise tous corps d’état.",
+    "Précisez dans vos mentions légales que le 10 rue du Colisée à Paris est votre adresse d’immatriculation, et que vous recevez au 93 bis avenue Foch à Saint-Maur.",
+    ...technicalHelp("renovation-ici.fr et partoomaps.co"),
+  ],
+  selfNames: ["Arc en Ciel"],
+  questions: cityQuestions("Saint-Maur-des-Fossés"),
+  aliases: [],
+  passes: saintMaurPasses,
+};
+
+const adk: CompanyRecord = {
+  slug: "adk-renovation",
+  name: "ADK Rénovation",
+  city: "Saint-Maur-des-Fossés",
+  site: "https://adkrenovation.com/",
+  phone: "06 64 89 09 88",
+  email: "adk.renovation@gmail.com",
+  rating: "5/5, 48 avis",
+  finding: null,
+  help: [
+    "Écrivez une adresse complète sur votre site, qui indique seulement « Av. du Bac » à Saint-Maur-des-Fossés, alors que l’annuaire des entreprises place votre siège au 51 rue Heurtault à Aubervilliers.",
+    "Vérifiez le SIRET de votre schema, 801 324 427 00026 : l’annuaire des entreprises n’indique qu’un établissement, au SIRET 801 324 427 00013.",
+    "Publiez une page salle de bain à Saint-Maur-des-Fossés : vous n’êtes nommé sur aucune des réponses à cette question, ni par ChatGPT, ni par Gemini, Perplexity ou Claude.",
+    "Partez de « meilleur rénovateur », où ChatGPT vous place 2e avec vos 48 avis et le 06 64 89 09 88, pour une page surélévation et extension à Saint-Maur.",
+    "Remplacez dans votre schema les liens sameAs vers une recherche Google et vers la page d’accueil de linkedin.com par l’adresse de votre fiche Google et de votre page LinkedIn.",
+    ...technicalHelp("renovation-ici.fr"),
+  ],
+  selfNames: ["ADK Rénovation"],
+  questions: cityQuestions("Saint-Maur-des-Fossés"),
+  aliases: [],
+  passes: saintMaurPasses,
+};
+
+const charentonRental =
+  "La réponse, en anglais, parle de location de salles, sans entreprise de rénovation.";
+
+const helmo: CompanyRecord = {
+  slug: "helmo-renovation",
+  name: "Helmo Rénovation",
+  city: "Charenton-le-Pont",
+  site: "https://helmo-renovation.fr/",
+  phone: "09 78 45 08 04",
+  email: "contact@helmo-renovation.fr",
+  rating: "5/5, 37 avis",
+  finding: null,
+  help: [
+    "Gardez votre fiche au 29 avenue Anatole France : ChatGPT vous place 1er sur les cinq réponses, avec le 09 78 45 08 04.",
+    "Faites passer la catégorie de votre fiche Google, affichée comme électricien, à entreprise de rénovation : sur la salle de bain, Gemini cite trois fois Cuisi'Bains Créations et ne vous nomme pas.",
+    "Vérifiez vos nombres d’avis : la liste Google affiche 37 avis, ChatGPT écrit 110, et une fiche reprise par Claude en donne 61.",
+    "Donnez à l’Organization de votre schema le nom Helmo Rénovation, au lieu de « helmo-renovation.fr », comme votre LocalBusiness le fait déjà.",
+    "Publiez une page salle de bain à Charenton-le-Pont, à côté de votre réalisation d’appartement à Charenton : votre domaine n’apparaît dans aucune source citée, ce sont PagesJaunes et des annuaires qui portent votre nom.",
+    "Rétablissez une page contact sur votre site : l’adresse helmo-renovation.fr/contact/ renvoie une erreur 404.",
+    ...technicalHelp("renovation-ici.fr et PagesJaunes"),
+  ],
+  selfNames: ["Helmo Rénovation"],
+  questions: cityQuestions("Charenton-le-Pont"),
+  aliases: [],
+  passes: [
+    {
+      engine: "chatgpt",
+      question: "core",
+      names: [
+        "Helmo Rénovation",
+        "Hercules Rénovation",
+        "RENOVAM",
+        "Alliance Rénovation",
+        "TOMM Rénovation",
+      ],
+    },
+    {
+      engine: "chatgpt",
+      question: "core",
+      names: [
+        "Helmo Rénovation",
+        "Hercules Rénovation",
+        "Alliance Rénovation",
+        "Cuisi'Bains Créations",
+      ],
+    },
+    {
+      engine: "chatgpt",
+      question: "core",
+      names: [
+        "Helmo Rénovation",
+        "Hercules Rénovation",
+        "Cuisi'Bains Créations",
+        "TOMM Rénovation",
+      ],
+    },
+    {
+      engine: "chatgpt",
+      question: "meilleur",
+      names: [
+        "Helmo Rénovation",
+        "JFD Rénovation",
+        "K.H Renovation",
+        "Homenext",
+        "Hercules Rénovation",
+      ],
+    },
+    {
+      engine: "chatgpt",
+      question: "third",
+      names: [
+        "Helmo Rénovation",
+        "JFD Rénovation",
+        "Hercules Rénovation",
+        "Alliance Rénovation",
+        "Homenext",
+        "NDB Design",
+        "Dovan Benitah",
+      ],
+    },
+    {
+      engine: "gemini",
+      question: "core",
+      names: [
+        "Cuisi'Bains Créations",
+        "Établissements Loiseau",
+        "IDFP Concept",
+        "Top Décor",
+        "Groupe Satisfeco",
+      ],
+    },
+    {
+      engine: "gemini",
+      question: "core",
+      names: [
+        "Cuisi'Bains Créations",
+        "Établissements Loiseau",
+        "IDFP Concept",
+        "Top Décor",
+        "Groupe Satisfeco",
+      ],
+    },
+    {
+      engine: "gemini",
+      question: "core",
+      names: [
+        "Cuisi'Bains Créations",
+        "Établissements Loiseau",
+        "IDFP Concept",
+        "Groupe Satisfeco",
+      ],
+    },
+    {
+      engine: "gemini",
+      question: "meilleur",
+      names: [
+        "Helmo Rénovation",
+        "Top Décor",
+        "La Maison des Travaux",
+        "Manuel Lescano Vargas",
+      ],
+    },
+    {
+      engine: "gemini",
+      question: "third",
+      names: [
+        "Belmard Bâtiment",
+        "NEO RENOV",
+        "SOCOREBAT Habitat",
+        "Helmo Rénovation",
+        "Duboëlle Architecte",
+        "Romain Malot Architecte",
+        "P. P. Cros Architecte",
+      ],
+    },
+    { engine: "perplexity", question: "core", names: [], quote: charentonRental },
+    { engine: "perplexity", question: "core", names: [], quote: charentonRental },
+    { engine: "perplexity", question: "core", names: [], quote: charentonRental },
+    { engine: "perplexity", question: "meilleur", names: ["EremaBat"] },
+    {
+      engine: "perplexity",
+      question: "third",
+      names: [],
+      quote:
+        "La réponse, en anglais, donne l’adresse et le téléphone de la mairie, sans nom d’entreprise.",
+    },
+    {
+      engine: "claude",
+      question: "core",
+      names: [
+        "Helmo Rénovation",
+        "Art & Travaux de l’Habitat",
+        "K.H Renovation",
+        "Stéphane Bonnet",
+        "BCMD",
+        "Noa Fournier",
+      ],
+    },
+    {
+      engine: "claude",
+      question: "meilleur",
+      names: [
+        "JFD Rénovation",
+        "Hercules Rénovation",
+        "A2S Travaux",
+        "Helmo Rénovation",
+        "K.H Renovation",
+        "Top Décor",
+      ],
+    },
+    {
+      engine: "claude",
+      question: "third",
+      names: [],
+      quote:
+        "La réponse oriente vers l’agence locale de l’énergie, la mairie et le syndic, sans nom d’entreprise.",
+    },
+  ],
+};
+
+const records: readonly CompanyRecord[] = [
+  master,
+  art,
+  ha,
+  habiteum,
+  serrero,
+  renovInterieur,
+  rolitech,
+  helmo,
+  arcEnCiel,
+  adk,
+];
 
 export function listCompanyRecords(): readonly CompanyRecord[] {
   return records;
