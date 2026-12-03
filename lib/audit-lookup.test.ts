@@ -8,7 +8,7 @@ const sites: readonly AuditSite[] = listCompanyRecords().map((record) => ({
   site: record.site,
 }));
 
-test("recorded sites are the ten known domains", () => {
+test("recorded sites are the twenty known domains", () => {
   assert.deepEqual(
     sites.map((site) => normalizeDomain(site.site)),
     [
@@ -22,6 +22,16 @@ test("recorded sites are the ten known domains", () => {
       "helmo-renovation.fr",
       "arcenciel-renovation.fr",
       "adkrenovation.com",
+      "pertosadesign.fr",
+      "probatis.fr",
+      "creativ-habitat.com",
+      "laprovencalederenovation.com",
+      "ca-renovation-toulouse.fr",
+      "paroledebain.fr",
+      "groupe-renov.fr",
+      "dis-bordeaux.fr",
+      "renocemhabitat.com",
+      "renoveo-nantes.fr",
     ],
   );
 });
