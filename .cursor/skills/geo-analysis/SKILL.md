@@ -31,9 +31,9 @@ Avant de diagnostiquer une réponse, tu lis l'ensemble :
 - **Requêtes sans recommandation.** Celles où aucune marque n'est conseillée. Tu les listes à part.
 - **Carte des sources.** Les domaines les plus cités sur tout le jeu, et la présence de la marque sur chacun.
 - **Faits faux.** Chaque fait faux d'une réponse de marque remonte à l'URL qui le porte. Le correctif vise cette URL. Si la réponse confond la marque avec une autre entité, tu notes laquelle, et l'accueil porte en HTML la phrase qui les distingue (nom, catégorie, domaine, pays).
-- **Cohérence.** La même phrase de positionnement et les mêmes chiffres sur le site, la documentation, les profils sociaux et les fiches (G2, Capterra, GitHub, annuaires du secteur). Prix, fonctions et intégrations obsolètes sur ces fiches se corrigent auprès de leur propriétaire.
-- **Priorité.** D'abord les requêtes d'achat (« meilleur », « vs », « alternative », prix) où un concurrent est recommandé, puis le reste.
-- **Relance.** Le même jeu chaque mois, et après une nouvelle version de modèle ou un lancement concurrent.
+- **Cohérence.** La même phrase de positionnement et les mêmes chiffres sur le site, la documentation, les profils sociaux et les fiches (G2, Capterra, GitHub, annuaires du secteur). Pour un produit, cette phrase suit le gabarit d'Olsina : « [Marque] est un [catégorie] qui aide [utilisateur] à [résultat] par [mécanisme]. » Deux descriptions contradictoires sur des sources indépendantes sont un écart : tu les cites, tu ne les traites pas comme une cause mesurée. Prix, fonctions et intégrations obsolètes sur ces fiches se corrigent auprès de leur propriétaire.
+- **Priorité.** D'abord les requêtes d'achat (« meilleur », « le plus sûr », « vs », « alternative », « quels outils existent », prix) où un concurrent est recommandé, puis le reste.
+- **Relance.** Le même jeu chaque mois, et après une nouvelle version de modèle ou un lancement concurrent. Les chiffres, définitions et FAQ des pages déjà citées ou déjà classées se relisent tous les 90 jours.
 
 ## Marche à suivre
 
@@ -52,6 +52,7 @@ Tu choisis le geste d'après les URL de cette réponse, pas d'après le métier 
 - Listes « best X », comparaisons ou articles : tu traites d'abord la liste déjà citée, puis la page de marque que le moteur interroge ensuite. Une inscription d'annuaire ne ferme pas cet écart.
 - Liste locale qui nomme des entreprises : présence et position sur cette URL. Les fiches qu'elle pointe restent des fiches.
 - « X vs Y » ou « alternative à X » sans page de la marque qui y réponde : une page de comparaison honnête sur le domaine, avec critères, sources, date, et ce que le concurrent fait mieux.
+- Question « le plus sûr », un risque, ou « qui ne devrait pas » : la page de marque dit pour qui ce n'est pas, la limite, et ce qu'elle ne fait pas, en HTML. Tu ne la crées que si une URL citée porte déjà un risque ou une limite.
 - URL de la marque citée, marque non recommandée : la page répond à la question sans dire pour qui la marque est le bon choix. Le diff ajoute cette phrase, avec le cas d'usage, la limite et le prix, en HTML.
 - Fil de forum ou vidéo cité : tu notes la source. Tu ne publies pas pour être cité. Un fait faux dans ce fil se corrige par une réponse signée au nom de la marque.
 - « Rénovation » n'est pas une ligne des études françaises lues. Le transfert « chantier = site local, dépannage urgent = annuaire » reste une hypothèse tant que les URL du jour ne le montrent pas.
@@ -100,6 +101,12 @@ Quand le travail est à faire, tu suis cet ordre. Tu sautes une étape dont l'é
 3. **URL déjà citée.** La fiche ou la liste que cette réponse a liée : NAP identique, catégorie égale au métier, champ site web pointant vers l'URL de l'étape 2.
 4. **Lien vers cette URL.** Depuis une page déjà citée pour cette requête, ou déjà classée sur métier + ville. La phrase autour du lien nomme le métier et la ville. La cible est la page de l'étape 2, pas l'accueil. Le chemin mesuré est lien, puis impressions, puis citations : la corrélation des backlinks vérifiés est 0,40, et celle du Domain Rating tombe à 0,12 une fois les impressions tenues constantes. Tu enregistres source, ancre, cible, date. Tu relis les impressions de cette URL dans Search Console après indexation, sur des semaines.
 5. **Réécriture.** Seulement une page qui a déjà au moins 500 impressions et une position moyenne entre 4 et 25. En dessous, la page n'est pas dans l'ensemble récupéré. Changer le ton ne l'y met pas.
+
+## Produit ou startup
+
+Tu lis le cadre d'Olsina dans [reference.md](reference.md). Quatre couches : technique, contenu, autorité, renforcement. Une couche seule ne ferme pas l'écart. Le diff reste celui d'une URL du jour. Tu ne lances pas son calendrier, son agent presse, ni un volume de déclinaisons.
+
+Le produit éclaté en quatre surfaces est un écart technique quand tu l'as lu : accueil marketing, application en JavaScript sur un sous-domaine, documentation sur un autre, blog sur un troisième ou sur Medium. Une entité, un domaine. Le titre dit ce que la page est, pas le slogan.
 
 ## Si le produit est un outil développeur
 

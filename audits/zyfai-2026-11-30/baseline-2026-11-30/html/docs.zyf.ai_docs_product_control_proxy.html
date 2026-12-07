@@ -1,0 +1,73 @@
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.zyf.ai/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Security Proxy Gateway
+
+The Security Proxy Gateway is Zyfai's core framework for secure, frictionless delegation. It replaces fragile session key models with a deterministic, three-flow architecture that enables truly autonomous agentic execution while enforcing security at the byte level.
+
+## Why the Security Proxy Gateway?
+
+Traditional delegation fails the agentic economy. Requiring users to pre-approve every protocol or re-sign for new integrations creates friction that leaves capital idle. Worse, most systems only check "where" (the contract), not "what" (the calldata), leaving a critical security gap.
+
+The Security Proxy Gateway solves both problems: scalable autonomy without compromising security.
+
+## How It Works: The Three-Flow Architecture
+
+The system operates through three distinct, integrated flows.
+
+### Flow 1: Ownership & Registry Governance
+
+![proxy1.png](https://mintcdn.com/zyfai/p7wzrUqxssDDJN81/img/product/proxy1.png?fit=max\&auto=format\&n=p7wzrUqxssDDJN81\&q=85\&s=5d563fc7b9345889454cc8f44774b60e)
+
+A singleton Proxy Executor Module acts as the onchain gateway. This is an ERC-7579 executor module designed to execute all DeFi position calldata and verify it before sending it onchain.
+
+Independent DeFi curators (starting with Zyfai, expanding to others) deploy and manage their own registries of approved protocols, pools, and functions. Each registry is a target registry contract that whitelists specific contract addresses and function selectors. Registry ownership is controlled by a multisig (e.g., 3/5 for Zyfai's own registry), or by any curator or institutional partner managing their own registry.
+
+This creates a decentralized trust layer where curators compete on security and yield quality.
+
+### Flow 2: Frontend User & Session Key
+
+![proxy2.png](https://mintcdn.com/zyfai/p7wzrUqxssDDJN81/img/product/proxy2.png?fit=max\&auto=format\&n=p7wzrUqxssDDJN81\&q=85\&s=e3aeead90e5feca79a1423f44ae7c5b6)
+
+A user selects a curator they trust (e.g., "Zyfai Blue-Chip").
+
+A Session Key scoped exclusively to that curator's registry is authorized with your first deposit. Authorization and deposit happen in a single transaction.
+
+This key authorizes a Zyfai Agent to execute actions, but only within the selected registry's boundaries. When new pools or protocols are added to the registry by the curator, users benefit automatically without needing to re-sign.
+
+### Flow 3: Transaction Execution & Calldata Validation
+
+![proxy3.png](https://mintcdn.com/zyfai/p7wzrUqxssDDJN81/img/product/proxy3.png?fit=max\&auto=format\&n=p7wzrUqxssDDJN81\&q=85\&s=2eedfe890ac1d6964646a3e67e185ef8)
+
+When an Agent proposes a transaction, the Proxy Executor Module validates it against the onchain registry before execution.
+
+Validation occurs at three levels:
+
+* **Contract address:** Is this a whitelisted target?
+* **Function selector:** Is this an approved function on that contract?
+* **Calldata parameters:** Are the parameters within allowed bounds? (e.g., a USDC transfer is only allowed to the user's own Safe Smart Account or to explicitly approved DeFi pools. Transfers to arbitrary addresses are rejected.)
+
+Even if an Agent sends an incorrect or malicious request, the Proxy Executor Module rejects any calldata that does not match the registry. The Session Key is only authorized to interact with predefined protocols listed in the target registry contract. No exceptions.
+
+## For Institutions
+
+This architecture provides a policy-based execution framework. Risk teams can define exact operational parameters (allowed counterparties, max exposure) within a curator's registry. It transforms open-ended delegation into a governed, rules-based system that has securely processed over \$4.5B in agentic volume.
+
+### Audits & Source Code
+
+The Proxy Executor Module and Target Registry contracts are fully open source and were audited by Sherlock in December 2025.
+
+> [!NOTE]
+>
+> * **GitHub:** [Zyfai Executor Module & Target Registry](https://github.com/ondefy/zyfai-executor-module)
+> * **Audit:** [Sherlock audit, December 2025](https://zyf.ai/sherlock-audit-november-2025.pdf)
+
+For the full list of audits across the Zyfai stack, see the [Transparency & Audits](https://docs.zyf.ai/docs/product/overview/audits.md) section.
+
+## What's Next?
+
+With secure execution guaranteed, the next question is strategy. To see how intelligent, monitored strategies are formed, explore the [Intelligence & Strategy Layer](https://docs.zyf.ai/docs/product/intelligence/quants.md).
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

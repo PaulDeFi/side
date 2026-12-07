@@ -1,0 +1,28 @@
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.zyf.ai/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Paymaster
+
+Zyfai sponsors gas on Base and Arbitrum. On Ethereum, the user pays gas.
+
+On Base and Arbitrum, every transaction executed by a Zyfai Agent, including account deployment, rebalancing, and auto-compounding, is gasless for the end user.
+
+This is made possible through a Paymaster: an ERC-4337 component that covers gas costs on behalf of the user's Smart Account. On those two chains, users can deposit and earn yield in stablecoins without holding ETH for Agent actions.
+
+On Ethereum, account deployment, rebalancing, auto-compounding, and other Agent actions require the user to pay gas.
+
+Zyfai uses [Pimlico's](https://pimlico.io/) Verifying Paymaster for gas sponsorship on Base and Arbitrum.
+
+Pimlico is one of the most widely adopted ERC-4337 infrastructure platforms in the ecosystem, trusted by teams like MetaMask, Safe, and Consensys and deployed across 100+ EVM-compatible chains.
+
+Pimlico's paymaster contracts are audited. Details can be found in the [Transparency & Audits](https://docs.zyf.ai/docs/product/overview/audits.md) section of this documentation.
+
+***
+
+### What's Next?
+
+To understand how the Agent's permissions are strictly controlled via a decentralized curator model, proceed to the [Control & Access Layer](https://docs.zyf.ai/docs/product/control/session-keys.md).
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

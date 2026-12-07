@@ -79,3 +79,58 @@ Outrank place des encarts de 250 à 350 mots sur des blogs à Domain Rating 30 o
 ### Réécriture
 
 Réservée à une page déjà à 500 impressions ou plus, position moyenne 4 à 25. Tu reprends les questions réellement posées dans Search Console comme intertitres, la réponse dans les premières phrases, un fait daté que les URL citées n'ont pas. Tu ne crées pas une page mince par question : chez Outrank, ces pages ont un taux de clic de 0,79× les autres articles du même site en positions 4 à 10.
+
+## Cadre Olsina
+
+Deck « How to Get Recommended by ChatGPT in 2027 », Victoria Olsina, Fabric / Wintermute, 57 pages. Elle décrit comment une startup devient recommandable. Ce n'est pas une étude d'avant-après. Tu t'en sers pour nommer l'écart. Le diff reste une ligne de la table ci-dessus, ou une contradiction lue entre les pages publiques.
+
+Elle pose le problème ainsi : l'absence ne vient pas d'un manque de contenu ni d'effort. Le système n'arrive pas à comprendre, vérifier et réutiliser ce qui est publié. S'il ne peut pas expliquer ce que tu fais, il recommande quelqu'un d'autre. Quatre tâches : te classer dans une catégorie cherchable, t'expliquer, te comparer, te faire confiance. L'image du perroquet reprend les quatre couches : est-ce qu'il t'entend, est-ce qu'il comprend, qui parle et avec quelle preuve, est-ce qu'il l'entend ailleurs.
+
+Elle attribue deux chiffres, avec ses réserves. Environ 18 % de conversion : dans un jeu client suivi 13 mois, les visites venues d'un LLM convertissaient le mieux, et leur volume restait bien plus petit que le SEO ou le direct (Search Engine Land, février 2026, selon elle). 81 % des acheteurs B2B ont utilisé un LLM pendant le parcours (6sense, 2026 B2B Buyer Experience Report, selon elle). Tu les rapportes comme ses attributions. Tu ne les poses pas comme la cause d'une absence locale.
+
+### Technique
+
+Trois questions : est-ce qu'une machine peut crawler, est-ce que le HTML se lit sans exécuter le JavaScript (React, Angular, Next), est-ce que le balisage et les définitions se parsent. Six règles chez elle : le produit existe en HTML ; `sitemap.xml`, `robots.txt` et `llm.txt` ; un domaine, pas une quarantaine de sous-domaines, la même entité répétée ; une page d'autorité par concept ; un titre qui dit ce que c'est, pas un slogan ; des données structurées.
+
+L'écart qu'elle décrit sur un site d'ingénieur : l'accueil raconte la marque, l'application est en JavaScript sur `app.`, la doc sur `docs.`, le blog sur un autre sous-domaine ou sur Medium, et les titres ne disent pas le sujet. Tu le notes quand tu l'as ouvert.
+
+`llm.txt` est dans sa liste de crawl. Le fichier mesuré ailleurs dans cette page est `llms.txt`, et il ne remplace pas la phrase absente du HTML. Tu ne le livres pas à la place de cette phrase. Le schéma ne remplace pas le texte visible.
+
+### Contenu
+
+Elle oppose ce que les startups publient (annonces, partenariats, tribunes, changelogs) à ce qu'un système réutilise : une définition de catégorie, une explication directe, un risque, une comparaison. « For those who demand more » ne se cite pas. « Audited by [x], SOC 2 » se cite. Il faut la définition, le mécanisme, la contrainte, la comparaison, le risque.
+
+Six types, une page chacun, seulement si une URL citée est de ce type ou si la question du jour est cette question et que la page de marque n'y répond pas :
+
+1. Explainer canonique. « Qu'est-ce que X », phrase quotable.
+2. Spoke. Un risque, un mécanisme ou une contrainte.
+3. Référence. Prix, limites, paramètres, datés.
+4. Page produit. Ce que c'est, pour qui, ce que ça ne fait pas.
+5. Comparaison. A contre B pour un cas d'usage, avec critères.
+6. Qualification négative. Qui ne devrait pas l'utiliser.
+
+Ses exemples Fireblocks illustrent les types (glossaire, billet signé, rapport, page solution, comparaison à critères). Tu ne les copies pas. Un article sans donnée propre, sans expérience, sans tableau ou sans fait que les pages citées n'ont pas : tu ne l'écris pas.
+
+Règles d'écriture, les siennes, pas une cause mesurée dans ce deck. La réponse d'abord, environ 50 mots, puis le contexte : elle appelle ça la section la plus citée d'une page. Intertitres, listes, tableaux. Un fait, une définition, un cadre, un exemple. Les sous-questions et les cas limites. La question telle qu'une personne la pose. Tous les 90 jours : chiffres, définitions, FAQ. Un auteur, une source, un constat de première main. Un schéma ou un tableau quand il porte un fait que le texte dit aussi.
+
+### Autorité
+
+La confiance est ce que les autres disent, pas ce que la marque dit d'elle-même. Elle écarte le communiqué (astérisque sur la slide, sans note), le nombre d'abonnés et les logos. Elle retient une mention indépendante, un contenu pédagogique plutôt qu'une annonce, la même description d'une source à l'autre, une validation de communauté.
+
+La phrase canonique : « [Marque] est un [catégorie] qui aide [utilisateur] à [résultat] par [mécanisme]. » Un rapport « état de [sujet] » dure plus qu'une annonce de levée. Nommer la limite rend la page citable, chez elle, parce qu'elle a l'air vérifiable. Si les sources indépendantes ne disent pas la même catégorie, son schéma de décision est : donnée incohérente, risque de hallucination, ne pas citer. C'est son modèle. Tu le notes comme HYPOTHÈSE. L'écart observable est la contradiction, mot pour mot, entre les URL que tu as ouvertes.
+
+Son échelle : 1 mention = intéressant ; 10 mentions cohérentes de sources indépendantes et fiables = crédible ; réparties = digne de confiance. Ce n'est pas un seuil à atteindre. Tu comptes les mentions lues, tu ne complètes pas jusqu'à 10.
+
+Liste de signaux à ouvrir, pas une campagne : page à propos identique d'une plateforme à l'autre, LinkedIn, X, GitHub, un annuaire neutre, une prise de parole ou un podcast, une étude ou une revue tierce, un fil de forum. Tu corriges un fait faux là où il est écrit. Tu ne publies pas pour être cité. Son agent qui pitch des journalistes chaque matin est sa méthode. Ce n'est pas une tâche.
+
+### Renforcement
+
+Une page utile est un endroit où le message s'entend. Le but chez elle : les mêmes faits, repris par des sources indépendantes. Décliner un livre en centaines de formats est son cas, présenté à Chiang Mai SEO 2026. Tu ne fixes pas un volume.
+
+L'ordre qu'elle affiche, en attribuant le constat « où les LLM trouvent l'information » à Surfer, octobre 2026, sans tableau dans ce deck : Reddit, YouTube (titre, chapitres, transcription), Wikipédia, LinkedIn, sites pédagogiques tiers (guides, listes, comparaisons), X en dernier (court, éphémère, souvent anonyme). Ce deck ne donne pas les parts. Tu ne remplaces pas par cet ordre le mélange mesuré ailleurs : dans le banc Outrank du 20 octobre 2026, ChatGPT a cité 0 page Reddit sur 485 ouvertes et 1 listicle sur 66. Une surface n'entre dans le plan que si une URL citée ce jour-là est cette surface.
+
+### Les quatre ensemble
+
+Technique sans contenu, contenu sans technique, contenu sans autorité, autorité sans renforcement, renforcement sans contenu : elle les marque comme insuffisants. Les quatre ensemble sont son critère. Ça ne crée pas cinq tâches. Ça t'empêche de fermer un écart de phrase manquante avec un fichier, un schéma, ou une série de posts.
+
+Ses dix gestes, dans l'ordre, ramenés à ce que cette page autorise : tester l'accès des robots et lire les pages en HTML ; écrire l'entité et l'aligner ; structurer la page qui répond (intertitres, FAQ, tableau, liste) ; avoir la page du type que la question demande (produit, liste déjà citée, comparaison, alternative) ; montrer une preuve de première main ; obtenir la mention sur une source déjà citée ; reposer les questions des clients et suivre les mentions ; décliner un fait déjà publié, pas un calendrier ; contribuer là où une URL citée est déjà un forum, un podcast ou un entretien. Le suivi des visites reste Search Console puis GA4. Elle nomme Peec AI comme tracker : tu ne l'exiges pas. Analytics ne prouve pas une citation.

@@ -1,0 +1,7 @@
+Sitemap: https://www.zyf.ai/sitemap.xml
+Sitemap: https://www.zyf.ai/blog/sitemap.xml
+
+User-agent: *
+Allow: /
+Disallow: /api/*
+Disallow: /admin/*

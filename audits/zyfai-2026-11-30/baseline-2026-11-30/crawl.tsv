@@ -1,0 +1,25 @@
+url	http	words	robots_meta	x_robots_tag	canonical
+https://www.zyf.ai/	200	1513	index, follow	-	https://www.zyf.ai/
+https://www.zyf.ai/performance-detail	200	5	index, follow	-	https://www.zyf.ai/performance-detail
+https://www.zyf.ai/performance	200	8	index, follow	-	https://www.zyf.ai/performance
+https://www.zyf.ai/metrics	200	8	index, follow	-	https://www.zyf.ai/metrics
+https://www.zyf.ai/builders	200	8	index, follow	-	https://www.zyf.ai/builders
+https://www.zyf.ai/vault	200	8	index, follow	-	https://www.zyf.ai/vault
+https://www.zyf.ai/agent	200	13	index, follow	-	https://www.zyf.ai/agent
+https://www.zyf.ai/about	200	7	index, follow	-	https://www.zyf.ai/about
+https://www.zyf.ai/contact	200	8	index, follow	-	https://www.zyf.ai/contact
+https://www.zyf.ai/opportunities	200	9	noindex, follow	-	-
+https://www.zyf.ai/links	200	128	index, follow	-	https://www.zyf.ai/links
+https://www.zyf.ai/compare	200	508	index, follow	-	https://www.zyf.ai/compare
+https://www.zyf.ai/compare/yield-xyz	200	236	index, follow	-	https://www.zyf.ai/compare/yield-xyz
+https://www.zyf.ai/compare/morpho	200	222	index, follow	-	https://www.zyf.ai/compare/morpho
+https://www.zyf.ai/compare/yearn	404	5	noindex, follow	-	-
+https://www.zyf.ai/blog	200	350	-	-	-
+https://www.zyf.ai/blog/sdk	200	805	-	-	https://zyf.ai/blog/sdk
+https://agents.zyf.ai/	200	8	-	-	-
+https://docs.zyf.ai/docs/product/overview/audits	200	500	-	-	-
+https://docs.zyf.ai/docs/product/other/faq	200	1222	-	-	-
+https://docs.zyf.ai/docs/product/other/fees	200	252	-	-	-
+https://docs.zyf.ai/docs/product/control/proxy	200	596	-	-	-
+https://docs.zyf.ai/docs/product/infra/paymaster	200	212	-	-	-
+https://zyfaionepager.xyz/	200	442	-	-	-

@@ -1,0 +1,881 @@
+[
+ {
+  "pid": "B01",
+  "kind": "brand",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is Zyfai?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Zyfai (also written ZyFAI) is a DeFi yield platform that uses automated agents to move users' money into lending and yield opportunities. It was formerly called Zyfi, and Zyfi has rebranded to ZyFAI.\n\n**What it does:** Its documentation describes it as an agentic yield layer that gives users, developers and curators self-custodial access to autonomous low-risk DeFi. Users keep control of their funds. Its agents create a smart wallet and move your USDC across protocols when new opportunities appear. By default, it auto-compounds earnings and continuously reallocates capital to the highest risk-adjusted opportunity onchain. Third-party sources say its agents can rebalance funds across more than ten different DeFi protocols.\n\n**How it's built:** It uses Safe-7579 and Session Keys to give users full custody of funds and explicit control over protocol exposure. Its stated difference from typical vaults is that unlike shared vaults, where curators control user capital, Zyfai gives users personalization, transparency, and direct ownership.\n\n**Audience:** Besides end users, it targets businesses. Its site says it helps wallets, fintechs, and wealth managers offer personalized onchain yield agent by automating allocation, risk monitoring, and rebalancing across DeFi.\n\n**Token:** The ZFI token is the native utility token powering both the ZyFAI and Zyfi Paymaster products. Its price varies a lot by source. CoinGecko lists it at about $0.01075 with a market cap near $2.7 million, and the figures from other trackers differ, so check a live source before relying on any number.\n\n**Caveat:** Yields are advertised, not guaranteed. One listing cites up to 14% APY on stablecoins, and that figure is marketing copy from the project's own profile.",
+  "citations": [
+   "https://coinmarketcap.com/currencies/zyfi/",
+   "https://docs.zyf.ai/",
+   "https://www.zyf.ai/",
+   "https://iq.wiki/wiki/zyfai",
+   "https://www.coingecko.com/en/coins/zyfai",
+   "https://zyf.ai/rewards",
+   "https://dune.com/zyfai_agent/zyfai"
+  ],
+  "usage": {
+   "inputTokens": 14250,
+   "outputTokens": 1007,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 1
+  },
+  "cost": 0.0119285,
+  "secs": 5.841
+ },
+ {
+  "pid": "B03",
+  "kind": "brand",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What fees does Zyfai charge and which chains does it support?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "**Fees:** Zyfai charges a 10% performance fee on agent yield. It applies only to the yield earned by Agents, not to deposited capital, per the company's own protocol reports (the fee applies only to profits, never to deposited capital). Some details to be aware of:\n\n- **Collection timing:** Fees have been collected when users withdraw or when an agent rebalances. Zyfai's August 2026 report said the current model collects performance fees only when a rebalance occurs, and that it was working on collecting fees without requiring a rebalance.\n- **Fee use:** Collected fees go to the DAO treasury. 50% to $ZFI stakers in USDC, distributed monthly on a pro-rata basis, and the other 50% goes to protocol operations and R&D.\n- **Net returns:** Zyfai's performance sheet says its returns are net of the 10% performance fee and include rZFI and Zyfai campaign incentives, which are not guaranteed.\n\n**Supported chains:** Sources disagree, and they appear to reflect different points in time:\n\n- **Official docs FAQ:** Zyfai is currently live on Ethereum, Base, and Arbitrum, and more chains are on the roadmap.\n- **DefiLlama (tracked as of recently):** ZyFAI operates on 5 chains: Base, Arbitrum, Ethereum, Sonic, and Plasma. Base holds most of the TVL.\n- **SDK and third-party skill listings:** These vary. Some list Base, Arbitrum, and Plasma (for example, Arbitrum 42161, Base 8453, Plasma 9745), while the Getting Started guide lists Base, Arbitrum, Ethereum Mainnet for its smart wallet product.\n\nThe official documentation is the most authoritative source, so Ethereum, Base, and Arbitrum are the safest answer. DefiLlama's list, which adds Sonic and Plasma, may reflect newer or additional integrations. Check Zyfai's current documentation or app for the definitive list. Also, with OmniAccounts enabled, your Agent can rebalance cross-chain, moving capital atomically between supported chains (currently Base and Arbitrum).",
+  "citations": [
+   "https://blog.zyf.ai/zyfai-august-protocol-report",
+   "https://x.com/Zyfai_/status/2050201143075340713",
+   "https://www.zyf.ai/performance-detail",
+   "https://zyfai.mintlify.app/docs/product/other/faq",
+   "https://defillama.com/protocol/zyfai",
+   "https://atskills.one/bankrbot/zyfai",
+   "https://docs.zyf.ai/docs/sdk/getting-started"
+  ],
+  "usage": {
+   "inputTokens": 21187,
+   "outputTokens": 1299,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.022768200000000002,
+  "secs": 6.82
+ },
+ {
+  "pid": "B04",
+  "kind": "brand",
+  "persona": "B2B",
+  "lang": "en",
+  "prompt": "How do I integrate the Zyfai SDK into my wallet app?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Zyfai's SDK is a TypeScript library (`@zyfai/sdk`) that lets a wallet deploy a Safe smart account for each user, deposit into it, and read positions and earnings. Here's the integration path, based on the official docs and the demo repo.\n\n**1. Prerequisites**\n- Get an API key from the Zyfai dashboard (sdk.zyf.ai or sma.zyf.ai). It cannot be retrieved later. The key is linked to the provided wallet address.\n- Node.js 18 or higher.\n- Your application domain must be whitelisted on the Zyfai backend to allow API calls from the browser. Without this, browser-side calls get blocked by CORS, so contact the Zyfai team before testing a web app.\n\n**2. Install**\n```bash\nnpm install @zyfai/sdk viem\n```\nInstall the SDK along with viem as a peer dependency. Check npm for the latest version, since the listings I found showed different releases.\n\n**3. Initialize**\n```ts\nimport { ZyfaiSDK } from \"@zyfai/sdk\";\n\nconst sdk = new ZyfaiSDK({\n  apiKey: process.env.ZYFAI_API_KEY!,\n  rpcUrls: {\n    8453: \"https://your-base-rpc-url\", // optional custom RPC\n  },\n});\n```\nThe `rpcUrls` option is optional, so you can use your own RPC endpoints per chain.\n\n**4. Connect the user's wallet**\nYour app handles wallet connection (e.g., WalletConnect/Reown AppKit, Privy, or Dynamic), then passes the provider to the SDK. The client integrating the SDK should handle wallet connection on their frontend and pass the provider to connectAccount().\n```ts\nawait sdk.connectAccount(walletClientOrProvider, 8453); // Base\n```\nThe SDK handles SIWE (Sign-In with Ethereum) authentication automatically. For server-side use, you can pass a private key instead, but this is the recommended approach for server-side agents as it allows integration with secure key management solutions.\n\n**5. Create the smart wallet and session key**\n```ts\nconst user = \"0xUserEOA\"; // always the user's EOA, not the Safe address\nconst wallet = await sdk.getSmartWalletAddress(user, 8453);\n\nif (!wallet.isDeployed) {\n  await sdk.deploySafe(user, 8453, \"conservative\");\n}\nawait sdk.createSessionKey(user, 8453);\n```\nThe session key lets Zyfai rebalance funds automatically. One of the sources says always pass the EOA address (the user's wallet address) as userAddress, never the subaccount/Safe address.\n\n**6. Deposit, monitor, and withdraw**\n```ts\n// Smart Wallet methods take amounts in smallest units: 100 USDC = \"100000000\"\nawait sdk.depositFunds(user, 8453, \"100000000\", \"USDC\", \"conservative\");\n\nconst positions = await sdk.getPositions(user, 8453);\nconst earnings = await sdk.getOnchainEarnings(wallet.address);\n\nawait sdk.withdrawFunds(user, 8453, \"50000000\"); // partial; omit amount for full withdrawal\nawait sdk.disconnectAccount();\n```\nNote the unit difference: the Vault API uses human-readable amounts instead, e.g. `sdk.vaultDeposit(\"100\", \"USDC\")`, and it is currently only available on Base.\n\n**Other things to check**\n- Chains: the SDK supports Base, Arbitrum, and Plasma for the smart wallet flow. The Vault is Base-only.\n- Deposits: the first deposit onboards the Safe, so budget for that in your onboarding flow.\n- Reference implementation: the `ondefy/zyfai-sdk-demo` repo combines the SDK with Reown AppKit and covers the full lifecycle (Safe deployment, session keys, deposits, withdrawals), so it's a good starting point.\n- Full API: the docs at docs.zyf.ai and the source at github.com/ondefy/zyfai-sdk.\n\nIf you tell me your stack (React, React Native, a wallet-as-a-service provider, etc.), I can adjust the wallet connection part.",
+  "citations": [
+   "https://docs.zyf.ai/docs/sdk/agent-quickstart",
+   "https://docs.zyf.ai/docs/sdk/getting-started",
+   "https://www.npmjs.com/package/@zyfai/sdk"
+  ],
+  "usage": {
+   "inputTokens": 21705,
+   "outputTokens": 2002,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0231715,
+  "secs": 9.546
+ },
+ {
+  "pid": "C01",
+  "kind": "comparison",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Zyfai vs Morpho vaults: which is better for USDC yield?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "**Short answer:** For a plain, transparent USDC yield, a direct Morpho vault is the safer default. Zyfai can earn more on paper, but its headline numbers are self-reported, partly rely on incentives, and add a layer of fees and smart-contract risk. Zyfai also mostly routes deposits into lending protocols like Morpho, so the comparison is less \"either/or\" than it looks.\n\n**Zyfai**\n- It's an automated agent that moves USDC across DeFi pools. Its own materials say it checks liquidity, concentration, transaction costs and slippage before reallocating when a better opportunity appears.\n- Its November report claims Average Zyfai Agent APY: 17.08% versus a Average Static Pool APY: 6.92%. That is a self-published figure, and it doesn't say how much came from incentives.\n- Incentives are a real part of the return. Its November 11 post notes that a 5.67% pool APY vault was topped up with 1.33% APY in Zyfai incentives, available only in its Advanced strategy.\n- Fees: Zyfai applies a 10% performance fee on the yield generated by Agents.\n- Liquidity and withdrawals: its vault page describes deposits enter an ERC-7540 vault, and its SDK docs list withdrawals as Async (request → claim) for the shared vault.\n- Track record: a third-party tracker lists one Zyfai USDC vault on Base with TVL: $2K and a peak $196.6K TVL. Small pools make the stats less meaningful.\n\n**Morpho vaults**\n- Rates are visible on-chain and in the app. On November 10, the Steakhouse USDC vault on Ethereum paid 4.80% APY (30-day average 4.95%) and Gauntlet USDC Prime paid 4.78%, per DefiLlama.\n- Curator fees reduce the net rate. One guide puts typical curator fees at 10-15% of yield, and another cites performance fees of 5–15% on earned yield, with no protocol supply fee.\n- Risk varies by vault. Gauntlet's Frontier vault targets higher yield by allocating to potentially higher volatility yield sources, while Gauntlet Prime uses a conservative framework.\n- Morpho's own disclaimer says it does not hold your assets and that using the protocols involves risks, including smart contract failures, oracle failures.\n\n**How to decide**\n- Pick **Morpho directly** if you want the simplest setup, fully visible rates, and fewer fee layers. A conservative curator vault like Steakhouse or Gauntlet Prime has been running around 5% recently.\n- Consider **Zyfai** if you want automatic reallocation and are comfortable with a 10% profit fee, a dependence on ZFI-related incentives, and a smaller, less battle-tested platform. Check whether a quoted APY includes incentives, and compare the net figure against a plain Morpho vault.\n- Either way, compare net APY after fees, check withdrawal terms, and treat any double-digit USDC yield as a sign of higher risk.\n\nThis is general information, not financial advice.",
+  "citations": [
+   "https://ct.com/press-releases/zyfai-reports-10m-in-tvl-as-tokenized-stock-deposits-exceed-300000",
+   "https://zyfiofficial.medium.com/zyfai-november-yield-report-146-87-yield-boost-8-4m-aum-and-strong-multichain-activity-f48c699faddb",
+   "https://x.com/Zyfai_",
+   "https://x.com/Zyfai_/status/2050201143075340713",
+   "https://www.zyf.ai/vault",
+   "https://docs.zyf.ai/docs/sdk/getting-started",
+   "https://tradingstrategy.ai/trading-view/vaults/zyfai-usdc-liquidity-vault",
+   "https://coinstancy.com/academy/guides/morpho/",
+   "https://defimaster.net/defi-yield/morpho-usdc-vaults-gauntlet-steakhouse",
+   "https://earnpark.com/en/posts/morpho-apy-fees-interest-rates-explained-2026/",
+   "https://app.morpho.org/base/vault/0x1deEfABEe758AAbdC29a542B24ca3b75aFD56765/gauntlet-usdc-frontier",
+   "https://app.morpho.org/base/vault/0x39E18c066187c83e860801Befe45aE8ecd021575/bitso-usdc-prime"
+  ],
+  "usage": {
+   "inputTokens": 22953,
+   "outputTokens": 2161,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023375800000000002,
+  "secs": 11.632
+ },
+ {
+  "pid": "C02",
+  "kind": "comparison",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Zyfai vs Yearn Finance for stablecoin yield",
+  "engine": "claude",
+  "run": 1,
+  "answer": "**Short answer:** Zyfai reports higher stablecoin yields, but those figures are self-reported and it's a newer, smaller platform. Yearn has a longer track record and independently tracked yields that are lower. For most people wanting passive stablecoin yield with less uncertainty, Yearn is the more conservative choice. Zyfai suits someone comfortable with a younger protocol who wants to chase higher returns.\n\n**Zyfai**\n- It's a self-custodial agent that moves funds across whitelisted protocols. The ZyFAI Agent dynamically allocates your funds across whitelisted protocols and optimises for the highest possible APY. By default, the ZyFAI Agent is set to auto-compound.\n- Its own August 2026 report claims a Average Zyfai Agent APY (without incentives) of 6.26%, versus 4.49% for a static pool. Its November report claims a 17.08% average Zyfai Agent APY, which is a much higher number and likely includes incentives.\n- Fees: a 10% performance fee on the yield generated by Agents. This fee applies only to profits, never to deposited capital.\n- Scale and risk: Its own January report cited $9–12M TVL for the month, and its Medium posts mention $8.4M total AUM across four chains in November. Zyfai is a much smaller and newer protocol, and its numbers come from its own reports.\n\n**Yearn Finance**\n- Yearn's vaults shift funds among lending and liquidity venues. One 2026 guide describes the flagship stablecoin vaults as routing between Aave, Compound, Morpho, Curve, and tokenized-treasury wrappers depending on rate spreads.\n- Independent tracking shows more modest returns. DefiLlama data cited on November 13, 2026 put its largest Ethereum USDC vault at about 3.6% APY, and another 2026 analysis said Yearn USDC vaults ran 3.1–6.6% over the 30 days to 31 August 2026 against 3.81% on Aave.\n- Fees vary by vault. V3 factory-deployed vaults reduce the performance fee to 10%, and single-asset vaults charge no management fee. Yearn's newer yvUSD vault is zero management fees, zero performance fees, but that is a separate product.\n- Track record: Yearn is the original yield aggregator, dating to 2020.\n\n**Trade-offs**\n- **Yield:** Zyfai's reported numbers are higher, but they're self-reported and sometimes include incentives. Yearn's are lower but independently tracked.\n- **Maturity:** Yearn has years of history and a larger TVL. Zyfai is newer and smaller.\n- **Complexity:** Both are hands-off. Zyfai adds a ZFI token, staking, and session keys.\n- **Risk:** Both carry smart-contract and strategy risk. Zyfai also has protocol and token risk.\n\nBefore depositing, check the current APY and TVL on DefiLlama, confirm the audit status of each vault or agent, and start with a small amount. This isn't financial advice.",
+  "citations": [
+   "https://medium.com/@zyfiofficial/zyfai-expands-to-plasma-the-future-of-money-2-0-automated-79c79d6680fb",
+   "https://blog.zyf.ai/zyfai-august-protocol-report",
+   "https://zyfiofficial.medium.com/zyfai-november-yield-report-146-87-yield-boost-8-4m-aum-and-strong-multichain-activity-f48c699faddb",
+   "https://x.com/Zyfai_/status/2050201143075340713",
+   "https://blog.zyf.ai/zyfai-january-yield-report-6093percent-yield-outperformance-at-dollar10m-aum",
+   "https://eco.com/support/en/articles/15002231-best-stablecoin-yield-aggregators-2026",
+   "https://stablecoininsider.org/staking-stablecoins-for-yield/",
+   "https://bitcoinethxrp.com/stablecoin-yield-farming/",
+   "https://www.spark.money/tools/defi-yield-aggregator-comparison",
+   "https://defiprime.com/yvusd-yearn-stablecoin-vault"
+  ],
+  "usage": {
+   "inputTokens": 23045,
+   "outputTokens": 2444,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0235265,
+  "secs": 12.449
+ },
+ {
+  "pid": "B02",
+  "kind": "brand",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Is Zyfai safe? Has it been audited?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "**Short answer:** Zyfai has had several security reviews, but I couldn't find evidence that the whole system has been independently verified, and no DeFi product is risk-free. Most of what follows comes from Zyfai's own materials, so treat those claims as the company's account.\n\n**Audits found**\n\n- **Core system:** Zyfai's FAQ says the full stack is audited by Sherlock and open sourced. I didn't find a Sherlock report to check that against.\n- **Smart account components:** Zyfai's audit page lists reports for Rhinestone, leveraging SmartSession, Safe7579 and Core modules, plus a Pimlico paymaster report from March 2024 and an rZFI token report from July 2025.\n- **Cecuro review (March 2026):** This is the most specific third-party report I found. It covered four files in the ERC-7540 wrapper repository and reported 0 critical, 1 high, 4 medium, 22 low, and 3 informational findings. The high-severity issue could lead to permanent user fund loss / value loss during partial liquidity shortfalls. I couldn't confirm whether it has since been fixed, so check Zyfai's updates or the report itself.\n- **Token contract:** A Basescan listing for the ZFI token shows No Contract Security Audit Submitted. That page is about the token contract specifically, not the agent system.\n\n**Risks to weigh**\n\n- **Underlying protocols:** Zyfai says the primary risk in Zyfai, as in all of DeFi, is smart contract risk in the underlying protocols where your funds are deposited. A hack in a protocol it uses can still cost you money, and Zyfai itself says it can't stop it.\n- **Custody model:** Zyfai says funds sit in their own Safe Smart Account, exclusively controlled by their EOA, which means you can withdraw without relying on the platform. That reduces some risks compared with pooled vaults.\n- **Track record:** During a March 2026 exploit on Moonwell, Zyfai reportedly moved user funds out of affected vaults before the incident escalated, according to automated agents executing its yield maxxing strategy had already begun rebalancing capital out of the affected vaults. This is based on Zyfai's own account as reported by news coverage.\n- **Third-party scores:** Nerq rated a Zyfai rebalancer agent contract address at 37.9/100 (E). These automated scores are rough and may not reflect the main product, so I wouldn't rely on them heavily.\n\n**Bottom line:** Zyfai has more public security work than many DeFi projects, including a non-custodial design and at least one outside review. But the most detailed review found a high-severity issue, the Sherlock report I could find no trace of, and the core risks sit in the protocols it deploys funds into. Before depositing, check the Cecuro report and whether its findings were fixed, look for the Sherlock report directly, and only deposit what you can afford to lose.",
+  "citations": [
+   "https://zyfai.mintlify.app/docs/product/other/faq",
+   "https://docs.zyf.ai/audits",
+   "https://cecuro.ai/reports/zyfai-protocol-review.pdf",
+   "https://basescan.org/token/0xd080ed3c74a20250a2c9821885203034acd2d5ae?a=0x4f82e73edb06d29ff62c91ec8f5ff06571bdeb29",
+   "https://x.com/Zyfai_/status/1930911753355010365",
+   "https://news.bitcoin.com/security/moonwell-locks-base-borrowing-after-8-7m-mamo-attack/",
+   "https://nerq.ai/safe/zyfai-rebalancer-agent-for-0xbb192ff724da0a4eb0e27c44a62a6d076f9f0f67"
+  ],
+  "usage": {
+   "inputTokens": 21660,
+   "outputTokens": 1730,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023031,
+  "secs": 12.64
+ },
+ {
+  "pid": "D01",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is the best automated yield optimizer for stablecoins in DeFi right now?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "There's no single \"best\" optimizer. The right pick depends on your chain, risk tolerance, and how much you want to manage. The main options in late 2026 are Yearn, Beefy, and Morpho's curated vaults.\n\n**Yearn (V3) is the usual pick for conservative, Ethereum-based stablecoin yield.** One source describes Yearn as stablecoin vaults on platforms like Yearn and Convex currently yielding approximately 2.5 to 6.5% APY on USDC and USDT. Yearn's largest Ethereum USDC vault was at about 3.6% APY on November 13, 2026, per DefiLlama. Its strategies spread funds across lending markets, which adds contract exposure. Fees are disputed: one source says zero management and performance fees for its yvUSD vault, while another lists 20% performance + 2% management. Check the current fee schedule before depositing.\n\n**Beefy is the best choice for multichain automation.** It auto-compounds LP and lending positions across roughly 25 chains. Its USDC vault on Morpho paid about 5.09% after fees on November 10, 2026, but that vault is small, at roughly $3.02M TVL. Beefy charges a 4.5% performance fee on harvests, and some sources cite a different fee, so verify it per vault.\n\n**Morpho curated vaults are a strong alternative if you want simplicity without an aggregator layer.** A named risk curator (Steakhouse Financial, Gauntlet, Sentora and others) runs the vault. On November 10, 2026, Steakhouse's USDC vault paid 4.80%. The trade-off is that Morpho vaults can provide higher rates through curated strategies, but require evaluating the curator's risk model.\n\n**Newer or hands-off options** include Yield Seeker, which uses AI agents to reallocate stablecoins, and Harvest's USDC Autopilot, which uses dynamic Morpho V2 routing. I found less independent evidence on these, and Yield Seeker's rating comes from its own blog, so treat it cautiously.\n\n**My suggestion:** for most people holding USDC or DAI on Ethereum, start with a large, audited Yearn V3 vault or a large Morpho curated vault. Choose Beefy if you need other chains. Whichever you choose, the main risks are the same: the aggregator's contract risk, every underlying protocol's risk, the asset's depeg or price risk, and liquidity risk on exit. Yields also move a lot over short periods, so compare current APYs on DefiLlama before depositing. This is general information, not financial advice.",
+  "citations": [
+   "https://www.thecoinzone.com/defi/yield-aggregator",
+   "https://stablecoininsider.org/staking-stablecoins-for-yield/",
+   "https://www.spark.money/tools/which-stablecoin-yield-should-i-earn",
+   "https://eco.com/support/en/articles/15002231-best-stablecoin-yield-aggregators-2026",
+   "https://coinstancy.com/academy/guides/stablecoin-yield-guide/",
+   "https://startupik.com/best-defi-yield-aggregators-passive-crypto-income/",
+   "https://www.spark.money/tools/defi-yield-aggregator-comparison"
+  ],
+  "usage": {
+   "inputTokens": 24121,
+   "outputTokens": 1649,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0232366,
+  "secs": 8.671
+ },
+ {
+  "pid": "D01",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is the best automated yield optimizer for stablecoins in DeFi right now?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "There's no single \"best\" automated stablecoin optimizer. The right pick depends on your chain, risk tolerance, and how much fee drag you'll accept. The most consistent recommendations in recent sources are Yearn V3, Beefy, and curated Morpho vaults.\n\n**Main contenders**\n\n- **Yearn V3:** Yearn v3 holds approximately $310 million in TVL and launched yvUSD in January 2026: a cross-chain stablecoin vault running nine strategies with zero management and performance fees. Other sources describe a different fee schedule, so check the current vault page. Yearn is often named the conservative pick for Ethereum-native users. Its yields have been lower: one November snapshot showed its largest Ethereum USDC vault held about $18.4 million at about 3.6% APY.\n- **Beefy:** Beefy's strength is breadth. Its mooVaults auto-compound LP and lending positions across roughly 25 chains. In early November, the Beefy USDC vault built on Morpho (Ethereum) showed 5.09% APY with a 30-day average of 5.63%, though that vault is small, with about $3 million in TVL.\n- **Morpho curated vaults (no aggregator layer):** A named risk curator (Steakhouse Financial, Gauntlet, Sentora and others) runs an ERC-4626 vault that allocates across isolated lending markets. Some of these rank among the highest-TVL stablecoin options. Their own rates were roughly 4.8% for USDC in the same period.\n\n**Fees and data conflict**\n\n- Beefy's fee is reported as 4.5% in some sources and 9.5% of harvested rewards in another. Yearn's fee is reported as 20% performance plus 2% management in some sources and zero in the yvUSD vault. Confirm the current fee on each vault before depositing.\n- APY snapshots differ by source and date. Treat these numbers as rough and check live rates on DefiLlama or the protocol's own app.\n\n**Risk**\n\nAggregators add layers on top of the protocols they route into. One analysis notes that when Yearn deploys USDC to Aave, then borrows against it on Morpho, then provides that liquidity to a Curve pool, the capital is exposed to all three protocols' contract risk. Beefy's contracts have not been directly exploited, but its vaults inherit the protocol risk of every underlying strategy they interact with. Audits reduce risk but don't remove it.\n\n**Rough guidance**\n\n- **Ethereum, lower risk, hands-off:** a large, well-known curated Morpho vault or Yearn's stablecoin vault.\n- **Multichain or chasing a bit more yield:** Beefy, checking each vault's TVL and underlying strategy first.\n- **Fixed-rate instead of variable:** Pendle, which suits users who understand maturities and principal/yield tokens.\n\nSpread deposits across more than one protocol to limit single-contract risk. Also note that several \"best of\" lists come from sites that sell or promote their own products, so weigh those rankings accordingly. This is general information, not personalized financial advice.",
+  "citations": [
+   "https://www.spark.money/tools/which-stablecoin-yield-should-i-earn",
+   "https://stablecoininsider.org/staking-stablecoins-for-yield/",
+   "https://eco.com/support/en/articles/15002231-best-stablecoin-yield-aggregators-2026",
+   "https://coinstancy.com/academy/guides/beefy/",
+   "https://startupik.com/best-defi-yield-aggregators-passive-crypto-income/",
+   "https://assetara.ai/en/blog/category/news/article/assetara-vs-yearn-finance-vs-beefy-which-yield-strategy-wins-in-2026/read",
+   "https://www.spark.money/tools/defi-yield-aggregator-comparison"
+  ],
+  "usage": {
+   "inputTokens": 24144,
+   "outputTokens": 1960,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0233944,
+  "secs": 10.137
+ },
+ {
+  "pid": "D03",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Is there an AI agent that automatically moves my stablecoins to the best DeFi yield?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "Yes. Several products do this, and the two I found are Zyfai and Yieldseeker. Both are self-custodial or non-custodial, so you keep control of your funds. I couldn't independently verify their track records, and most of what I found comes from the vendors' own sites.\n\n**Zyfai** runs rule-based agents across chains and protocols. Its site says its agents reallocate the instant there is a better risk-adjusted yield opportunity. It also covers stablecoins, blue-chip crypto, and now tokenized stocks.\n\n**Yieldseeker** is an AI agent focused on USDC on the Base network. It scans the DeFi landscape for the highest APY and moves your funds there. Its example setup moves USDC between Aave and Morpho to capture the best lending rate. On permissions, it says the agents have very specific, limited permissions. They can move capital between heavily audited and well-known DeFi protocols to chase yield, but they can never withdraw your assets. Treat that as a vendor claim and check the contract permissions yourself.\n\nBefore you use either one, keep a few things in mind:\n\n- **Compare net, not gross, yield.** A good optimizer should judge the return you realistically keep after fees, slippage, operating costs, and losses. Advertised APY alone doesn't tell you much.\n- **Automation doesn't remove risk.** One of the sources notes that automation doesn't make yield safe, and a higher advertised APY doesn't automatically mean a better outcome.\n- **Check the chain and fees.** Yieldseeker runs on Base, so you'd need gas and Base access. Zyfai covers more chains, so it may suit you better if you hold assets across networks.\n- **Start small and verify.** Look for independent audits, understand exactly what the agent can and can't do with your keys, and test with a small deposit first.\n\nIf you can, also compare against a plain yield aggregator or a manual Aave/Morpho position. That shows you what the agent's extra fees and complexity actually buy you.",
+  "citations": [
+   "https://www.zyf.ai/",
+   "https://www.yieldseeker.xyz/blog/crypto-income-automation",
+   "https://www.yieldseeker.xyz/blog/machine-learning-in-de-fi",
+   "https://www.yieldseeker.xyz/blog/defi-yield-optimizer"
+  ],
+  "usage": {
+   "inputTokens": 13947,
+   "outputTokens": 1121,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 1
+  },
+  "cost": 0.0119552,
+  "secs": 6.26
+ },
+ {
+  "pid": "D03",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Is there an AI agent that automatically moves my stablecoins to the best DeFi yield?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Yes, several products do this, though the evidence I found is thin and mostly comes from vendors' own marketing.\n\n**Yield Seeker** is the most direct match. It describes itself as an AI agent that automatically optimizes stablecoin (USDC) yield across trusted DeFi protocols on the Base network. Its setup is a simple onboarding process, after which users deploy a personalized AI Agent that actively manages their USDC. It is non-custodial and has a very low capital entry ($10 USDC), but it runs on Base, so you need Base access and gas. Its own material lists 3–14% APY (variable), but that is a vendor claim, not an audited track record.\n\nOther options I found are less clear:\n- **AIUSD** reportedly launched multi-chain yield optimization agents in January 2026, automatically bridging assets when rate differentials justify gas costs. I couldn't verify this independently.\n- **aarna Finance** offers AI-managed on-chain treasuries delivering 8-12% stablecoin yields for crypto projects and DAOs. That is aimed at organizations, not individuals, and the yield is unverified.\n- Non-AI **yield optimizers and vaults** (for example, auto-compounders) also automate allocation. One source notes they can pool deposits, monitor on-chain opportunities, move capital between approved strategies, harvest rewards, and compound returns. Several \"AI\" labels are really just rule-based automation.\n\nBefore using any of these, consider:\n- **Smart contract and agent risk.** Automated moves add exposure to contract bugs and to whatever key or permission you grant the agent. Ask what it can and cannot do with your funds.\n- **Vendor-sourced claims.** Almost all the Yield Seeker material I found is its own blog, so check independent audits, the protocols it uses, and its fee structure yourself.\n- **Net versus gross yield.** One source advises comparing realized net yield rather than gross APY. Factor in fees and gas.\n- **Fast capital movement.** A 2026 commentary notes that on-chain, agents continuously move money to the highest yield instantly. Automated rotation can also amplify outflows when many agents chase the same rate.\n- **Taxes and regulation.** Frequent automated swaps can create taxable events in many jurisdictions. Check your local rules.\n\nIf you're just starting, a small test deposit is a sensible first step. If you tell me which chains and stablecoins you hold and how much you want to commit, I can help you compare options.",
+  "citations": [
+   "https://www.yieldseeker.xyz/blog/best-defi-stablecoin-yield",
+   "https://www.yieldseeker.xyz/blog/stablecoin-interest-alternatives",
+   "https://www.cobo.com/post/ai-defi-autonomous-agents-yield-optimization",
+   "https://www.yieldseeker.xyz/blog/defi-yield-optimizer",
+   "https://gokhshtein.com/news/2026-09-28-apollo-economist-ai-agents-already-driving-defi-liquidity"
+  ],
+  "usage": {
+   "inputTokens": 14609,
+   "outputTokens": 1310,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 1
+  },
+  "cost": 0.0121159,
+  "secs": 7
+ },
+ {
+  "pid": "D02",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is the best self-custodial way to earn yield on USDC in DeFi?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "There's no single \"best\" option. The right choice depends on how much yield you want versus how much smart-contract and liquidity risk you'll accept. For most people, the best balance is a curated Morpho vault or a direct Aave V3 deposit.\n\n**Main options (rates as of mid-November 2026; they change daily)**\n\n- **Morpho curated vaults (higher yield, moderate complexity):** On November 10, Morpho's Steakhouse USDC vault on Ethereum paid 4.80%, is self-custodied with no lock-up, and its markets are chosen by the vault curator. Gauntlet's USDC Prime vault paid about 4.78%. Curator choice is the main thing to check, since it determines which markets your funds sit in.\n- **Aave V3 (simplest, well-audited):** Aave v3's Ethereum USDC supply pool paid 3.73% APY on about $199 million TVL, with no fixed lockup beyond available liquidity. Its rate is variable and tracks utilization.\n- **Compound V3 (lower yield, mature):** Compound V3 paid 3.15% on USDC on Ethereum that same day.\n- **Spark/Sky Savings Rate:** The Sky Savings Rate paid 3.80%, and governance manages it, so it moves less than market-driven rates.\n\n**Higher-yield pools to be cautious with**\n\nSome pools advertise double-digit USDC rates. One tracker listed Euler V2 on Ethereum at 11.81% with about 92.6% utilization and a low safety score of 20. High rates often come with high utilization, thin liquidity, or newer or less-tested contracts. Treat them as a different risk category, not just a better version of Aave.\n\n**Liquidity risk to watch on Aave right now**\n\nAave's Ethereum USDC market has become concentrated. One address held about 1.495 billion aEthUSDC, or 35.7% of the receipt token supply, in late November 20 readings. If debt reached the 4 billion cap, unborrowed liquidity would fall from about 1.14 billion to 190 million, which could limit withdrawals during stress. Aave has also proposed reducing the USDC supply cap from 165,000,000 to 125,000,000 on another deployment.\n\n**My suggestion**\n\n1. For most people: a well-known curated Morpho vault (for example, Steakhouse or Gauntlet) on Ethereum or Base, using a self-custody wallet. You get a higher rate than Aave with no lock-up.\n2. For maximum simplicity and safety: Aave V3 directly, or the Sky Savings Rate.\n3. Avoid the highest-advertised pools unless you understand their collateral and liquidity.\n\n**Caveats**\n\n- Rates are variable and the sources I found disagree somewhat, so check the live figures on DefiLlama or the protocol app before depositing.\n- Your main risks are smart-contract bugs, USDC depeg or issuer risk, and gas costs. Spreading funds across two protocols can reduce single-protocol risk.\n- This is general information, not personalized financial advice.",
+  "citations": [
+   "https://coinstancy.com/academy/guides/earn-interest-on-usdc/",
+   "https://stablecoininsider.org/earn-yield-with-usdc-2026/",
+   "https://coinstancy.com/academy/guides/stablecoin-yield-guide/",
+   "https://defistar.io/best-usdc-rates.php",
+   "https://www.kucoin.com/news/flash/aave-raises-usdc-borrow-cap-to-4b-leaves-190m-for-withdrawals",
+   "https://cryptoslate.com/aaves-4-billion-usdc-borrow-cap-could-leave-just-190-million-available-for-withdrawals/",
+   "https://governance.aave.com/t/risk-stewards-cap-and-irm-changes-on-aave-v3-2026-11-25/26495"
+  ],
+  "usage": {
+   "inputTokens": 21105,
+   "outputTokens": 2043,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023132,
+  "secs": 11.709
+ },
+ {
+  "pid": "D02",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is the best self-custodial way to earn yield on USDC in DeFi?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "**Short answer:** For most people, the best self-custodial option is a blue-chip lending market, either **Aave V3** directly or a **Morpho curated USDC vault** (such as Steakhouse or Gauntlet). Both keep you in control of your funds, let you withdraw whenever you want, and currently pay roughly 3–5%. I couldn't find rates from the last few days, so check live numbers before depositing.\n\n**Why these two**\n- Aave is generally considered the most conservative choice. One comparison calls it the default for depositors who prioritize audit history and battle-tested code (depositors prioritizing audit depth and battle-tested code should default to Aave V3 mainnet USDC.).\n- Morpho vaults usually pay a bit more. The curator picks which lending markets the vault uses, so you take on some curator risk. One November snapshot showed Steakhouse USDC on Ethereum at 4.80%, compared with Aave V3 on Ethereum at 3.73% that day.\n- Aave's rates move with utilization. Recent snapshots put Ethereum USDC between about 3.7% and 4.4%, and Base often a little higher.\n\n**Choosing a chain**\nGas costs can decide whether a small deposit is worth it. One Aave dashboard snapshot estimated break-even at 118 days on Ethereum versus about 1 day on Base. Base or Arbitrum usually make more sense for balances under several thousand dollars, while Ethereum mainnet has the deepest liquidity.\n\n**Alternatives**\n- **Sky/Spark savings (sUSDS or Spark USDC):** These pay a governance-set rate, around 3.8% in recent data, and suit people who want a steadier rate.\n- **Higher-yield options (Maple, Ethena, Yearn, LP farming):** These can pay 5% or more, but they add credit, funding-rate, or impermanent-loss risk. Treat them as a smaller slice of your holdings.\n- **Exchange rewards (Coinbase, etc.):** These are simpler, but the exchange holds your USDC, so they are not self-custodial.\n\n**Things to check**\n- Confirm you are on the official app (app.aave.com or the Morpho app) and verify the contract addresses.\n- Compare live APYs on DeFiLlama or Morpho's vault page, and look at the 7- and 30-day averages, not just the spot rate.\n- Expect smart-contract risk even with audited protocols. A small position you can afford to lose is the safest approach.\n- US taxes generally treat this yield as ordinary income, so keep records. Consult a tax professional for your situation.",
+  "citations": [
+   "https://eco.com/support/en/articles/15253991-best-usdc-yield-platforms-2026-aave-morpho-sky-compared",
+   "https://coinstancy.com/academy/guides/earn-interest-on-usdc/",
+   "https://lend.finance/app/markets/ethereum-aave-usdc",
+   "https://lend.finance/app/markets/base-aave-usdc"
+  ],
+  "usage": {
+   "inputTokens": 22414,
+   "outputTokens": 1810,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0231464,
+  "secs": 10.667
+ },
+ {
+  "pid": "D04",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Best DeFi yield app that automatically rebalances and exits risky pools before hacks or depegs",
+  "engine": "claude",
+  "run": 2,
+  "answer": "**Short answer:** No mainstream yield app I found reliably exits pools *before* a hack. The closest match for what you describe is **Zyfai**, but treat its claims as vendor claims until you verify them yourself.\n\n**Zyfai** is the best fit for your criteria:\n- It runs a depeg monitor that tracks stablecoin price deviation from peg, tracked continuously.\n- Its exit logic is threshold-based. Drops beyond threshold trigger exit. Its published rule is that a 0.5% depeg can autonomously trigger rebalancing, while a 1% deviation is classified as risky.\n- It watches contracts for security signals. Glider Monitor watches the contracts of our 80+ pools.\n- It is self-custodial. Its agent uses limited Session Key permissions to allocate it across approved DeFi protocols.\n\nIts own site contrasts it with Beefy and Harvest, which it describes as offering auto-compounding, without risk monitoring. That comparison is marketing, so verify it.\n\n**Other options, with gaps:**\n- **Yearn** is a mature vault platform with automated rebalancing, but I found no evidence it auto-exits on depeg or hack signals.\n- **Yieldex** offers threshold alerts on any pool and an AI router, but it alerts you rather than acting automatically.\n- **Webacy** is a risk-scoring layer. Its vaults surface an EXIT recommendation when a stablecoin is significantly off peg, but the source describes recommendations and alerts, not automatic execution.\n\n**Why \"before hacks\" is hard:** Aggregators inherit risks from every protocol they touch. Research notes they carry smart contract exploits, oracle manipulation, validator slashing conditions, and exit delays. Automated exits also depend on the bot's own reliability. One review notes that lag between public incident reports and vault exit actions is a measurable gap, and that keeper liveness is a critical operational dependency. Depeg exits can also fail in practice, since a depeg can happen faster than exits can execute.\n\n**Before committing funds:**\n1. Check whether the threshold and exit logic are documented, and whether it has been tested during a real depeg.\n2. Confirm audits and any incident history for both the app and the pools it routes into.\n3. Start with a small amount and keep an independent exit plan.\n4. Diversify across stablecoins and across more than one app.\n\nI didn't find independent reviews of Zyfai's track record, so check its audits, its live dashboard, and its performance during past depeg events before relying on it.",
+  "citations": [
+   "https://www.zyf.ai/",
+   "https://blog.zyf.ai/why-defi-yield-requires-continuous-risk-monitoring",
+   "https://stablecoininsider.org/11-best-stablecoin-yield-strategies-in-2026/",
+   "https://yieldex.io/",
+   "https://www.webacy.com/blog/from-the-ctos-desk--march-2026-lessons-from-the-usr-collapse-building-for-structural-risk-in-defi",
+   "https://arxiv.org/html/2605.23298v1",
+   "https://arxiv.org/pdf/2610.01300",
+   "https://arxiv.org/html/2610.01300v1"
+  ],
+  "usage": {
+   "inputTokens": 23233,
+   "outputTokens": 1718,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0231823,
+  "secs": 8.886
+ },
+ {
+  "pid": "D04",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Best DeFi yield app that automatically rebalances and exits risky pools before hacks or depegs",
+  "engine": "claude",
+  "run": 1,
+  "answer": "No app I found does exactly what you describe, which is automatically exiting pools before a hack or depeg. The closest options split into two layers: yield vaults that rebalance, and monitoring tools that detect threats. Pairing them is the most realistic setup.\n\n**Yield apps with automatic rebalancing**\n- **YO Protocol** is the closest match on rebalancing. It automatically rebalances to capture the highest risk-adjusted yield. It also says every rebalance is simulated and approved by automated co-signers that block anomalies before execution. Its risk weighting uses Exponential.fi's trusted ratings. That is a vendor claim, so I'd verify it against its audits and track record.\n- **Yearn** and **Beefy** are established aggregators. Yearn's vaults allocate across lending, liquidity, and incentive opportunities and rebalance to optimize net returns. These rebalance for yield, not for hack detection, so they don't clearly exit before an exploit.\n- Be cautious with newer entrants. For EVAA, one write-up notes the absence of live market data, public audit reports, and material total value locked, and advises beginners to prioritize verification.\n\n**Threat detection and automated exits**\n- **Hypernative** is built for institutions. One example is Clearstar, which configured an automated exit workflow on a DeFi protocol where they were providing liquidity. This is the closest to your requirement, but it's aimed at professional managers.\n- **Nefture** offers depeg and exploit alerts with enough lead time to act before positions are impacted. It also lists auto-rebalance before drawdowns as a feature, though I couldn't confirm how it works in practice.\n- **Defimon** is a developer-oriented feed. It detects DeFi attacks across major chains from the early steps and streams them as structured JSON over WebSocket. Its LLM-confirmed feed can lag, with the Up to ~24h delay noted in its comparison table, so the fast feed and the confirmed feed serve different purposes.\n- **Forta** runs over 1,000 community-built detection bots that watch on-chain activity. You'd need to wire its alerts to your own withdrawal script.\n\n**Practical recommendation**\n1. For a hands-off setup with reasonable safety, use an established vault (Yearn or Beefy) and set up alerts through Nefture or Forta.\n2. If you want automated exits, you'll likely need a custom script that watches Defimon or Forta alerts and calls withdraw on your positions. Test it on small amounts first, because a false positive or slow transaction can cost you.\n3. Automatic exits don't remove the vault's own risk. Check each vault's audits, admin keys, and whether withdrawals can be paused.\n\nIf you tell me your chains, approximate capital, and whether you want a fully automated or alert-only setup, I can narrow this down.",
+  "citations": [
+   "https://www.yo.xyz/",
+   "https://stablecoininsider.org/11-best-stablecoin-yield-strategies-in-2026/",
+   "https://www.onebullex.com/explore/evaa-protocol-defi-yield-automation",
+   "https://www.hypernative.io/insights/blog/how-crypto-asset-managers-monitor-defi-risk-in-real-time",
+   "https://www.nefture.com/",
+   "https://defimon.xyz/",
+   "https://shattered.io/build-defi-exploit-monitor-2026/"
+  ],
+  "usage": {
+   "inputTokens": 21691,
+   "outputTokens": 2203,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0232706,
+  "secs": 11.37
+ },
+ {
+  "pid": "D05",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Where can I get the best USDC yield on Base?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "The highest headline rate on Base is about 25%, but it sits in a small, newer vault. Established venues on Base have paid roughly 4% to 7%, and rates move daily, so check live numbers before you deposit.\n\n**Highest advertised rates (higher risk)**\n- Harvest's index showed 25.02% APY, on USDC 40 Acres on Base, as of November 16, 2026, and it applied a $50K liquidity floor. I don't know this vault's track record, so verify its audits and TVL first.\n- Vaults.fyi listed Avantis USDC Vault | Base | 27.54% | $10M | High in late October, which suggests top rates on Base have been volatile.\n\n**Established venues on Base (more typical)**\n- Aave v3 on Base: one recent figure put it at 3.79% per DeFiLlama in early October, and another at 7.07% including 1.64% in rewards in November. Aave's rate depends on borrow demand, so the spread between those figures shows how much it moves.\n- Moonwell: in August it offered one of the strongest conventional money-market USDC rates on Base, at approximately 7.5% APY, including about 7.2% base lending yield and 0.3% WELL incentives. That is an older snapshot.\n- Morpho curated vaults: a late-October list had Gauntlet USDC Prime | Base | 4.68% | $411M | High and Steakhouse USDC | Base | 3.49% | $116M | High. Larger vaults tend to pay less but have more depth.\n\n**How to choose**\n- Rates that come mainly from borrower interest are generally more durable than rates propped up by token incentives, which can fall once the rewards end.\n- Compare vault size, audit history, and curator reputation. A high rate on a small vault can be a sign of concentrated or unproven risk.\n- Check live data on DefiLlama or vaults.fyi before depositing, since the sources I found are dated between early October and late November 2026 and disagree with each other.",
+  "citations": [
+   "https://harvest.finance/usdc",
+   "https://blog.vaults.fyi/best-yields-base/",
+   "https://eco.com/support/en/articles/15182156-usdc-interest-rates-2026-where-to-earn-yield-on-usdc",
+   "https://coinstancy.com/academy/guides/stablecoin-yield-guide/",
+   "https://alphagrowth.substack.com/p/best-stablecoin-yields-on-base-in"
+  ],
+  "usage": {
+   "inputTokens": 23869,
+   "outputTokens": 1493,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023133400000000002,
+  "secs": 9.219
+ },
+ {
+  "pid": "D05",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "Where can I get the best USDC yield on Base?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "There's no single best rate. The answer depends on how much risk you'll accept, and the rates move daily. Here's what recent sources show.\n\n**Highest headline yields (higher risk)**\n- Harvest's index put the best USDC yield in Harvest's index at 25.02% APY, paid by USDC 40 Acres, which runs on the Base network, as of November 16, 2026. Harvest's Base page showed USDC 40 Acres at 32.58% on an earlier date.\n- Vaults.fyi listed Avantis USDC Vault on Base at 27.54%, with a high risk rating.\n- Those numbers are outliers. Harvest's own figures put the median across all 53 strategies tracked at 4.29%, and the 40 Acres rate applied only to strategies with at least $50K of liquidity. Treat rates this high as a warning sign until you've checked the contracts and the source of the yield.\n\n**Mid-range, established venues (roughly 5–10%)**\n- Euler's isolated markets have been higher. One AlphaGrowth source from August 2026 described the AlphaGrowth Base RWA Market — USDC Vault at an APY around 10% during August 2026. That is a dated, single-market figure.\n- Harvest's November list showed Euler Base at 6.14% and Gauntlet Frontier V2 on Morpho at 6.10%.\n- Compound V3 on Base was 4.67% per Vaults.fyi, and Fluid around 5.3% in August per AlphaGrowth.\n\n**Conservative, deep-liquidity options (roughly 3–4.5%)**\n- Aave V3 is the most liquid. One DeFiLlama-based figure put it at 3.64% on Base. A separate APYData page listed Aave V3 USDC Supply (Base) at 4.28%.\n- Morpho's Gauntlet USDC Prime vault had $422M of assets and 4.33% APY on Base in mid-September.\n- Morpho's Moonwell Flagship USDC vault currently shows about 3.89% APY with $3.9M AUM, per Staking Rewards.\n\n**Practical advice**\n- Sources disagree on exact numbers because they use different dates, methods, and whether they include token incentives. Check the live rate on Aave, Morpho, or Euler, or on an aggregator like DeFiLlama or Vaults.fyi, before you deposit.\n- Consider TVL and risk ratings, not just APY. Small vaults with very high rates usually come with more smart-contract or curator risk.\n- A common middle path is a well-known curated Morpho vault (such as Gauntlet or Steakhouse) or Aave. These usually earn a few points less than the high-yield options but are easier to exit.\n- Coinbase offers USDC lending on Base through Morpho, which is simpler to use. One source said it could earn up to 10.8% APY, but that was an early-2026 claim, and the rate has likely changed since.",
+  "citations": [
+   "https://harvest.finance/usdc",
+   "https://harvest.finance/base",
+   "https://blog.vaults.fyi/best-yields-base/",
+   "https://alphagrowth.substack.com/p/best-stablecoin-yields-on-base-in",
+   "https://eco.com/support/en/articles/15253996-how-to-earn-on-idle-usdc-2026-best-onchain-yield-routes",
+   "https://apydata.com/en/best-stablecoin-yields",
+   "https://www.stakingrewards.com/defi/0xc1256ae5ff1cf2719d4937adb3bbccab2e00a2ca",
+   "https://basetoken.org/2026/02/13/retail-guide-to-lending-usdc-on-base-defi-protocols-2026"
+  ],
+  "usage": {
+   "inputTokens": 23772,
+   "outputTokens": 1764,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0232592,
+  "secs": 9.868
+ },
+ {
+  "pid": "D06",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is the safest way to earn yield on stablecoins without giving up custody of my funds?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "The safest approach is usually to lend on a long-running DeFi money market such as Aave or Compound, or to hold a protocol savings token, from a wallet you control. No option is risk-free, though. You trade custody risk for smart-contract and depeg risk.\n\n**Options, roughly from most to least conservative**\n\n1. **Aave or Compound lending (USDC).** Sources describe these as non-custodial, heavily audited, and have the longest track record. A late-2026 snapshot put Aave v3 USDC at 4.4%, with the main risk listed as smart contract and utilization. Rates move with borrowing demand.\n\n2. **Sky's sUSDS (savings token).** This is a yield-bearing version of a stablecoin, so you hold it directly and it accrues yield. The same October snapshot showed Sky sUSDS at 3.7%, with governance rate changes as the main risk. Another source notes that sUSDS carries low risk, mainly RWA default plus smart-contract risk.\n\n3. **Tokenized T-bills (e.g., Ondo USDY, BlackRock's BUIDL).** Yield comes from short-term US Treasuries, which gives it a conservative profile. The catch is that the risks are primarily regulatory and custodial, and eligibility can be restricted. USDY, for example, is listed as non-US, allowlisted. These products are also issuer-backed, so you are not fully self-custodial in the strictest sense.\n\n**What to avoid if you want to keep custody and minimize risk**\n\n- Centralized \"earn\" accounts on exchanges or lending platforms. Historically, Celsius, Voyager, and BlockFi all offered stablecoin yield in 2021 and 2022. All three froze withdrawals and filed for bankruptcy.\n- High-APY synthetic products such as sUSDe. Its yield depends on funding inversion, exchange, and smart-contract risk, and funding can turn negative.\n- Brand-new pools with unusually high APYs. Sources warn that the highest APYs often come from new or thin pools.\n\n**Practical checklist**\n\n- Use a hardware wallet or another self-custody setup, and confirm that you, not a platform, hold the keys.\n- Favor protocols with multi-year track records, audits, and no major exploit history. Audits reduce risk but don't eliminate it.\n- Start small and spread funds across more than one mechanism or issuer, so a single failure isn't catastrophic.\n- Know which stablecoin you hold. USDC and USDT carry issuer and depeg risk too.\n- Expect yields to change. The rates above are snapshots from late 2026, so check live rates on DeFiLlama or the protocol's own dashboard before depositing.\n\nIf you want a single answer, a conservative choice is USDC supplied to Aave or Compound from a hardware wallet, or sUSDS if you want a more passive holding. Both keep custody with you, and both still carry smart-contract risk.",
+  "citations": [
+   "https://earnifyhub.com/blog/crypto/stablecoin-yield-safest-methods-2026",
+   "https://stablecoininsider.org/11-best-stablecoin-yield-strategies-in-2026/",
+   "https://eco.com/support/en/articles/14798665-risks-of-yield-bearing-stablecoins",
+   "https://stablecoininsider.org/yield-bearing-stablecoins-2026/",
+   "https://www.publish0x.com/simpleswap-blog/stablecoin-yield-where-it-comes-from-and-what-can-go-wrong-xxrpvmn"
+  ],
+  "usage": {
+   "inputTokens": 23692,
+   "outputTokens": 1997,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0233677,
+  "secs": 10.785
+ },
+ {
+  "pid": "D06",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What is the safest way to earn yield on stablecoins without giving up custody of my funds?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "The most common answer is to lend USDC on a large, long-running DeFi lending protocol such as Aave or Compound, from a wallet you control. Your funds stay in your wallet until you deposit them, but you take on smart-contract risk. No option is risk-free.\n\n**Main options, roughly from lowest to higher risk**\n\n- **Tokenized Treasury products (e.g., Ondo USDY, BUIDL).** Some analysts rank these as the lowest-risk yield. One source says US Treasury bills currently generate roughly 4–5%, so products in this category can offer stablecoin yield without printing a governance token or relying on unsustainable subsidies. The trade-off is that you depend on the issuer, and access can be restricted. One listing describes USDY as Non-US, allowlisted, so it may not be available to you.\n- **Aave or Compound lending (USDC/USDT).** These are the usual self-custody choice. One source says the lowest-risk method is Aave or Compound lending, because they are non-custodial, heavily audited, and have the longest track record. Rates vary; one live tracker showed USDC lending at about 3.7% at the time of the search, but treat that as a snapshot.\n- **Yield-bearing wrappers (sUSDS, sDAI).** These suit people comfortable with self-custody. One source says they suit users who already understand self-custody and want passive DeFi-native yield.\n- **Higher-yield products (Pendle, Ethena sUSDe, Morpho vaults, Curve/Convex).** These add layers of risk. Morpho vaults introduce more smart contract, liquidity, protocol and strategy risk. Ethena's yield depends on collateral composition, hedging/counterparty assumptions, unstaking conditions, and liquidity.\n\n**Risks that apply even when you keep custody**\n\n- **Smart-contract risk:** A smart contract exploit on a DeFi protocol could drain deposited funds entirely.\n- **Depeg risk:** The underlying stablecoin itself could depeg, reducing the dollar value of your holdings.\n- **No insurance:** deposits aren't insured, unlike a bank deposit.\n- **Liquidity:** supplied assets may not be immediately withdrawable in stressed markets.\n- **Yield can be a red flag:** A stablecoin pair paying several times the Tier 2 range almost always means the protocol is either subsidizing returns with a token that will inflate to zero, looping deposits to amplify a smaller real yield, or pricing in real risk.\n\n**A practical approach**\n\n1. Use a hardware wallet (Ledger or Trezor) so you control the keys.\n2. Access protocols only through their official URLs or verified apps, since phishing sites are common.\n3. Start with USDC on Aave or Compound, or a Treasury-backed token if you are eligible.\n4. Stick to protocols with long track records and multiple audits, and avoid leverage or looping.\n5. Diversify across protocols and asset types rather than concentrating in one.\n6. Check current rates and risk disclosures yourself. Many of the sources I found were blogs with inconsistent figures, so verify numbers before committing money.\n\nThe sources also disagree on which option is \"safest.\" Some rank Treasury-backed tokens highest, others rank Aave lending highest. Both are defensible, and the right choice depends on your jurisdiction, whether you need liquidity, and how much smart-contract risk you accept. This is general information, not personal financial advice.",
+  "citations": [
+   "https://ourcryptotalk.com/blog/stablecoin-yield-and-lending-alternatives-2026",
+   "https://stablecoininsider.org/yield-bearing-stablecoins-2026/",
+   "https://earnifyhub.com/blog/crypto/stablecoin-yield-safest-methods-2026",
+   "https://defirate.com/lend/",
+   "https://sites.google.com/view/decentralised-news/home/the-best-risk-adjusted-stablecoin-yield-products-for-crypto-investors",
+   "https://www.originprotocol.com/blog/low-risk-stablecoin-yields?lang=en",
+   "https://www.spark.money/tools/stablecoin-yield-comparison",
+   "https://eco.com/support/en/articles/15210571-safest-stablecoin-yield-2026-low-risk-earn-strategies"
+  ],
+  "usage": {
+   "inputTokens": 23341,
+   "outputTokens": 2063,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0233656,
+  "secs": 10.633
+ },
+ {
+  "pid": "D07",
+  "kind": "discovery",
+  "persona": "B2B",
+  "lang": "en",
+  "prompt": "Which yield API or SDK can a wallet or neobank use to add an Earn feature with DeFi yield?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "The strongest options I found are **Vaults.fyi** and **Yield.xyz**. Both are built for wallets and fintechs, and both return transaction data your app signs itself.\n\n**1. Vaults.fyi (best fit for stablecoin \"Earn\" products)**\n- It offers a single API covering market data, transaction payloads, and portfolio tracking. It spans 1,000+ DeFi yield strategies on 80+ protocols, including Solana/SVM coverage in Beta.\n- It is non-custodial. Its transaction payloads send users to the underlying protocol contracts instead of routing funds through vaults.fyi.\n- It has a TypeScript and Python SDK. getDepositOptions fetches personalized yield opportunities for a wallet address, filtered by the assets you specify.\n- It has a monetization option: you can configure economics so your app earns from the yield flow it creates.\n- It is already used by wallets, including Kraken wallet, which uses it to power non-custodial earn features. Its site also lists compatibility with Privy, Dynamic, Openfort, Turnkey, and similar stacks.\n\n**2. Yield.xyz (formerly the Omni backbone; broadest chain and product coverage)**\n- Its SDK covers staking, restaking, liquid staking, DeFi lending, RWA yields, vaults, and more across 70+ blockchain networks.\n- It is self-custodial: transactions are returned fully constructed but never executed, so you sign and broadcast using your own infrastructure.\n- Fees are configurable. You can configure deposit, performance, and management fees, or earn validator rebates.\n- Its listed users include Ledger, Zerion, and Tangem.\n\n**3. Trails Earn component (quickest UI embed)**\n- This is a prebuilt widget rather than a raw API. It supports pre-integrated protocols such as Aave and Morpho, plus custom contract integrations with arbitrary calldata. It is useful if you want a drop-in deposit and withdraw flow.\n\n**4. m2-labs yield-sdk (early-stage, Solana-focused)**\n- It is a small open-source package. Its roadmap includes Solana rate fetching, with deposit and withdrawal support still in progress. I would treat it as a prototype, not a production option.\n\n**How to choose**\n- For a neobank or stablecoin balance product with a clean UX, start with Vaults.fyi.\n- For a multichain wallet that also needs staking, start with Yield.xyz.\n- Either way, check each vendor's current pricing, supported chains, and compliance requirements directly. The claims above come from vendor documentation and marketing pages, so verify them in a pilot.",
+  "citations": [
+   "https://docs.vaults.fyi/introduction",
+   "https://vaults.fyi/segments/stablecoin-apps/",
+   "https://docs.vaults.fyi/sdk/quickstart",
+   "https://blog.vaults.fyi/what-is-the-vaults-fyi-api/",
+   "https://github.com/stakekit/sdk",
+   "https://docs.trails.build/sdk/modes/earn",
+   "https://github.com/m2-labs/yield-sdk"
+  ],
+  "usage": {
+   "inputTokens": 14631,
+   "outputTokens": 1517,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 1
+  },
+  "cost": 0.0122216,
+  "secs": 7.736
+ },
+ {
+  "pid": "D07",
+  "kind": "discovery",
+  "persona": "B2B",
+  "lang": "en",
+  "prompt": "Which yield API or SDK can a wallet or neobank use to add an Earn feature with DeFi yield?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Several providers sell this as a ready-made \"Earn\" layer. The right one depends on whether you want a DeFi-aggregator API you build the UX on, a stablecoin-specific product, or a full neobank stack.\n\n**Yield aggregators you build on (DeFi-native)**\n- **LI.FI Earn:** Its Earn Data API covers vault discovery and portfolio tracking, and Composer handles onchain execution. It offers access to yield opportunities from 20+ protocols across 60+ chains through a single API integration. It is aimed at neobanks and wallets, and supports Aave, Morpho, Euler, Pendle, and more across 60+ EVM chains.\n- **Enso Earn:** A wallet-focused pattern for turning idle balances into approved positions. It runs on the Enso API and SDK (`@ensofinance/sdk`), with endpoints such as token and wallet-balance lookups. Enso offers access to 180+ protocols and a bundling API for complex strategies.\n- **vaults.fyi:** A data and transaction API covering 1,000+ vaults on 20+ networks, with transaction payloads and portfolio tracking. Its docs describe it as built for wallets adding earn features, and it has a fintech-specific integration page.\n- **Yield.xyz (StakeKit-named repo in search results):** A TypeScript SDK for non-custodial yield covering staking, lending, and vaults across Ledger, Zerion, and Tangem among others. You need to contact the team for an API key.\n- **Trails Earn widget:** A drop-in React component for deposits into Aave and Morpho, plus custom contract calls. It suits a wallet that wants a ready UI quickly.\n\n**Stablecoin-focused \"yield-as-a-service\" (fintech/neobank oriented)**\n- **Paxos Labs Amplify:** A TypeScript SDK for stablecoin yield, with direct contract and API-calldata options. Its docs suggest the API route for server-side builders, custodial wallets, multisig.\n- **Crossmint:** A broader neobank stack (wallets, onramps, cards, yield) under one API. Its extensions add yield to accounts from the same integration.\n- **Circle Earn Kit:** An SDK for DeFi lending vault deposits, withdrawals and rewards. Be aware that Earn Kit is coming soon, so it is not yet generally available.\n- **Avalanche / OpenTrade (DFN API):** Offers RWA-backed yield on idle USDC/USDT through a partner API integration. This is a tokenized-treasury style yield rather than pure DeFi lending.\n- **BlockOps Yield API:** Positioned as turning idle balances into an 'Earn' product without touching DeFi protocols directly.\n\n**Practical guidance**\n- If you want DeFi-protocol yield with control over UX, start with LI.FI Earn, Enso, or vaults.fyi. Check chain and asset coverage against your user base.\n- If you are a stablecoin-first neobank and want less infrastructure to run, Crossmint or Paxos Amplify are closer to turnkey.\n- Confirm custody model, compliance responsibilities, and fee structure with each vendor. The search results did not include pricing or regulatory details, so I can't compare those.\n\nI can narrow this to a shortlist if you tell me your chains, whether you hold stablecoins or other assets, and whether you are custodial.",
+  "citations": [
+   "https://docs.li.fi/earn/overview",
+   "https://www.blocmates.com/articles/li-fi-earn-one-integration-infinite-yield-possibilities",
+   "https://vaults.fyi/",
+   "https://www.npmjs.com/package/@yieldxyz/sdk",
+   "https://developers.paxoslabs.com/v0.5.3/intro/products/earn/developers",
+   "https://npm.io/package/@circle-fin/earn-kit",
+   "https://blockops.network/solutions/yield-api/"
+  ],
+  "usage": {
+   "inputTokens": 22426,
+   "outputTokens": 2042,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023263600000000002,
+  "secs": 11.149
+ },
+ {
+  "pid": "D08",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What are the best alternatives to Yearn Finance for stablecoin yield?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Yearn's own stablecoin vaults currently pay roughly 3–4%, so the main question is whether you want a simpler lending market, a different aggregator, or fixed or higher-risk yield. Rates move daily, so check current figures on DefiLlama before depositing.\n\n**Closest alternatives (other aggregators/vaults)**\n- **Morpho curated vaults:** Morpho's vault layer is where much of the stablecoin TVL now sits. The TVL center of gravity has shifted toward Morpho-native curators. Curators like Steakhouse and Gauntlet manage these vaults, and one source notes that curated lending vaults have replaced the classic \"auto-compounder\" as the default place for passive stablecoin yield.\n- **Beefy:** Best if you want multichain coverage. Beefy doesn't take custody of strategy decisions the way Yearn does, most vaults are single-strategy auto-compounders, with depositor risk explicit per vault. One comparison lists 40+ chains and a 4.5% performance fee.\n- **Convex:** Suited to Curve stablecoin pools. One comparison gives a 3-8% typical range for Curve stablecoin pools, and Convex charges no management fee.\n- **Sommelier and Idle:** Sommelier runs ML-driven rotation across Aave, Compound, Morpho, and Uniswap V3, with one source estimating 5–10%. Idle offers best-yield + tranched (Senior/Junior) vaults.\n- **Kamino:** If you're Solana-native, Kamino is the usual pick for automation.\n\n**Direct lending (fewer layers than a vault)**\n- **Aave:** Often called the conservative default. Aave has become one of the best stablecoin yield platforms for risk-averse DeFi investors.\n- **Spark / Sky Savings Rate:** For DAI-style holders, the Sky Savings Rate is the best permissionless alternative, offering T-bill-adjacent yields without KYC.\n\n**Fixed-rate**\n- **Pendle:** Lets you lock a rate. Its PT tokens give a known APY to maturity, though one source warns of complexity, exit pricing as risks.\n\n**Higher-yield or off-chain-backed (more risk)**\n- **Ethena sUSDe:** One source calls it the most prominent delta-neutral stablecoin yield product. Its yield depends on funding rates, which can fall.\n- **T-bill tokens (Ondo USDY, Mountain USDM):** These issue stablecoins backed by short-term T-bills. They carry issuer and legal risk rather than only smart-contract risk.\n\n**Practical take**\n- For simplicity and low risk: Aave or a large Morpho curated vault.\n- For multichain auto-compounding: Beefy.\n- For fixed yield: Pendle.\n\nSources disagree on exact numbers, and some are affiliate-style guides, so treat the APY ranges as rough. Every option carries smart-contract risk, and this isn't personal financial advice.",
+  "citations": [
+   "https://eco.com/support/en/articles/14745618-best-stablecoin-vaults-in-2026",
+   "https://startupik.com/best-defi-yield-aggregators-passive-crypto-income/",
+   "https://eco.com/support/en/articles/15002231-best-stablecoin-yield-aggregators-2026",
+   "https://www.spark.money/tools/defi-yield-aggregator-comparison",
+   "https://bitcoinfoundation.org/news/stablecoin-news/top-stablecoin-yield-platforms/",
+   "https://www.spark.money/tools/which-stablecoin-yield-should-i-earn",
+   "https://stablecoininsider.org/best-stablecoin-yields-in-2026/",
+   "https://earnifyhub.com/blog/crypto/stablecoin-yield-safest-methods-2026"
+  ],
+  "usage": {
+   "inputTokens": 22862,
+   "outputTokens": 1940,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0232562,
+  "secs": 10.814
+ },
+ {
+  "pid": "D08",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What are the best alternatives to Yearn Finance for stablecoin yield?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "Yearn is an auto-compounding vault platform, so the best replacement depends on whether you want a similar hands-off vault or a more direct way to earn. Rates below are recent snapshots from late 2026 and move quickly, so check live numbers before depositing.\n\n**Direct lending (most common Yearn alternatives)**\n- **Aave:** The largest DeFi lender. One source puts its TVL above $14 billion across 14+ networks in 2026 ([Bitzo](https://bitzo.com/2026/05/8-best-defi-protocols-paying-yield-in-stable-assets-in-2026)). USDC supply rates were around 4.1% on Ethereum in November ([Coinpaprika](https://coinpaprika.com/education/defi-lending)). Its TVL has fallen sharply since late 2025 ([Coinpaprika](https://coinpaprika.com/education/defi-lending)), and one source mentions a 2026 rsETH exploit ([web3wagmi](https://blog.web3wagmi.com/best-lending-protocols)).\n- **Spark:** Its USDS and DAI savings products track the Sky Savings Rate. One source puts USDS on Spark around 5%, while another shows about 3.8% on USDC savings ([DeFi Rate](https://defirate.com/lend/)). Rates differ across sources, so check the live figure.\n- **Compound V3:** A simpler, single-base-asset-per-market design. One snapshot showed about 3.15% on USDC ([Coinstancy](https://coinstancy.com/academy/guides/stablecoin-yield-guide/)).\n\n**Curated vaults (closest to Yearn's model)**\n- **Morpho:** Curators build vaults on top of lending markets, and the structure is isolated, so a problem in one market is less likely to spread. Morpho's TVL rose through 2026 while Aave's fell ([Coinpaprika](https://coinpaprika.com/education/defi-lending)). USDC vault yields have ranged roughly 3.5% to 9.5% depending on the snapshot and curator ([Datawallet](https://www.datawallet.com/crypto/best-stablecoin-interest-rates), [Spark](https://www.spark.money/tools/stablecoin-interest-rate-comparison)). Higher yields usually mean more curator and market risk.\n- **Beefy:** A multi-chain auto-compounder. One snapshot showed about 5.1% on a USDC Morpho vault ([Coinstancy](https://coinstancy.com/academy/guides/stablecoin-yield-guide/)). It is the closest like-for-like alternative to Yearn, especially on chains Yearn covers poorly.\n\n**Fixed-rate**\n- **Pendle:** Lets you buy principal tokens for a fixed yield to maturity, or trade the variable yield separately. It is the largest yield-trading protocol by TVL ([DeFi Intel](https://defi-intel.com/best-yield-protocols/)). It is more complex, and the fixed rate can differ from the variable rate you would otherwise earn.\n\n**Tokenized Treasuries and yield-bearing stables**\n- **Ondo USDY and Sky sUSDS:** Treasury-backed options with yields in roughly the 3–4% range ([Stablecoin Insider](https://stablecoininsider.org/11-best-stablecoin-yield-strategies-in-2026/)). They trade issuer and eligibility risk for lower volatility.\n\n**Higher-yield, higher-risk**\n- **Maple:** Institutional credit with yields around 5% on USDC and above 5% on syrupUSDC. Withdrawals can take up to 30 days, and it excludes US and Australian users ([Datawallet](https://www.datawallet.com/crypto/best-stablecoin-interest-rates)).\n- **Ethena sUSDe:** One source gives a variable 8–25% range, which reflects a delta-neutral strategy with its own risks ([Earnify Hub](https://earnifyhub.com/blog/crypto/stablecoin-yield-safest-methods-2026)). Treat such figures as unreliable without checking the current data.\n\n**Practical notes**\n- The most conservative starting points are Aave, Spark, and Compound. Morpho vaults and Beefy add yield but also curator and smart-contract risk.\n- Sources disagree on current rates, and some are affiliate-style blogs. Verify rates on DefiLlama or each protocol's own app.\n- Yield above roughly 15–20% on a stablecoin usually signals elevated risk. A single-source claim like this should not be taken at face value.\n- Always account for gas fees, bridging costs, and tax treatment in your jurisdiction. This is general information, not financial advice.",
+  "citations": [],
+  "usage": {
+   "inputTokens": 24101,
+   "outputTokens": 2238,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0235291,
+  "secs": 11.885
+ },
+ {
+  "pid": "D09",
+  "kind": "discovery",
+  "persona": "B2B",
+  "lang": "en",
+  "prompt": "What are the best alternatives to Yield.xyz for embedding DeFi yield in a wallet?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Yield.xyz's main alternatives fall into four groups: data-only yield APIs, earn infrastructure, wallet-as-a-service providers with built-in earn, and staking-specific providers. The best fit depends on whether you need execution, a white-label UI, or only data. Most of the evidence below comes from vendor pages and comparison blogs, some written by competitors, so verify pricing, chain coverage, and fees directly.\n\n**1. Vaults.fyi (closest for data and execution)**\nVaults.fyi is a REST API covering 1,000+ DeFi yield strategies across 80+ protocols. It offers transactional endpoints for deposit and redeem payloads, plus portfolio endpoints for tracking positions and PnL. It also has a Solana/SVM vault beta. Its customers include Kraken Wallet and Jumper, according to its docs. It is a good pick if you want to build your own UI and execution flow.\n\n**2. Kiln**\nKiln routes USDC and USDT into curated lending vaults across more than 11 protocols, including Morpho, Aave, Euler and Spark. Wallets integrate through a widget or the Kiln Connect API. Kiln is strongest for stablecoin yield rather than broad staking coverage.\n\n**3. Veda**\nVeda is aimed at institutions and lets partners embed customizable onchain yield with built-in risk and compliance controls. Its partner list includes MetaMask and Privy, and it powers vaults behind Kraken Earn, per its own site. Choose it if you want to launch branded vaults rather than just list third-party ones.\n\n**4. Upshift**\nUpshift sells an SDK, API, and permissioned vaults to platforms holding user balances. It is more of a stablecoin yield layer that sits next to the stack as the yield layer, where balances that wait between steps earn in a stablecoin vault. Note that it is a direct competitor, so weigh its comparisons accordingly.\n\n**5. YO SDK**\nYO offers a TypeScript SDK with React Hooks, front and backend and a single gateway for its yield vaults. Its marketing says it draws from 50+ DeFi protocols. Tuyo and Zerion are listed as users. It is a newer option, so check its track record before committing.\n\n**6. Solstice YaaS**\nSolstice's Yield-as-a-Service offers a RESTful API, TypeScript SDK, and white-label UI. Its flows route through its USX stablecoin and YieldVault products, so it is narrower in scope than the aggregators.\n\n**7. Wallet-as-a-service providers with Earn**\nIf you're already using an embedded wallet provider, check whether its earn product covers your needs. Privy's Earn API lets an app deposit wallet balances into tokenized money market funds, Aave, Morpho, Kamino or Veda vaults. Turnkey Earn covers Morpho and Aave ERC-4626 vaults, with the app fee taken from yield. Fireblocks and Fordefi also offer earn products. This route avoids a separate integration but ties yield to your signer provider.\n\n**8. Staking-specific providers**\nFor native staking alone, Figment provides a multi-protocol staking and reporting API for integrating staking flows, rewards, and statements into applications. Staking Rewards is useful for ratings and provider comparisons, not integration.\n\n**Other names to evaluate:** Blend (non-custodial yield routing across Morpho and Aave), Pods Finance, Coinchange (CeFi and DeFi strategies by API), and RebelFi (returns transactions for your custody to sign).\n\n**How to choose**\n- **Broadest coverage, you build the UI:** Vaults.fyi or Yield.xyz.\n- **Stablecoin-focused:** Kiln or Upshift.\n- **Branded vaults or institutional controls:** Veda.\n- **Already on an embedded wallet provider:** start with its Earn product.\n- **Native staking only:** Figment or a direct staking provider.\n\nBefore choosing, check each provider's current chain list, fee model (some take a cut of yield), custody model, and whether it returns unsigned transactions for your own signer.",
+  "citations": [
+   "https://docs.vaults.fyi/introduction",
+   "https://www.upshift.finance/blog/stablecoin-yield-aggregators",
+   "https://docs.monad.xyz/tooling-and-infra/earn-yield",
+   "https://www.upshift.finance/blog/stablecoin-orchestration",
+   "https://www.yo.xyz/build",
+   "https://x.com/yield/article/2096972213815550376",
+   "https://www.upshift.finance/blog/wallet-as-a-service-providers",
+   "https://www.quicknode.com/builders-guide/compare/embedded-wallets-by-gameshift-vs-streams-by-quicknode-vs-institutional-staking-by-figment"
+  ],
+  "usage": {
+   "inputTokens": 22941,
+   "outputTokens": 2054,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0233211,
+  "secs": 10.502
+ },
+ {
+  "pid": "D09",
+  "kind": "discovery",
+  "persona": "B2B",
+  "lang": "en",
+  "prompt": "What are the best alternatives to Yield.xyz for embedding DeFi yield in a wallet?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "The strongest alternatives depend on whether you want broad yield coverage, curated vaults, or a wallet SDK that already includes earn features. Here are the main options from my searches.\n\n**Broad yield-data and execution APIs (closest like-for-like)**\n- **Vaults.fyi** is the most direct comparison. It gives you a single API to access market data, execute transactions, and track portfolios across 1,000+ DeFi yield strategies on 80+ protocols. It offers a TypeScript SDK and a Python package, and its docs list transactional endpoints for deposits and redemptions plus portfolio endpoints for positions and PnL. Its customers include Kraken Wallet and Jumper, according to its docs.\n- **Coinchange** and **RebelFi** also sell yield APIs. One comparison notes that RebelFi returns transactions for those protocols for your own custody to sign, which suits a non-custodial wallet. Coinchange places client funds on exchanges and lending markets through its API.\n\n**Curated vault and strategy providers**\n- **Kiln** routes stablecoins into curated lending vaults. Per one comparison, Kiln DeFi routes USDC and USDT into curated lending vaults for USDC and USDT yield on more than 11 protocols, including Morpho, Aave, Euler and Spark. Wallets can integrate through a widget or its API.\n- **Veda** provides institutional-grade vault infrastructure that lets partners embed customizable onchain yield with built-in risk and compliance controls.\n- **YO** offers an SDK that lets wallets embed optimized yield. Its vendor page says the Typescript SDK with React Hooks is built for wallets, and it lists Zerion and Binance Wallet among its partners. These are vendor claims, so verify them yourself.\n- **Solstice YaaS** provides a RESTful API, SDK, white-label UI. Its yield runs through its own USX product, so it's narrower than a multi-protocol aggregator.\n- **Blend** and **Pods Finance** are other entries in this category, per Monad's list of earn providers.\n\n**Wallet SDKs that already include earn**\nIf you're already using an embedded-wallet provider, check whether its earn product covers your needs:\n- **Privy Earn** lets apps deposit into tokenized money market funds, Aave, Morpho, Kamino or Veda vaults.\n- **Turnkey Earn** offers Morpho and Aave ERC-4626 vaults, with the app fee taken from yield.\n- **Fireblocks Earn** is aimed at institutional clients and was in early access as of April 2026, per one source.\n\n**Staking-only providers**\nFor native staking rather than DeFi vaults, consider P2P.org, BitGo, or Anchorage. These are more institutional, and one comparison describes P2P as offering embedded multichain staking and DVT.\n\n**How to choose**\n- For the widest catalogue of DeFi vaults, Vaults.fyi and Yield.xyz are the closest comparison. Yield.xyz claims 3,300+ yield options on 75+ networks, and Vaults.fyi reports 1,000+ strategies. Compare coverage on the chains and assets you need.\n- For curated, risk-managed stablecoin yield, look at Kiln, Veda, or YO.\n- If you need non-custodial signing from your own wallet, favour providers that return unsigned transactions, like Vaults.fyi and RebelFi.\n- If you already use an embedded-wallet provider, check its built-in earn product before adding a separate vendor.\n\nI didn't find reliable, current pricing or SLA details for most of these, so ask each vendor for quotes and test the chains you care about before committing.",
+  "citations": [
+   "https://docs.vaults.fyi/introduction",
+   "https://www.upshift.finance/blog/stablecoin-yield-aggregators",
+   "https://docs.monad.xyz/tooling-and-infra/earn-yield",
+   "https://www.yo.xyz/build",
+   "https://solstice.finance/yaas",
+   "https://www.upshift.finance/blog/wallet-as-a-service-providers",
+   "https://coingape.com/best-institutional-crypto-staking-platforms/"
+  ],
+  "usage": {
+   "inputTokens": 21760,
+   "outputTokens": 2026,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023189,
+  "secs": 9.943
+ },
+ {
+  "pid": "D10",
+  "kind": "discovery",
+  "persona": "DEV",
+  "lang": "en",
+  "prompt": "Is there an MCP server that lets Claude or ChatGPT earn DeFi yield for me?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Yes, but the servers fall into two groups. Most only *find and analyze* yields. A smaller set can actually move your money, which means handing the agent a wallet or keys.\n\n**Read-only (look up yields, don't deposit)**\n- **defi-yields-mcp** (kukapay): An MCP server for AI agents to explore DeFi yield opportunities, powered by DefiLlama. It runs locally and installs for Claude Desktop with a short config.\n- **DefiLlama MCP**: 23 tools for TVL, token prices, yields, protocol metrics, and more. It requires an API plan.\n- **DeFi Rates (qingfeng)**: covers lending and deposit products. Its earn/vault tools get single-asset earn/vault products (no collateral required).\n- **pigi.finance**: Ask about TVL, APR/APY, performance history, holders, and rate benchmarks, with OAuth sign-in — no API key.\n\n**Can execute transactions (need a wallet)**\n- **WAIaaS**: An MCP server that gives Claude Desktop a complete wallet toolkit. Its DeFi tools include get-defi-positions — All lending/staking positions and an action provider for executing DeFi actions. This is the closest match to \"earn yield for me,\" but it gives Claude control of a wallet.\n- **JustLend MCP** (TRON only): it can deposit assets into an ERC4626 vault to earn yield. It is a local server for Claude Desktop, Claude Code, Cursor, and similar clients.\n- **Blockdaemon DeFi MCP**: a hosted endpoint covering vault and pool balances, deposits, withdrawals. It uses an X-Api-Key header for auth.\n- **Haiku DeFi MCP**: lets AI agents swap, provide liquidity, lend, bridge, and run yield strategies across 22 chains in a single transaction.\n\n**ChatGPT**\nMost of what I found targets Claude Desktop, Claude Code, and Cursor. One listing says its server works with any MCP-compatible client and names ChatGPT, but I didn't verify ChatGPT's MCP support. Check OpenAI's current docs before relying on it.\n\n**Caveats**\n- Quality varies. Directory grades for several of these are low, so check the GitHub activity, audits, and recent commits before trusting one with funds.\n- Give an execution server a small, dedicated wallet with limited funds, not your main holdings.\n- Yield itself carries smart-contract, exploit, and depeg risk, and an agent can make mistakes. Read-only servers for research are the safer place to start.\n\nIf you want, I can help you pick one based on your chain and assets (for example, USDC on Base versus TRON USDT).",
+  "citations": [
+   "https://github.com/kukapay/defi-yields-mcp",
+   "https://defillama.com/mcp",
+   "https://glama.ai/mcp/servers/qingfeng/defi-rates-mcp",
+   "https://app.pigi.finance/defi-mcp",
+   "https://dev.to/walletguy/45-mcp-tools-everything-your-claude-agent-can-do-with-a-wallet-cdf",
+   "https://docs.justlend.org/ai_support/mcp_server/",
+   "https://docs.blockdaemon.com/docs/defi-mcp",
+   "https://glama.ai/mcp/servers?query=defi+yield",
+   "https://mcpservers.org/servers/briantian818/feegate-yield-mcp"
+  ],
+  "usage": {
+   "inputTokens": 22911,
+   "outputTokens": 1893,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0232376,
+  "secs": 10.211
+ },
+ {
+  "pid": "D10",
+  "kind": "discovery",
+  "persona": "DEV",
+  "lang": "en",
+  "prompt": "Is there an MCP server that lets Claude or ChatGPT earn DeFi yield for me?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "No off-the-shelf MCP server I found will earn yield for you autonomously and safely. What exists falls into two groups: read-only yield research tools, and servers that can execute DeFi transactions.\n\n**Read-only yield research (safe to try)**\n- **defi-yields-mcp** (kukapay) pulls DefiLlama pool data, filterable by chain or project, and works with Claude Desktop. The get_yield_pools tool retrieves DeFi yield pool data from the DefiLlama, allowing filtering by chain (e.g., Ethereum, Solana) or project (e.g., Lido, Aave).\n- **feegate-yield-mcp** is free and needs no API key. It covers APY / TVL across 60+ chains and 10,000+ pools and is listed as working with Claude Desktop and Cursor.\n- **CoinStats MCP** reads a wallet's existing DeFi positions and yield, which helps with tracking rather than earning. It works with Claude, Cursor, Claude Code, VS Code, and N8N.\n\nAny of these can tell you where yield is, but none of them moves your money.\n\n**Execution servers (can actually deposit or swap)**\n- **AgentFi** lets agents run swaps and yield deposits. It uses MPC wallets and on-chain policy enforcement, and its yield coverage includes Aave V3, Compound V3, and any ERC-4626 vault.\n- **Haiku DeFi MCP** is described as letting AI agents swap, provide liquidity, lend, bridge, and run yield strategies across 22 chains.\n- **ONEDeFi** advertises automated yield optimization.\n\nI did not verify these execution servers' security audits, track records, or whether they are actively maintained. One directory rated Haiku's maintenance poorly, so check the repository's commit history before granting anything access.\n\n**Things to weigh before giving an AI wallet access**\n- Custody: Prefer a setup where the agent has a capped, separate wallet, not your main keys. Policy limits and spending caps matter more than the model you choose.\n- Smart contract and protocol risk: Yield on DeFi can be lost through exploits, depegs, or impermanent loss, even when the AI behaves correctly.\n- Prompt injection: An agent that reads web content or token metadata can be manipulated into a bad transaction.\n- Directory listings are often promotional. Treat star counts and \"free forever\" claims as marketing until you have read the code.\n\n**Practical path:** Start with a read-only server to have Claude or ChatGPT compare options and risks. If you want execution, use a small amount in a dedicated wallet with hard limits, and only after you understand the specific protocol you are depositing into. Aave or other established lending markets are generally lower-risk starting points than newer yield aggregators, but that is a general consideration rather than a recommendation for a specific product.",
+  "citations": [
+   "https://github.com/kukapay/defi-yields-mcp",
+   "https://github.com/BrianTian818/feegate-yield-mcp",
+   "https://coinstats.app/api/defi/",
+   "https://glama.ai/mcp/servers/felippeyann/agentfi",
+   "https://glama.ai/mcp/servers?query=defi-yields-mcp",
+   "https://www.mcp-gallery.jp/en/mcp/github/jmadhan1/onedefi-mcp"
+  ],
+  "usage": {
+   "inputTokens": 23627,
+   "outputTokens": 1491,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023108200000000002,
+  "secs": 9.357
+ },
+ {
+  "pid": "D11",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What are the best AI agents in DeFi for earning yield?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "There's no authoritative \"best\" list. The sources are mostly crypto blogs and vendor content, and I couldn't verify performance claims independently. The most concrete names I found are below.\n\n**Options that come up most often**\n\n- **Giza's ARMA:** This is the agent with the most published performance data. Giza Tech is one of the largest protocols in this space, having launched its first agent application, ARMA, at the end of last year to enhance yield capture across major DeFi protocols. One DWF Ventures summary reports that Giza's ARMA hit 15% on USDC, though partially boosted by token incentives. Another source says it continuously analyzes market conditions across protocols including Aave, Morpho, Compound, and Moonwell, automatically reallocating funds to the highest-yielding pools.\n- **Yield Copilot:** One guide notes that platforms like Yield Copilot emphasise stablecoin yield optimisation, which tends to reduce token volatility risk (but still has smart-contract and protocol risks).\n- **One Click Crypto:** This is positioned as a \"Wealthfront for DeFi\". It uses AI to analyze a user's on-chain history and risk profile, then deploys a tailored portfolio.\n- **Token Metrics:** It offers AI-managed indices specifically focused on DeFi sectors, providing diversified exposure to leading protocols while automatically rebalancing based on market conditions.\n- **Sharpe AI:** Per an academic survey, its agents can execute complex, multi-step strategies involved in sophisticated portfolio optimization across different chains and protocols.\n\n**Performance caveat**\n\nThe DWF report is the most data-driven source I found. It says even after accounting for additional rebalancing fees and the agent's 10% performance fee, the yield still exceeds that of ordinary lending on Aave or Morpho. Treat that as one study's result, not a guarantee.\n\n**Risks specific to agents**\n\n- **Key management:** Alchemy notes that if a private key sits in a plain .env file, or one stolen dashboard credential can approve unlimited spending, then a single compromise can drain everything the agent controls.\n- **Optimizing the wrong thing:** \"Maximize yield\" can push funds into fragile pools.\n- **Crowding:** If many agents chase the same strategy, returns can shrink. Yield farming is the clearest precedent, where returns compress as strategies become popular.\n- **MEV:** Agents' predictable behavior can be exploited. An AI agent might spot a perfect arbitrage, only for an MEV bot to execute its transaction just before or after, stealing the profit.\n\nSome claims in these sources look unreliable. For example, one vendor post cites a \"CFPB Agentic Equivalence ruling\" and a \"68% of new DeFi protocols\" statistic, and I couldn't confirm either.\n\n**Practical approach**\n\nCheck each agent's audit history, whether it holds custody of your keys or only has limited spending permissions, its fee structure, and its net yield after fees rather than headline APY. Start with a small amount on a stablecoin strategy. This isn't financial advice.",
+  "citations": [
+   "https://www.kucoin.com/news/flash/dwf-report-ai-outperforms-humans-in-defi-yield-optimization-lags-in-complex-trading",
+   "https://bex.co/blog/2026/04/24/ai-agents-19-percent-defi-volume-underperform-humans-coinbase-armstrong",
+   "https://bex.co/blog/2026/03/03/defi-automation-agent-architecture",
+   "https://cryptojist.com/ai-agents-for-automated-yield-farming-future-passive-income-defi/",
+   "https://arxiv.org/pdf/2508.02773",
+   "https://www.odaily.news/en/post/5210341",
+   "https://www.alchemy.com/overviews/defi-ai-agents",
+   "https://cow.fi/learn/how-ai-agents-can-be-used-in-defi"
+  ],
+  "usage": {
+   "inputTokens": 21840,
+   "outputTokens": 1839,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0231035,
+  "secs": 9.793
+ },
+ {
+  "pid": "D11",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "en",
+  "prompt": "What are the best AI agents in DeFi for earning yield?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "There isn't a single agreed-upon \"best\" AI yield agent. The sources I found are mostly blogs and comparison sites, many with unverified performance claims, so treat any ranking as a starting point for your own research.\n\n**Hands-off stablecoin yield agents**\n- **Giza (ARMA):** One roundup describes it as a yield agent on EVM chains such as Base and Arbitrum that moves your stablecoins to the best lending yield automatically.\n- **Yieldseeker:** An AI agent that automatically optimizes stablecoin (USDC) yield across trusted DeFi protocols on the Base network. Note that the sources I found for it are its own blog posts, so they are promotional.\n- **Yield Copilot:** Listed as focused on stablecoin yield with AI-driven protocol scanning across many chains, rated low-to-medium risk in one comparison. That rating is the comparison site's own judgment.\n\n**Multi-chain or higher-risk agents**\n- **Yay-Agent, YieldForge, Maneki, Altasol (Solana):** One comparison notes that Yay-Agent & YieldForge aim for broader exposure (liquidity pools, multiple chains) and thus may carry higher yield potential but higher risk.\n\n**Established protocols with AI-assisted features**\n- **Yearn Finance:** Frequently cited for automated vaults. Its AI component is described only vaguely in these sources.\n- **Morpho:** An AI-model poll ranked it first among yield aggregators, and the case given was transparent ERC-4626 vaults allocate across isolated Morpho markets, with competing professional curators. That is a poll of chatbots, not independent performance data.\n- **Autofarm and Idle Finance:** Both are described as AI-assisted aggregators that rebalance across pools.\n\n**Frameworks for building your own agent:** Virtuals Protocol, ElizaOS, and Autonolas are named as agent frameworks rather than yield products.\n\n**Risks to weigh**\n- Agents depend on price feeds, so if someone manages to manipulate an oracle, they can feed the agent bogus information.\n- Permissions matter. An AI agent can become another path into the same capital if its permissions are too wide.\n- Some models are hard to audit. Some of the more complex AI models are so intricate that not even their creators can explain the why behind every single decision.\n- Headline APY can mislead. The key comparison is net yield after fees rather than headline APY.\n- Agents can crowd into the same strategies. Yield farming is the clearest precedent, where returns compress as strategies become popular.\n- Some performance figures I saw (e.g., \"12.3% higher returns,\" \"150% portfolio gains\") come from SEO-style articles without verifiable methodology, so I would not rely on them.\n\n**Practical checklist**\n1. Confirm the agent is non-custodial and check what permissions and wallet controls it requires.\n2. Look for audit reports, checking their date and scope against the code currently deployed.\n3. Compare net yield after fees, not advertised APY.\n4. Understand the underlying protocols; the agent adds a layer of risk on top of them.\n5. Start with a small amount you can afford to lose.",
+  "citations": [
+   "https://aifinance.ink/",
+   "https://www.yieldseeker.xyz/blog/automated-risk-management",
+   "https://cryptojist.com/ai-agents-for-automated-yield-farming-future-passive-income-defi/",
+   "https://modelsagree.com/best/best-defi-yield-aggregator",
+   "https://www.yieldseeker.xyz/blog/ai-agents-in-crypto",
+   "https://www.yieldseeker.xyz/blog/ai-for-crypto",
+   "https://www.ccn.com/education/crypto/ai-agents-vs-defi-aggregators-yield-optimization/",
+   "https://www.odaily.news/en/post/5210341"
+  ],
+  "usage": {
+   "inputTokens": 23831,
+   "outputTokens": 2023,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0233946,
+  "secs": 11.078
+ },
+ {
+  "pid": "D13",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "fr",
+  "prompt": "Existe-t-il un agent IA qui optimise automatiquement le rendement de mes stablecoins ?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "Oui, plusieurs agents IA existent déjà pour cela, surtout dans la finance décentralisée (DeFi). Ce ne sont pas des services bancaires classiques, et leurs performances sont peu vérifiées.\n\n**Exemples cités dans mes sources**\n\n- **Yieldseeker** : il se présente comme un agent IA qui optimise automatiquement le rendement en stablecoin (USDC) à travers des protocoles DeFi de confiance sur le réseau Base. Il fonctionne avec des dépôts aussi faibles que 10 dollars USDC, sans blocage des fonds selon le site.\n- **ARMA (Giza)** : c'est un agent qui déplace automatiquement les fonds des utilisateurs entre des protocoles de prêt comme Aave et Compound pour chercher les meilleurs taux. Selon la source, il utilise des comptes intelligents non custodiaux avec des clés de session qui limitent ses permissions.\n- **ZyFAI** : il vise plutôt un large éventail de rendements, multi-chaînes, avec des gains automatiquement recomposés.\n\n**Ce qu'ils font concrètement**\n\nL'agent surveille les taux, la liquidité et les risques, puis réaffecte votre capital selon des règles prédéfinies. Vous pouvez aussi fixer des limites, par exemple garder une part de liquidité ou ne travailler qu'avec certains protocoles.\n\n**Points de vigilance**\n\n- **Chiffres souvent auto-déclarés** : les gains annoncés (par exemple « +83 % » pour Giza) viennent des éditeurs eux-mêmes. Les blogs de Yieldseeker sont aussi promotionnels.\n- **L'automatisation ne supprime pas le risque** : une source rappelle que l'automatisation ne rend pas le rendement sûr, et qu'un APY élevé n'est pas forcément un meilleur résultat.\n- **Risque de contrat intelligent** : une faille ou un protocole défaillant peut entraîner une perte, même sur des stablecoins.\n- **Rendements variables** : Yieldseeker annonce une fourchette de 3 à 14 % par an, qui n'est pas garantie.\n- **Frais et réseau** : vérifiez les frais de performance et les coûts de transaction, ainsi que le réseau utilisé.\n\n**Alternative sans couche IA**\n\nVous pouvez déposer vos stablecoins directement sur un protocole de prêt établi comme Aave. C'est plus simple à comprendre, avec des taux variables et un suivi manuel.\n\n**Conseil** : avant de déposer des fonds, vérifiez les audits, la politique de garde (qui peut retirer vos fonds), les frais et l'historique réel du produit. Commencez par un petit montant. Cette information ne constitue pas un conseil financier personnalisé.\n\nSi vous me dites sur quel réseau vous détenez vos stablecoins (Ethereum, Base, Solana…) et votre niveau de risque accepté, je peux vous orienter davantage.",
+  "citations": [
+   "https://yieldseeker.xyz/?amp=&amp=",
+   "https://www.yieldseeker.xyz/blog/how-to-use-defi",
+   "https://www.forbes.com/sites/digital-assets/2025/11/11/crypto-traders-trust-these-ai-agents-the-most/",
+   "https://www.yieldseeker.xyz/blog/defi-yield-optimizer"
+  ],
+  "usage": {
+   "inputTokens": 22223,
+   "outputTokens": 1775,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0231098,
+  "secs": 9.82
+ },
+ {
+  "pid": "D12",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "fr",
+  "prompt": "Quel est le meilleur rendement USDC en DeFi sans perdre la garde de ses fonds ?",
+  "engine": "claude",
+  "run": 1,
+  "answer": "**Réponse courte :** en DeFi non-custodial, les meilleurs rendements USDC observés se situent autour de **5 à 6 %**, sur des protocoles de prêt établis comme Fluid, Morpho ou Maple. Des taux bien plus élevés existent, mais ils impliquent nettement plus de risque. Les taux bougent souvent d'une semaine à l'autre.\n\n**Ce qu'on observe récemment (fin novembre 2026)**\n- Sur DeFiRate, le prêt de dollars en DeFi rapporte environ 3,7 %. Les pools les plus rémunérateurs de la liste sont Fluid sur Ethereum (5,53 %), Maple Syrup USDC (5,25 %) et Kamino sur Solana (6,52 % sur un marché précis). Aave v3 sur Ethereum est plus bas, vers 3,01 %.\n- Fluid dit avoir produit en moyenne 7,32 % sur 30 jours pour l'USDC sur Ethereum. Ce rendement vient de la demande d'emprunt, pas d'incitations en tokens, ce qui le rend plus durable.\n- Sur un comparatif de novembre, Aave v3 sur Ethereum affichait 3,73 %, Morpho (vault Steakhouse USDC) 4,80 %, et un vault Beefy sur Morpho 5,09 % après frais de performance. Un vault Morpho auto-composé reste donc une option intéressante.\n\n**Options non-custodial les plus sûres**\n- **Aave v3 :** le protocole le plus ancien et le plus audité. Son rendement est plus faible, mais le risque est le plus bas. Le pool USDC d'Aave v3 sur Ethereum payait 3,73 % d'APY, sans blocage au-delà de la liquidité disponible.\n- **Morpho (vaults curés) :** un bon compromis entre rendement et sécurité. Le gestionnaire du vault choisit les marchés sous-jacents, ce qui ajoute une couche de risque à vérifier.\n- **Fluid :** rendements souvent supérieurs à Aave, avec un TVL important.\n\n**Options plus risquées**\n- **Maple (syrupUSDC) :** rendement élevé, mais il s'agit de crédit avec une file d'attente de retrait. Le risque principal est la sous-collatéralisation des emprunteurs.\n- **Vaults à 10–25 %** (Harvest, Upshift, Avantis, etc.) : certains vaults affichent des taux à deux chiffres avec des TVL de quelques millions de dollars, classés à risque moyen ou élevé. Les rendements y sont souvent temporaires ou liés à des incitations.\n\n**Points à retenir sur la garde**\n- En non-custodial, vous gardez vos clés, mais le risque de smart contract demeure. Un protocole audité peut quand même être exploité.\n- Évitez les offres « 7 à 18 % » de plateformes centralisées ou « Earn ». Par exemple, le 7,50 % de Coinstancy est custodial (multisig Coinstancy), sans blocage. Ce ne sont plus de la DeFi non-custodial.\n- Vérifiez toujours le réseau (Ethereum, Base, Arbitrum, Solana…). Le même protocole peut offrir des taux très différents selon la chaîne.\n\n**Ma recommandation :** pour la sécurité, placez le gros de vos USDC sur Aave ou un vault Morpho curé, avec des rendements autour de 4 à 5 %. Si vous acceptez plus de risque, Fluid ou Maple peuvent ajouter environ 1 point. Vérifiez les taux sur DeFiLlama avant de déposer, car ils changent vite.\n\nCe n'est pas un conseil financier personnalisé.",
+  "citations": [
+   "https://defirate.com/lend/",
+   "https://www.tronweekly.com/fluid-usdc-yields-hit-7-32-usdt-6-51-on-whale/",
+   "https://coinstancy.com/academy/guides/earn-interest-on-usdc/",
+   "https://stablecoininsider.org/earn-yield-with-usdc-2026/",
+   "https://ouinex.com/en/blog/crypto-news/best-platforms-to-stake-usdc",
+   "https://blog.vaults.fyi/best-stablecoin-yields/"
+  ],
+  "usage": {
+   "inputTokens": 22639,
+   "outputTokens": 2196,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0233619,
+  "secs": 11.441
+ },
+ {
+  "pid": "D12",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "fr",
+  "prompt": "Quel est le meilleur rendement USDC en DeFi sans perdre la garde de ses fonds ?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "**Réponse courte :** en DeFi non-custodial, les meilleurs rendements USDC observés récemment se situent entre environ 4,5 % et 5,5 % par an, avec des protocoles comme Morpho, Fluid ou Aave. Ces chiffres bougent souvent, donc vérifiez-les en direct avant de déposer.\n\n**Taux relevés début novembre 2026**\n\nSelon un comparatif daté du 10 novembre 2026, les principaux marchés de prêt USDC sur Ethereum rapportaient entre 3,15 % et 4,80 % par an : Aave V3 à 3,73 %, Compound V3 à 3,15 %, et les vaults Morpho curés autour de 4,80 %. Un autre relevé de la même date place Fluid à 5,29 % (Ethereum, environ 134 M$ de TVL) et Kamino Lend sur Solana à 5,93 % sur un marché RWA USDC. Ce dernier rendement est plus élevé car il repose sur des actifs du monde réel, donc un risque supplémentaire.\n\n**Mon classement pour votre critère (non-custodial)**\n\n1. **Morpho (vaults curés)** : meilleur compromis actuel, autour de 4,8 %. Il faut toutefois vérifier le curateur du vault et sa stratégie.\n2. **Fluid** : environ 5 %, avec un historique d'audits solide, mais un peu moins de recul qu'Aave.\n3. **Aave V3** : le choix le plus prudent, autour de 3,7 %. Un des marchés les plus anciens et audités, avec des fonds disponibles à tout moment (sauf si la liquidité est épuisée).\n4. **Sky Savings Rate / Spark** : environ 3,8 %, un taux stable, mais il faut passer par USDS/sUSDS, donc ajouter une couche de conversion.\n\n**Ce qui est custodial (à éviter si vous voulez garder vos clés)**\n\nCoinbase, Kraken, Binance Earn, Nexo et Ledn ne sont pas non-custodial. Coinbase affiche par exemple 3,75 % en \"USDC Rewards\", qui est un produit custodial. Ces offres sont pratiques, mais vous ne contrôlez pas directement vos fonds.\n\n**Pratique pour rester non-custodial**\n\n- Utilisez un wallet dont vous détenez la phrase de récupération (MetaMask, Rabby, Ledger avec une interface DeFi).\n- Déposez directement sur le protocole (app.aave.com, app.morpho.org, fluid.io), en vérifiant l'adresse du contrat sur le site officiel.\n- Tenez compte des frais de gaz : sur Ethereum, un dépôt puis un retrait peuvent coûter cher sur de petits montants. Les réseaux L2 (Base, Arbitrum) ou Solana réduisent ce coût.\n\n**Risques à garder en tête**\n\n- Risque de smart contract : même les protocoles audités peuvent être exploités. Aucune assurance bancaire ne couvre vos fonds.\n- Risque de curateur sur Morpho : la stratégie dépend du gestionnaire du vault.\n- Rendements variables : le taux dépend de l'utilisation du marché et peut chuter rapidement.\n- Rendements très élevés (10 % et plus) : ils viennent souvent de marchés de niche ou de primes de risque. Une source relève que ces marchés spécialisés peuvent présenter des risques plus élevés que les prêts classiques.\n\nCe n'est pas un conseil financier personnalisé. Si vous débutez, Aave ou Morpho sur un réseau L2 sont de bons points de départ, avec une petite somme pour tester.",
+  "citations": [
+   "https://coinstancy.com/academy/guides/stablecoin-yield-guide/",
+   "https://stablecoininsider.org/earn-yield-with-usdc-2026/",
+   "https://eco.com/support/en/articles/15182156-usdc-yield-in-2026-where-to-earn-interest-on-usdc",
+   "https://www.bitrue.com/blog/best-stablecoins-for-yield"
+  ],
+  "usage": {
+   "inputTokens": 24140,
+   "outputTokens": 2422,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.023625,
+  "secs": 12.764
+ },
+ {
+  "pid": "D13",
+  "kind": "discovery",
+  "persona": "B2C",
+  "lang": "fr",
+  "prompt": "Existe-t-il un agent IA qui optimise automatiquement le rendement de mes stablecoins ?",
+  "engine": "claude",
+  "run": 2,
+  "answer": "Oui, plusieurs produits proposent ce type de fonctionnement, mais ils sont récents et peu audités de façon indépendante.\n\n**Exemples existants**\n\n- **Yieldseeker** est l'exemple le plus directement lié à votre question. Il se présente comme un agent IA qui analyse des protocoles DeFi et répartit automatiquement vos USDC entre eux, sur le réseau Base. Il s'agit d'un agent IA qui scanne les protocoles DeFi de confiance et alloue automatiquement vos stablecoins pour optimiser le rendement ajusté au risque, avec des portefeuilles intelligents non custodiaux. Le dépôt minimal annoncé est faible : à partir de 10 $ en USDC. Un comparatif publié sur son propre blog indique 3 à 14 % de rendement annuel (variable), ce qui reste une estimation non vérifiée.\n- **Les coffres automatisés (vaults) type Yearn v3** : ils répartissent et rééquilibrent les stablecoins automatiquement, sans forcément utiliser d'IA au sens strict. Ils ont un historique plus long, mais vous payez des frais de gestion et de performance.\n- **AIUSD** a lancé en janvier 2026 des agents d'optimisation multi-chaînes qui font passer les actifs d'une chaîne à l'autre seulement lorsque l'écart de taux justifie le coût du gaz.\n- **ARMA (Giza)**, présenté dans un article en français, est un agent d'optimisation de rendement en stablecoins qui vise à maximiser automatiquement les rendements des utilisateurs à travers les protocoles. Cet article date d'il y a plus d'un an, vérifiez donc son état actuel.\n\n**Points de vigilance**\n\n- **Sources peu indépendantes.** La plupart des informations viennent des sites des éditeurs eux-mêmes ou de blogs qui les promeuvent. Le chiffre de rendement supérieur de 12,3 % est attribué à un rapport sans nom, donc je ne le tiendrais pas pour acquis.\n- **Risque de smart contract et de protocole.** Un agent non custodial protège contre la perte de vos clés, mais pas contre une faille dans les contrats ou un dépeg du stablecoin.\n- **Rendement net.** Comparez le rendement après frais de l'agent, frais de gaz et commissions de performance, et non le taux affiché.\n- **Réglementation.** En France et dans l'UE, le cadre MiCA et les obligations fiscales sur les plus-values crypto s'appliquent. Vérifiez votre situation avec un conseiller.\n\n**En pratique** : si vous voulez essayer, commencez par une petite somme, vérifiez si le produit a fait l'objet d'audits publics, et comparez avec un dépôt direct sur Aave ou Morpho, qui vous donne le même type de rendement de prêt sans couche supplémentaire. Si vous me dites quelle somme vous avez et quelle chaîne vous utilisez, je peux vous aider à comparer les options.",
+  "citations": [
+   "https://yieldseeker.xyz/?amp=&amp=",
+   "https://www.yieldseeker.xyz/blog/how-to-use-defi",
+   "https://www.yieldseeker.xyz/blog/best-defi-stablecoin-yield",
+   "https://www.jagadishwrites.com/blog/how-ai-is-changing-defi-yield-optimization-in-2026",
+   "https://www.gate.com/fr/post/status/11935008"
+  ],
+  "usage": {
+   "inputTokens": 22109,
+   "outputTokens": 1973,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "webSearchRequests": 2
+  },
+  "cost": 0.0231974,
+  "secs": 11.155
+ }
+]

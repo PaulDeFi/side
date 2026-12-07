@@ -1,0 +1,108 @@
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.zyf.ai/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# F.A.Q
+
+Depositors can start with [What you have](https://docs.zyf.ai/docs/product/depositors/start.md).
+
+> [accordion] Where do I see if using Zyfai beats holding the asset?
+>
+> Strategy returns and risk are on the [Strategy Fact Sheet](https://www.zyf.ai/performance-detail). That is the page to compare a strategy with leaving the asset as it is.
+
+> [accordion] Does the Agent rebalance only part of my funds, or all of them?
+>
+> Capital can be split across multiple validated pools for portfolios of any size when doing so is expected to improve yield. The Agent determines whether to allocate funds to a single opportunity or distribute them across several pools, and only rebalances when the expected benefit justifies the transaction cost.
+>
+> With **\$10,000 or more** in portfolio positions, you can enable **Derisk Splitting** and select two, three, or four pools. The Agent can then diversify across approved pools with enough capacity even when a split would not improve yield.
+>
+> For more details, see the [Capital Splitting](https://docs.zyf.ai/docs/product/execution/splitting.md) page.
+
+> [accordion] Do Agents on different chains interact with each other?
+>
+> By default, each chain operates independently. However, with **OmniAccounts** enabled, your Agent can rebalance cross-chain, moving capital atomically between supported chains (currently Base and Arbitrum) to capture the best yield regardless of where it lives. For more details, see the [Cross-Chain Atomic Rebalancing](https://docs.zyf.ai/docs/product/execution/omni.md) page.
+
+> [accordion] Are my funds spread across multiple chains?
+>
+> By default, your funds stay on the chain you selected and the Agent rebalances within that chain only. If you enable **OmniAccounts**, the Agent can move funds cross-chain to chase the best yield across multiple chains.
+
+> [accordion] How are Merkl rewards handled?
+>
+> Protocol rewards on [Merkl](https://app.merkl.xyz/) accrue to your Safe. About once a day, once they reach **\$2** on a chain, the Agent claims them, swaps them into the token of your largest position on that chain, and compounds them there. A USDC position receives USDC.
+>
+> This is on by default. Turn auto-compounding off in Agent settings and those rewards stay on Merkl for you to claim yourself.
+>
+> rZFI is the exception: the Agent does not claim it. Claim rZFI on the Zyfai dashboard. See [Rewards and auto-compounding](https://docs.zyf.ai/docs/product/execution/compounding.md) and [Incentives](https://docs.zyf.ai/docs/product/ecosystem/token/incentives.md).
+
+> [accordion] How does the Agent choose where to move my funds?
+>
+> Every rebalance passes through 6 safety checks before execution:
+>
+> * Pool safety: size relative to your position
+> * Meaningful yield difference: is the improvement worth it?
+> * Profit vs. transaction costs: does the payback period justify the move?
+> * Money market liquidity: is there enough liquidity for safe entry and exit?
+> * Collateral health: has a collateral or counterparty moved off its peg?
+> * TVL stability: has the pool's liquidity dropped sharply?
+>   The Agent only moves your funds when all 6 checks pass.
+>   For a full breakdown, see the [Rebalancing Rules](https://docs.zyf.ai/docs/product/intelligence/monitoring.md) page.
+
+> [accordion] What are the risks?
+>
+> The primary risk in Zyfai, as in all of DeFi, is smart contract risk in the underlying protocols where your funds are deposited. With a personal Smart Wallet, your Safe Smart Account holds your positions in the DeFi protocols you approve.
+>
+> The Agent’s [Session Key](https://docs.zyf.ai/docs/product/control/session-keys.md) limits the actions it can take. Before a transaction runs, the Security Proxy Gateway checks the target contract, function selector, and calldata parameters against the onchain registry. The executor module and target registry are open source. Sherlock audited both along with the rebalancing backend.
+>
+> See the [Security Proxy Gateway](https://docs.zyf.ai/docs/product/control/proxy.md) and [Transparency & Audits](https://docs.zyf.ai/docs/product/overview/audits.md) pages for details.
+>
+> Visit the [Risk Framework](https://docs.zyf.ai/docs/product/overview/risk-framework.md) page to learn more about how Zyfai assesses and manages risk.
+
+> [accordion] What are Session Keys?
+>
+> Session Keys are temporary, permission-scoped keys that allow the Zyfai Agent to execute transactions on behalf of your Smart Account without requiring a signature for every action. With the standard Smart Wallet setup, your first deposit transfers ownership of a preconfigured Safe to your wallet. The Safe already has Session Key permissions in place. Your strategy, networks, and protocol selections guide the Agent’s allocations.
+>
+> The Security Proxy Gateway enforces these permissions at the contract level: even if the Agent sends an incorrect request, any action outside the approved registry is rejected. The curator can add pools to that registry without a new Session Key signature from you.
+>
+> For more details, see the [Session Keys](https://docs.zyf.ai/docs/product/control/session-keys.md) and [Security Proxy Gateway](https://docs.zyf.ai/docs/product/control/proxy.md) pages.
+
+> [accordion] Who pays for rebalancing fees?
+>
+> On Base and Arbitrum, Zyfai's [Paymaster](https://docs.zyf.ai/docs/product/infra/paymaster.md) covers gas for Agent operations, including account deployment, rebalancing, and auto-compounding. Nothing is deducted from your balance. On Ethereum, those actions are not sponsored: you pay the gas. You may still need to pay network gas for transfers or token approvals from your own wallet and for transactions you execute manually in Safe. Zyfai's [10% performance fee](https://docs.zyf.ai/docs/product/other/fees.md) applies only to yield.
+
+> [accordion] Can I update my protocol selection?
+>
+> Yes. From your dashboard, you can update your protocol and pool preferences at any time. The Agent will adjust its rebalancing scope to match your updated selection.
+
+> [accordion] What risk profiles are available?
+>
+> Zyfai offers three risk profiles: **Conservative**, **Balanced**, and **Advanced**.
+>
+> * Conservative prioritizes capital preservation by allocating to the most liquid and battle-tested pools.
+> * Balanced targets higher returns by expanding the Agent's scope to include higher-yielding pools that carry additional risk.
+> * Advanced adds access to async vaults with higher yield potential and withdrawals that clear within 72 hours.
+>
+> All strategies benefit from the same infrastructure, security enforcement, and rebalancing logic. You choose your strategy during onboarding and can further customize protocol and pool selection from the customization page in your dashboard.
+>
+> For more details, see the [Strategies](https://docs.zyf.ai/docs/product/intelligence/strategies.md) page.
+
+> [accordion] What chains does Zyfai support?
+>
+> Zyfai is currently live on **Ethereum**, **Base**, and **Arbitrum**. Each chain has its own set of integrated protocols and pools.
+> With OmniAccounts, cross-chain rebalancing is available between Base and Arbitrum. More chains are on the roadmap.
+
+> [accordion] Can I deposit tokenized stocks?
+>
+> Yes. For example, NVDAc is a tokenized NVIDIA share supported on Base with the **Advanced** strategy. [Integrated Protocols](https://docs.zyf.ai/docs/product/intelligence/risk.md#integrated-protocols) lists assets by protocol and chain. For direct deposits through the SDK, see [Supported Assets](https://docs.zyf.ai/docs/sdk/supported-assets.md).
+
+> [accordion] Is Zyfai self-custodial?
+>
+> Yes. With a personal Smart Wallet, you control your [Safe Smart Account](https://docs.zyf.ai/docs/product/infra/safe7579.md) through your connected wallet. The Agent can act only within the permissions you approve. You can manage positions and withdraw through the [Safe UI](https://docs.zyf.ai/docs/product/ecosystem/resources/safe-guide.md), even if the Zyfai app is unavailable.
+
+> [accordion] How do I earn rZFI?
+>
+> All active Zyfai Smart Accounts earn **rZFI** automatically based on total funds deposited, regardless of which chain your capital is on. No manual action is required.
+>
+> rZFI is a non-transferable, time-locked incentive token that can be redeemed for ZFI through a vesting mechanism (20% immediate, 80% over 6 months). Claim rZFI via the Zyfai dashboard. For full details, see the [Incentives](https://docs.zyf.ai/docs/product/ecosystem/token/incentives.md) page.
+
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

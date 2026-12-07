@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Compare DeFi Yield Protocols | Zyfai</title>
+  <link rel="canonical" href="https://www.zyf.ai/compare" />
+<meta name="robots" content="index, follow" />
+<meta name="description" content="Compare lending markets, yield APIs, vaults, and institutional wallets with Zyfai: how each handles custody, allocation, risk monitoring, and execution." />
+<meta name="theme-color" content="#0C131C" />
+<meta name="base:app_id" content="6a67323b8ce641820ba17495" />
+<meta name="debank-cloud-site-verification" content="8bf873d8157b8005fa95f18b50866cd2" />
+<meta http-equiv="Content-Security-Policy" content="frame-src 'self' https://app.safe.global https://safe.global https://verify.walletconnect.com https://verify.walletconnect.org https://app.supademo.com https://auth.privy.io; object-src 'none';" />
+<!-- Preconnect to API for faster first requests -->
+<link rel="preconnect" href="https://api.zyf.ai" crossorigin />
+<link rel="dns-prefetch" href="https://api.zyf.ai" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HQNX84CG4T"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-HQNX84CG4T');
+</script>
+<!-- Contentsquare -->
+<script src="https://t.contentsquare.net/uxa/3414f9ba24db5.js"></script>
+<!-- DataFast -->
+<script
+defer
+data-website-id="dfid_5weQOBsn84tOWX5Wfxg8H"
+data-domain="zyf.ai"
+src="https://datafa.st/js/script.js">
+</script>
+<!-- Open Graph -->
+<meta property="og:title" content="Compare DeFi Yield Protocols | Zyfai" />
+<meta property="og:description" content="Compare lending markets, yield APIs, vaults, and institutional wallets with Zyfai: how each handles custody, allocation, risk monitoring, and execution." />
+<meta property="og:image" content="https://www.zyf.ai/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content="Zyfai DeFi yield agent dashboard" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.zyf.ai/compare" />
+<meta property="og:locale" content="en_US" />
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Compare DeFi Yield Protocols | Zyfai" />
+<meta name="twitter:description" content="Compare lending markets, yield APIs, vaults, and institutional wallets with Zyfai: how each handles custody, allocation, risk monitoring, and execution." />
+<meta name="twitter:image" content="https://www.zyf.ai/og-image.png" />
+<meta name="twitter:image:alt" content="Zyfai DeFi yield agent dashboard" />
+<meta name="twitter:site" content="@Zyfai_" />
+<meta name="twitter:creator" content="@Zyfai_" />
+<!-- Farcaster Mini App embed -->
+<meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://www.zyf.ai/mini-app-banner.png","button":{"title":"Launch Zyfai","action":{"type":"launch_miniapp","name":"Zyfai","url":"https://www.zyf.ai","splashImageUrl":"https://www.zyf.ai/mini-app-logo.png","splashBackgroundColor":"#000000"}}}' />
+<meta name="fc:frame" content='{"version":"1","imageUrl":"https://www.zyf.ai/mini-app-banner.png","button":{"title":"Launch Zyfai","action":{"type":"launch_frame","name":"Zyfai","url":"https://www.zyf.ai","splashImageUrl":"https://www.zyf.ai/mini-app-logo.png","splashBackgroundColor":"#000000"}}}' />
+<!-- Icons -->
+<link href="/ai/favicon.ico" rel="icon" sizes="any" />
+<link href="/ai/icon.png" rel="icon" type="image/png" />
+<link href="/ai/apple-touch-icon.png" rel="apple-touch-icon" />
+<link href="/ai/site.webmanifest" rel="manifest" />
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "Organization",
+"@id": "https://www.zyf.ai/#organization",
+"name": "Zyfai",
+"url": "https://www.zyf.ai/",
+"logo": "https://www.zyf.ai/ai/apple-touch-icon.png",
+"sameAs": [
+"https://x.com/Zyfai_",
+"https://github.com/ondefy"
+]
+},
+{
+"@type": "WebSite",
+"@id": "https://www.zyf.ai/#website",
+"name": "Zyfai",
+"url": "https://www.zyf.ai/",
+"publisher": { "@id": "https://www.zyf.ai/#organization" }
+},
+{
+"@type": "WebApplication",
+"@id": "https://www.zyf.ai/#app",
+"name": "Zyfai",
+"url": "https://www.zyf.ai/",
+"applicationCategory": "FinanceApplication",
+"operatingSystem": "Web",
+"description": "Self-custodial DeFi yield agent: rebalances to the best vetted pools as rates change and exits risky pools before incidents hit.",
+"provider": { "@id": "https://www.zyf.ai/#organization" }
+}
+]
+}
+</script>
+<script>
+;(function () {
+// Early paint: match zyfi-dark / zyfi-light before React hydrates
+// Priority: vault → dark, ?theme= / cookie → light
+const COOKIE_KEY = 'ondefy-ui__theme'
+const urlParams = new URLSearchParams(window.location.search)
+const themeFromURL = urlParams.get('theme')
+const cookieMatch = document.cookie.match(
+new RegExp('(?:^|; )' + COOKIE_KEY + '=([^;]*)'),
+)
+const themeFromCookie = cookieMatch
+? decodeURIComponent(cookieMatch[1])
+: null
+const candidate = themeFromURL || themeFromCookie
+const path = window.location.pathname
+const isVaultDarkOnly = path === '/vault' || path === '/vault-detailed'
+let theme = 'zyfi-light'
+if (isVaultDarkOnly) {
+theme = 'zyfi-dark'
+} else if (candidate === 'zyfi-light' || candidate === 'zyfi-dark') {
+theme = candidate
+}
+const lightColor = '#E7EAED'
+const darkColor = '#0D131C'
+const selectedColor = theme === 'zyfi-light' ? lightColor : darkColor
+document.documentElement.setAttribute('data-theme', theme)
+const styleTag = document.createElement('style')
+styleTag.id = 'zyfi-early-bg'
+styleTag.textContent =
+'html, body, #skeleton { background-color: ' + selectedColor + '; }'
+document.head.appendChild(styleTag)
+const metaTag = document.createElement('meta')
+metaTag.setAttribute('name', 'theme-color')
+metaTag.setAttribute('content', selectedColor)
+document.head.appendChild(metaTag)
+window.tempTheme = theme
+})()
+</script>
+<style>#skeleton {
+display: flex;
+position: fixed;
+justify-content: center;
+align-items: center;
+width: 100%;
+height: 100%;
+top: 0;
+left: 0;
+max-width: 100%;
+}
+.logo-container {
+width: 250px;
+height: 250px;
+animation: spin3D 1.5s infinite linear;
+transform-style: preserve-3d;
+will-change: transform;
+}
+.logo-container img {
+width: 100%;
+height: 100%;
+border-radius: 20px;
+}
+@keyframes spin3D {
+0% {
+transform: rotateZ(15deg) rotateY(0deg);
+}
+50% {
+transform: rotateZ(-15deg) rotateY(180deg);
+}
+100% {
+transform: rotateZ(15deg) rotateY(360deg);
+}
+}</style>
+  <script type="module" crossorigin src="/assets/analytics-B2PN8Bt3.js"></script>
+  <script type="module" crossorigin src="/assets/react-Bk0GtGLO.js"></script>
+  <script type="module" crossorigin src="/assets/query-BGMD0tyO.js"></script>
+  <script type="module" crossorigin src="/assets/redux-HCFRRzri.js"></script>
+  <script type="module" crossorigin src="/assets/ui-C_mNX9LE.js"></script>
+  <script type="module" crossorigin src="/assets/web3-D570CokV.js"></script>
+  <script type="module" crossorigin src="/assets/motion-Dxli8E00.js"></script>
+  <script type="module" crossorigin src="/assets/index-uTsP933T.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/ui-CTij4dgx.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-Cd5v55Ys.css">
+</head>
+<body>
+<div id="skeleton">
+<div class="logo-container">
+<img src="/zyfai-icon-loading.webp" alt="Zyfai" width="250" height="250" />
+</div>
+</div>
+<div id="root"><main><h1>Compare DeFi Yield Protocols</h1><p>Compare lending markets, yield APIs, vault products, and institutional wallets with Zyfai. See how each approach handles custody, allocation, risk monitoring, and execution.</p><ul><li><a href="/compare/morpho">Morpho vs Zyfai</a>: Lending markets and the vaults built on them.</li><li><a href="/compare/aave">Aave vs Zyfai</a>: A lending protocol for supplying crypto assets.</li><li><a href="/compare/spark">Spark vs Zyfai</a>: A lending market for supplying crypto assets.</li><li><a href="/compare/euler">Euler vs Zyfai</a>: Isolated lending vaults, the markets they form, and Earn vaults.</li><li><a href="/compare/yield-xyz">Yield.xyz vs Zyfai</a>: One API for manual staking, lending, and vault deposits.</li><li><a href="/compare/beefy">Beefy vs Zyfai</a>: A DeFi vault aggregator with auto-compounding, without risk monitoring.</li><li><a href="/compare/harvest">Harvest vs Zyfai</a>: DeFi vaults with auto-compounding, without risk monitoring.</li><li><a href="/compare/lagoon">Lagoon vs Zyfai</a>: Infrastructure for launching and managing vaults.</li><li><a href="/compare/upshift">Upshift vs Zyfai</a>: Curated vaults that can be embedded in your app.</li><li><a href="/compare/utila">Utila vs Zyfai</a>: An institutional MPC wallet for managing digital assets.</li></ul><section><h2>Lending markets</h2><p>Lending markets provide the underlying opportunities. Integrators still need to decide how positions are monitored and rebalanced. Zyfai automates those actions within an approved set of protocols and pools, based on the rules you set.</p><ul><li><a href="/compare/morpho">Morpho vs Zyfai</a></li><li><a href="/compare/aave">Aave vs Zyfai</a></li><li><a href="/compare/spark">Spark vs Zyfai</a></li><li><a href="/compare/euler">Euler vs Zyfai</a></li></ul></section><section><h2>Yield APIs</h2><p>Yield APIs give integrators access to multiple yield opportunities. You still need to choose them and sign all the transactions. On the other hand, Zyfai automates rebalancing and continues to monitor and manage positions after the deposit.</p><ul><li><a href="/compare/yield-xyz">Yield.xyz vs Zyfai</a></li></ul></section><section><h2>Yield aggregators</h2><p>Beefy and Harvest offer vault strategies with automatic compounding. Zyfai instead manages allocations in user-owned Smart Accounts, rebalances across approved opportunities and monitors risk 24/7.</p><ul><li><a href="/compare/beefy">Beefy vs Zyfai</a></li><li><a href="/compare/harvest">Harvest vs Zyfai</a></li></ul></section><section><h2>Vault infrastructure</h2><p>Lagoon and Upshift vaults pool users' funds in shares valued using NAV. With Zyfai Smart Accounts, each user's deposits are managed in a personal self-custodial account with continuous risk monitoring, auto-rebalancing, and auto-compounding. The Smart Account itself does not issue pooled-vault shares or report a vault NAV.</p><ul><li><a href="/compare/lagoon">Lagoon vs Zyfai</a></li><li><a href="/compare/upshift">Upshift vs Zyfai</a></li></ul></section><section><h2>Wallets and treasury</h2><p>Institutional wallets provide custody and transaction controls. Yield management is handled by the services used with the wallet. With Zyfai, a personal self-custodial Smart Account is deployed via the user's EOA wallet, and Zyfai manages allocation, monitoring, and rebalancing within that account. Wallets can also integrate Zyfai through its SDK.</p><ul><li><a href="/compare/utila">Utila vs Zyfai</a></li></ul></section><section><h2>What stays the same.</h2><p>The points below apply to Zyfai's Smart Account layer.</p><ul><li>Each user owns their Smart Account and retains control of their funds.</li><li>The Agent acts through a session key with permissions limited to approved actions. A session key cannot send funds to an arbitrary address.</li><li>The Agent monitors positions and reallocates funds within approved protocols and pools when it identifies a better yield opportunity or risk in the current pool rises beyond the limits set by your policy, provided the move meets your approved rules and execution conditions.</li><li>The same engine runs in the app and through the SDK.</li><li>There is no share to price, no NAV to report, and no oracle setting what the user holds.</li></ul></section></main></div>
+</body>
+</html>

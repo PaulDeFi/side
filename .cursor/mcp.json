@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nevos-brain": {
+      "type": "http",
+      "url": "https://mcp.nevo.md/mcp"
+    }
+  }
+}

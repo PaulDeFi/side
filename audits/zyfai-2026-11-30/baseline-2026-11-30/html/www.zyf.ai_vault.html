@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Agent Vaults on Safe Smart Wallets | Zyfai</title>
+  <link rel="canonical" href="https://www.zyf.ai/vault" />
+<meta name="robots" content="index, follow" />
+<meta name="description" content="Agent Vaults simplify capital management for agents, users, and curators. Each vault runs on a Safe smart wallet powered by a Zyfai Agent." />
+<meta name="theme-color" content="#0C131C" />
+<meta name="base:app_id" content="6a67323b8ce641820ba17495" />
+<meta name="debank-cloud-site-verification" content="8bf873d8157b8005fa95f18b50866cd2" />
+<meta http-equiv="Content-Security-Policy" content="frame-src 'self' https://app.safe.global https://safe.global https://verify.walletconnect.com https://verify.walletconnect.org https://app.supademo.com https://auth.privy.io; object-src 'none';" />
+<!-- Preconnect to API for faster first requests -->
+<link rel="preconnect" href="https://api.zyf.ai" crossorigin />
+<link rel="dns-prefetch" href="https://api.zyf.ai" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HQNX84CG4T"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-HQNX84CG4T');
+</script>
+<!-- Contentsquare -->
+<script src="https://t.contentsquare.net/uxa/3414f9ba24db5.js"></script>
+<!-- DataFast -->
+<script
+defer
+data-website-id="dfid_5weQOBsn84tOWX5Wfxg8H"
+data-domain="zyf.ai"
+src="https://datafa.st/js/script.js">
+</script>
+<!-- Open Graph -->
+<meta property="og:title" content="Agent Vaults on Safe Smart Wallets | Zyfai" />
+<meta property="og:description" content="Agent Vaults simplify capital management for agents, users, and curators. Each vault runs on a Safe smart wallet powered by a Zyfai Agent." />
+<meta property="og:image" content="https://www.zyf.ai/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:alt" content="Zyfai DeFi yield agent dashboard" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.zyf.ai/vault" />
+<meta property="og:locale" content="en_US" />
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Agent Vaults on Safe Smart Wallets | Zyfai" />
+<meta name="twitter:description" content="Agent Vaults simplify capital management for agents, users, and curators. Each vault runs on a Safe smart wallet powered by a Zyfai Agent." />
+<meta name="twitter:image" content="https://www.zyf.ai/og-image.png" />
+<meta name="twitter:image:alt" content="Zyfai DeFi yield agent dashboard" />
+<meta name="twitter:site" content="@Zyfai_" />
+<meta name="twitter:creator" content="@Zyfai_" />
+<!-- Farcaster Mini App embed -->
+<meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://www.zyf.ai/mini-app-banner.png","button":{"title":"Launch Zyfai","action":{"type":"launch_miniapp","name":"Zyfai","url":"https://www.zyf.ai","splashImageUrl":"https://www.zyf.ai/mini-app-logo.png","splashBackgroundColor":"#000000"}}}' />
+<meta name="fc:frame" content='{"version":"1","imageUrl":"https://www.zyf.ai/mini-app-banner.png","button":{"title":"Launch Zyfai","action":{"type":"launch_frame","name":"Zyfai","url":"https://www.zyf.ai","splashImageUrl":"https://www.zyf.ai/mini-app-logo.png","splashBackgroundColor":"#000000"}}}' />
+<!-- Icons -->
+<link href="/ai/favicon.ico" rel="icon" sizes="any" />
+<link href="/ai/icon.png" rel="icon" type="image/png" />
+<link href="/ai/apple-touch-icon.png" rel="apple-touch-icon" />
+<link href="/ai/site.webmanifest" rel="manifest" />
+<!-- Structured data -->
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@graph": [
+{
+"@type": "Organization",
+"@id": "https://www.zyf.ai/#organization",
+"name": "Zyfai",
+"url": "https://www.zyf.ai/",
+"logo": "https://www.zyf.ai/ai/apple-touch-icon.png",
+"sameAs": [
+"https://x.com/Zyfai_",
+"https://github.com/ondefy"
+]
+},
+{
+"@type": "WebSite",
+"@id": "https://www.zyf.ai/#website",
+"name": "Zyfai",
+"url": "https://www.zyf.ai/",
+"publisher": { "@id": "https://www.zyf.ai/#organization" }
+},
+{
+"@type": "WebApplication",
+"@id": "https://www.zyf.ai/#app",
+"name": "Zyfai",
+"url": "https://www.zyf.ai/",
+"applicationCategory": "FinanceApplication",
+"operatingSystem": "Web",
+"description": "Self-custodial DeFi yield agent: rebalances to the best vetted pools as rates change and exits risky pools before incidents hit.",
+"provider": { "@id": "https://www.zyf.ai/#organization" }
+}
+]
+}
+</script>
+<script>
+;(function () {
+// Early paint: match zyfi-dark / zyfi-light before React hydrates
+// Priority: vault → dark, ?theme= / cookie → light
+const COOKIE_KEY = 'ondefy-ui__theme'
+const urlParams = new URLSearchParams(window.location.search)
+const themeFromURL = urlParams.get('theme')
+const cookieMatch = document.cookie.match(
+new RegExp('(?:^|; )' + COOKIE_KEY + '=([^;]*)'),
+)
+const themeFromCookie = cookieMatch
+? decodeURIComponent(cookieMatch[1])
+: null
+const candidate = themeFromURL || themeFromCookie
+const path = window.location.pathname
+const isVaultDarkOnly = path === '/vault' || path === '/vault-detailed'
+let theme = 'zyfi-light'
+if (isVaultDarkOnly) {
+theme = 'zyfi-dark'
+} else if (candidate === 'zyfi-light' || candidate === 'zyfi-dark') {
+theme = candidate
+}
+const lightColor = '#E7EAED'
+const darkColor = '#0D131C'
+const selectedColor = theme === 'zyfi-light' ? lightColor : darkColor
+document.documentElement.setAttribute('data-theme', theme)
+const styleTag = document.createElement('style')
+styleTag.id = 'zyfi-early-bg'
+styleTag.textContent =
+'html, body, #skeleton { background-color: ' + selectedColor + '; }'
+document.head.appendChild(styleTag)
+const metaTag = document.createElement('meta')
+metaTag.setAttribute('name', 'theme-color')
+metaTag.setAttribute('content', selectedColor)
+document.head.appendChild(metaTag)
+window.tempTheme = theme
+})()
+</script>
+<style>#skeleton {
+display: flex;
+position: fixed;
+justify-content: center;
+align-items: center;
+width: 100%;
+height: 100%;
+top: 0;
+left: 0;
+max-width: 100%;
+}
+.logo-container {
+width: 250px;
+height: 250px;
+animation: spin3D 1.5s infinite linear;
+transform-style: preserve-3d;
+will-change: transform;
+}
+.logo-container img {
+width: 100%;
+height: 100%;
+border-radius: 20px;
+}
+@keyframes spin3D {
+0% {
+transform: rotateZ(15deg) rotateY(0deg);
+}
+50% {
+transform: rotateZ(-15deg) rotateY(180deg);
+}
+100% {
+transform: rotateZ(15deg) rotateY(360deg);
+}
+}</style>
+  <script type="module" crossorigin src="/assets/analytics-B2PN8Bt3.js"></script>
+  <script type="module" crossorigin src="/assets/react-Bk0GtGLO.js"></script>
+  <script type="module" crossorigin src="/assets/query-BGMD0tyO.js"></script>
+  <script type="module" crossorigin src="/assets/redux-HCFRRzri.js"></script>
+  <script type="module" crossorigin src="/assets/ui-C_mNX9LE.js"></script>
+  <script type="module" crossorigin src="/assets/web3-D570CokV.js"></script>
+  <script type="module" crossorigin src="/assets/motion-Dxli8E00.js"></script>
+  <script type="module" crossorigin src="/assets/index-uTsP933T.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/ui-CTij4dgx.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-Cd5v55Ys.css">
+</head>
+<body>
+<div id="skeleton">
+<div class="logo-container">
+<img src="/zyfai-icon-loading.webp" alt="Zyfai" width="250" height="250" />
+</div>
+</div>
+<div id="root"></div>
+</body>
+</html>

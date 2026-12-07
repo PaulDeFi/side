@@ -1,0 +1,42 @@
+# Zyfai
+
+> Zyfai is a self-custodial DeFi yield agent for discovering risk-adjusted opportunities and automating allocation, monitoring, and rebalancing across supported protocols.
+
+Zyfai supports Ethereum Mainnet, Base, and Arbitrum. Users retain ownership of their funds through an EOA-controlled Safe subaccount. Zyfai session permissions support portfolio automation but do not give Zyfai or an AI client custody of the user's wallet.
+
+## Use Zyfai with AI
+
+- [Agent skill](https://zyf.ai/skill.md): Paste target for connecting an AI client. Fetch it, then follow the setup guide.
+- [AI client setup guide](https://docs.zyf.ai/docs/sdk/mcp-server.md): Full harness steps, verification, and deposit signing. Fallback without `.md`: https://docs.zyf.ai/docs/sdk/mcp-server
+- [Hosted MCP endpoint](https://mcp.zyf.ai/mcp): Remote Streamable HTTP endpoint.
+- [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ondefy/zyfai): Registry ID `io.github.ondefy/zyfai`.
+- [MCP server source](https://github.com/ondefy/zyfai-mcp-server): Source, deployment information, and contributor setup.
+
+Connecting the MCP server does not transfer assets, reveal private keys, bypass wallet approval, or give the assistant custody. Public opportunity discovery may be available anonymously; portfolio data and account actions require authentication. Transactions that require a wallet signature remain subject to explicit user approval.
+
+## Product Documentation
+
+- [Documentation](https://docs.zyf.ai/): Canonical product and developer documentation.
+- [Documentation index for LLMs](https://docs.zyf.ai/llms.txt): Curated documentation routes.
+- [Full documentation for LLMs](https://docs.zyf.ai/llms-full.txt): Expanded documentation corpus.
+- [Product overview](https://docs.zyf.ai/docs/product/overview/introduction): What Zyfai does and how it works.
+- [Yield strategies](https://docs.zyf.ai/docs/product/intelligence/strategies): Strategy and opportunity information.
+- [Risk framework](https://docs.zyf.ai/docs/product/overview/risk-framework): How Zyfai approaches risk.
+- [Audits](https://docs.zyf.ai/docs/product/overview/audits): Security review information.
+
+## Build with Zyfai
+
+- [SDK quickstart](https://docs.zyf.ai/docs/sdk/getting-started): Integrate Zyfai programmatically.
+- [Agent quickstart](https://docs.zyf.ai/docs/sdk/agent-quickstart): Build an agent with the SDK.
+- [SDK agent skill](https://zyf.ai/agents/skill.md): Yield on Ethereum, Base, and Arbitrum. Identity registry registration stays on Base and Arbitrum.
+- [SDK source](https://github.com/ondefy/zyfai-sdk): Official TypeScript SDK.
+
+## Canonical Sources
+
+Use the MCP server or current application data for live opportunities, APY, TVL, positions, and earnings; do not treat static examples as current market data. Use the documentation for product behavior and security boundaries, the SDK documentation and source for programmatic integration, and the official MCP Registry entry for server identity and endpoint discovery.
+
+## Optional
+
+- [Zyfai website](https://zyf.ai/)
+- [GitHub organization](https://github.com/ondefy)
+- [Zyfai on X](https://x.com/Zyfai_)
