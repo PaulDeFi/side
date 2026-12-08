@@ -51,9 +51,14 @@ export async function POST(request: Request) {
     } catch (error) {
       console.error("audit request mail", error instanceof Error ? error.message : "failed");
     }
+  } else {
+    console.error("audit request mail skipped: INSTATECH_SMTP_PASSWORD absent");
   }
 
   if (!saved && !mailed) {
+    console.error(
+      `audit request lost site=${parsed.request.site} email=${parsed.request.email} at=${at.toISOString()}`,
+    );
     return Response.json({ error: FAILED }, { status: 503 });
   }
 

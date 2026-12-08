@@ -63,6 +63,10 @@ export function readSiteQuery(value: string | string[] | undefined): string {
   return typeof raw === "string" ? raw : "";
 }
 
+export function formatCheckVisit(site: string, at: Date): string {
+  return `check visit site=${site || "none"} at=${at.toISOString()}`;
+}
+
 export function readVisibilityResponse(
   status: number,
   body: unknown,

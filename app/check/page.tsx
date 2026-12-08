@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AuditRequestForm } from "@/components/audit-request-form";
 import { normalizeDomain } from "@/lib/audit-lookup";
-import { readSiteQuery } from "@/lib/visibility-check";
+import { formatCheckVisit, readSiteQuery } from "@/lib/visibility-check";
 
 export const metadata: Metadata = {
   title: "Recevoir l’audit",
@@ -21,6 +21,7 @@ type CheckPageProps = {
 
 export default async function CheckPage({ searchParams }: CheckPageProps) {
   const site = normalizeDomain(readSiteQuery((await searchParams).site)) ?? "";
+  console.log(formatCheckVisit(site, new Date()));
   return (
     <div className="home-wash min-h-screen">
       <main className="mx-auto flex w-full max-w-3xl flex-col px-6 pb-16 pt-10 sm:pb-24">
@@ -28,8 +29,7 @@ export default async function CheckPage({ searchParams }: CheckPageProps) {
           Ce que les IA répondent sur votre entreprise
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-center text-lg leading-relaxed text-muted-foreground">
-          L’audit est gratuit. Paul pose les questions sur ChatGPT, Claude et Google, et contrôle
-          si le site se laisse lire. Laissez votre e-mail : les deux partent ensemble.
+          L’audit est gratuit.
         </p>
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-2">
           {engines.map((engine) => (
