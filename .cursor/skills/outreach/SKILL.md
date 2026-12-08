@@ -1,56 +1,47 @@
 ---
 name: outreach
 description: >-
-  Writes a first email to one independent local business from a prospect
-  fiche. The mail opens on one verified job or review of theirs, says in one
-  line who Paul helps, then asks how their new clients come in. Use when
-  drafting outreach. Does not send.
+  Writes a first email to one independent local business. Says Paul sells
+  nothing, offers the free checker on instatech.fr pre-filled with their
+  site, and always gives a line to stop all future email. Sent from
+  paul@instatech.fr only. Use when drafting outreach. Does not send.
 ---
 
 # Prise de contact
 
-Tu pars de la fiche écrite par `.cursor/skills/local-prospects/SKILL.md`. Sans un détail vérifié, avec son URL, tu n'écris pas.
+Tu pars de la fiche de `.cursor/skills/local-prospects/SKILL.md` (nom, site) et de l'adresse choisie par `.cursor/skills/find-email/SKILL.md`.
 
-Le premier mail ne parle pas d'IA, d'audit, de ChatGPT, de Claude, de Gemini, de prix, de rendez-vous.
+Tu n'envoies rien. L'envoi suit `outreach/plan-instatech.md` : depuis `paul@instatech.fr` seulement, jamais depuis l'adresse perso.
 
-Tu n'envoies rien. Un mail déjà parti ne se rattrape pas par un second.
+**Blocage.** Le mail promet de voir comment l'entreprise apparaît sur ChatGPT, Claude et Google. Tant que `https://www.instatech.fr/check` ne montre que la lisibilité technique du site (« Est-ce que les IA peuvent lire ce site ? ») ou affiche « Le score est un exemple », aucun mail ne part. Tu le signales à l'utilisateur.
 
 ## Le mail
 
-Français, vouvoiement. Moins de 80 mots. Quatre lignes, dans cet ordre.
+Le texte ne change pas d'un prospect à l'autre, sauf l'entreprise, le prénom et le lien. Le lien est pré-rempli avec leur domaine, sans `https://` ni `www.` : `https://www.instatech.fr/check?site={domaine}`. Pas d'image, pas de pièce jointe, un seul lien.
 
-1. **Le détail.** « J'ai vu votre {détail} à {lieu} sur {source}, {compliment}. » Un seul détail : un chantier, une photo, un avis. Le lieu et la source sont ceux de la fiche. Sans lieu écrit, tu enlèves « à {lieu} ». Pas de liste de prestations.
-2. **Qui écrit.** « J'aide les {métier au pluriel} {du/de la/des département} à {bénéfice}. » Le département vient de la ville.
-3. **Question.** « Question rapide : aujourd'hui, {vos nouveaux clients} viennent surtout du bouche-à-oreille, ou vous avez d'autres canaux ? »
-4. **Signature.** `Paul Laulan — Tech Entrepreneur`.
+```
+Objet : Ce que ChatGPT répond sur {Entreprise}
 
-Pas de lien, pas de pièce jointe.
+Bonjour {prénom ou rien},
 
-| Métier | Compliment | Bénéfice | Nouveaux clients |
-| --- | --- | --- | --- |
-| paysagiste | très propre | recevoir plus de demandes de devis par internet | vos nouveaux chantiers |
-| micro-crèche | très soigné | recevoir plus de demandes de familles par internet | vos nouvelles familles |
+Je m'appelle Paul. Je n'ai rien à vous vendre et je ne demande rien en retour.
 
-Un autre métier : tu proposes la ligne à l'utilisateur avant d'écrire. Si le détail n'est pas un chantier fini (une méthode, un atelier), le compliment devient « très bonne idée ».
+La seule chose que je fais, c'est proposer un checker de site internet pour voir comment votre entreprise apparaît sur ChatGPT, Claude et Google. Si ça vous intéresse, vous pouvez simplement le tester ici : https://www.instatech.fr/check?site={domaine}
 
-Le concurrent n'entre dans le mail que si la fiche porte un fait vérifié sur lui, avec URL, qui intéresse le lead (par exemple des pubs actives dans la bibliothèque publicitaire Meta). Il remplace alors la question : « Je vois que {concurrent} fait {fait} à {ville}, vous aussi ? ». Sans ce fait, pas de concurrent.
+C'est totalement gratuit.
 
-Tu montres le mail et l'URL du détail. Tu n'envoies que si l'utilisateur, dans ce message, nomme ces destinataires et dit d'envoyer.
+Si ce mail vous dérange, dites-le-moi et je ne vous écrirai plus jamais.
+
+Paul Laulan
+```
+
+Le prénom vient du site ou du registre (`find-email`). Sinon « Bonjour, ».
+
+Tu montres le mail, l'adresse et le lien. Tu n'envoies que si l'utilisateur, dans ce message, dit d'envoyer.
 
 ## Suite
 
-Une réponse reçoit une autre question, sur ce qu'ils ont dit. Le service reste dehors tant que l'utilisateur n'a pas dit que ce fil peut en parler.
-
-## Assemblage
-
-```
-Bonjour {prénom ou rien},
-
-J'ai vu votre {détail} à {lieu} sur {source}, {compliment}.
-
-J'aide les {métier au pluriel} {du département} à {bénéfice}.
-
-Question rapide : aujourd'hui, {vos nouveaux clients} viennent surtout du bouche-à-oreille, ou vous avez d'autres canaux ?
-
-Paul Laulan — Tech Entrepreneur
-```
+- Une réponse qui demande plus, ou une question sur le résultat : `.cursor/skills/audit-express/SKILL.md`, dans l'heure.
+- « Non », « stop », « ne plus écrire », ou une plainte : l'adresse et le domaine vont dans la liste d'exclusion de `outreach/plan-instatech.md`. Plus aucun mail, ni relance.
+- Pas de réponse : pas de relance automatique. Une seule relance, sept jours après, si l'utilisateur la demande.
+- Une adresse déjà présente dans un fichier `outreach/` ne reçoit pas de premier mail.
