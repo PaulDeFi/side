@@ -2,7 +2,7 @@
 
 Les prochains mails partent de `paul@instatech.fr`, plus jamais de `paul.laulan2000@gmail.com`. Le mail envoie vers le checker gratuit `https://www.instatech.fr/check?site={domaine}` (`.cursor/skills/outreach/SKILL.md`). Une réponse qui demande plus reçoit l'audit fait à la main dans l'heure (`.cursor/skills/audit-express/SKILL.md`).
 
-Avant le premier envoi, la page `/check` doit montrer ce que le mail promet : comment l'entreprise apparaît sur ChatGPT, Claude et Google. Aujourd'hui elle mesure seulement si une IA peut lire le HTML du site, affiche « Le score est un exemple », et ne demande pas d'email.
+Avant le premier envoi, la page `/check` demande l'e-mail et dit que Paul envoie l'audit : comment l'entreprise apparaît sur ChatGPT, Claude et Google, et si le site se laisse lire. Elle n'affiche pas de score d'exemple.
 
 ## Pourquoi
 
@@ -30,7 +30,7 @@ La durée de chauffe et les volumes ci-dessous ne viennent pas du brain. Ce sont
 3. Ajouter le DMARC : `_dmarc.instatech.fr TXT "v=DMARC1; p=none; rua=mailto:paul@instatech.fr"`.
 4. Le SPF reste tel quel tant que l'envoi passe par OVH. Un outil de chauffe qui envoie par ses propres serveurs doit y être ajouté.
 5. Signature texte : `Paul Laulan`. Pas de logo.
-6. La page `/check` tient la promesse du mail (voir plus haut).
+6. La page `/check` demande l'e-mail. Paul envoie ensuite l'audit complet : les réponses des moteurs, et si le site se laisse lire.
 
 ## 2. Chauffe (3 semaines au moins)
 

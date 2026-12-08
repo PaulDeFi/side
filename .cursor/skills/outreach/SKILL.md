@@ -13,7 +13,7 @@ Tu pars de la fiche de `.cursor/skills/local-prospects/SKILL.md` (nom, site) et 
 
 Tu n'envoies rien. L'envoi suit `outreach/plan-instatech.md` : depuis `paul@instatech.fr` seulement, jamais depuis l'adresse perso.
 
-**Blocage.** Le mail promet de voir comment l'entreprise apparaît sur ChatGPT, Claude et Google. Tant que `https://www.instatech.fr/check` ne montre que la lisibilité technique du site (« Est-ce que les IA peuvent lire ce site ? ») ou affiche « Le score est un exemple », aucun mail ne part. Tu le signales à l'utilisateur.
+**Blocage.** Le mail promet un audit gratuit sur la façon dont l'entreprise apparaît sur ChatGPT, Claude et Google. La page `https://www.instatech.fr/check` doit demander l'e-mail et dire que Paul envoie cet audit, plus le contrôle de lecture du site. Tant que la page ne demande pas l'e-mail, ou qu'elle affiche « Le score est un exemple » ou « Est-ce que les IA peuvent lire ce site ? » comme promesse, aucun mail ne part. Tu le signales à l'utilisateur.
 
 ## Le mail
 

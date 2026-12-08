@@ -134,7 +134,7 @@ export function HomePage() {
         </p>
         <p className="mt-6 text-sm">
           <a className="underline underline-offset-4" href="/check">
-            Vérifier si un site est lisible par les IA
+            Recevoir l’audit gratuit
           </a>
         </p>
       </section>
