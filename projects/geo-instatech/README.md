@@ -23,6 +23,8 @@ Des indépendants locaux (paysagistes, micro-crèches, rénovation) veulent savo
 - Les 5 et 7 décembre 2026, 39 mails à froid sont partis depuis l'adresse Gmail perso. Au soir du 7 décembre, il n'y avait aucune réponse (`outreach/resume-conversation.md`, `outreach/plan-instatech.md`).
 - Décision du 7 décembre : envoyer depuis `paul@instatech.fr` après une chauffe du domaine, et offrir le checker gratuit dès le premier mail.
 - Paul constate que l'outreach aux business locaux n'a pas donné de gros retours pour le moment.
+- Des appels à froid à des boîtes de rénovation n'ont pas marché : d'après Paul (10 décembre 2026), elles ont toutes répondu qu'elles faisaient ça en interne, ou que ça ne les intéressait pas.
+- Au 10 décembre 2026, `paul@instatech.fr` est en cours de chauffe et n'est pas encore prêt.
 
 ## Validation
 
@@ -31,7 +33,12 @@ Des indépendants locaux (paysagistes, micro-crèches, rénovation) veulent savo
 | Des gens s'inscrivent-ils sans qu'on les relance ? | | |
 | Reviennent-ils d'eux-mêmes ? | | |
 | Paient-ils sans qu'on insiste ? | | |
-| Reçoit-on au moins des retours ? | Non pour le mail à froid des 5 et 7 décembre | 39 mails, 0 réponse au soir du 7 décembre |
+| Reçoit-on au moins des retours ? | Non pour le mail à froid des 5 et 7 décembre, et non pour les appels à froid aux boîtes de rénovation | 39 mails, 0 réponse au soir du 7 décembre. Appels aux boîtes de rénovation : « en interne » ou pas intéressées |
+
+## Prochain test
+
+- Le test qui manque : le mail avec le checker gratuit, envoyé depuis `paul@instatech.fr` une fois la chauffe finie, à des paysagistes et des micro-crèches pas encore contactés.
+- En attendant, Paul peut appeler 3 ou 4 paysagistes ou micro-crèches pour voir si le besoin existe chez eux.
 
 ## Verdict
 
