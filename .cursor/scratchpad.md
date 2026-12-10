@@ -35,6 +35,8 @@ Success for this setup: the five agent files and the council skill exist, use th
 - [x] Create `.cursor/agents/product-owner.md`
 - [x] Create `.cursor/agents/orchestrator.md`
 - [x] Update `.cursor/skills/council/SKILL.md` so the Orchestrator links the roles
+- [x] Add root `AGENTS.md` and `CLAUDE.md` so a new session loads the council
+- [x] Add a Ship procedure on the orchestrator and `.cursor/skills/ship-feature/SKILL.md`
 
 ## Executor's Feedback or Assistance Requests
 
@@ -47,3 +49,5 @@ Added the Product Owner at `gpt-5.6-sol` (the model ID shown in the subagent doc
 ## Lessons
 
 - Stay inside the repo; do not run destructive commands or open credentials without explicit approval.
+- The council files are not enough on their own. A new session loads `AGENTS.md` at the repo root. That map points at the council skill and the orchestrator. `CLAUDE.md` only imports `AGENTS.md`.
+- Council runs Developer, Reviewer, and Tester in parallel, so it cannot ship: review and tests need the change first. Ship is a separate procedure on the same orchestrator: Product Owner, then Developer, then Reviewer and Tester on the changed paths, then one fix pass, then a shipped or not-shipped result.
