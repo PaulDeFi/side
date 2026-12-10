@@ -13,7 +13,7 @@ description: >-
 
 Un prospect a répondu « oui ». Il attend sa réponse dans l'heure. Tu prépares un audit court et juste, et la réponse que Paul envoie lui-même depuis `paul@instatech.fr`.
 
-Tu pars de sa fiche dans `outreach/` (nom, ville, métier, site, détail). Tu n'envoies rien.
+Tu pars de sa fiche dans `projects/geo-instatech/outreach/` (nom, ville, métier, site, détail). Tu n'envoies rien.
 
 ## 1. Les réponses (20 minutes au plus)
 
@@ -30,7 +30,7 @@ Lis `.cursor/skills/geo-analysis/SKILL.md`. Une seule URL citée à la place du 
 
 ## 3. Ce que tu écris
 
-`audits/<slug>.md` : le tableau des passages, les noms cités, l'écart et la correction, OBSERVÉ et HYPOTHÈSE séparés.
+`projects/geo-instatech/audits/<slug>.md` : le tableau des passages, les noms cités, l'écart et la correction, OBSERVÉ et HYPOTHÈSE séparés.
 
 Puis la réponse, en texte simple dans le corps du mail, sans pièce jointe :
 

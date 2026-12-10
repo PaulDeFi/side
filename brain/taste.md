@@ -15,7 +15,7 @@ Le barreau : Paul signerait ceci et l'enverrait à quelqu'un qu'il respecte.
 - Un contact, un avis ou une cause qui n'est pas dans le fichier.
 - « Invisible » si le tableau montre une citation.
 - Les sections « Ce qu'il ne faut pas lui dire » et « Message non envoyé » sur une page.
-- Un deuxième bouton d'accent, un thème sombre, une grille d'icônes. Source : `DESIGN.md`.
+- Un deuxième bouton d'accent, un thème sombre, une grille d'icônes. Source : `projects/geo-instatech/DESIGN.md`.
 
 ## Éditeur
 

@@ -16,4 +16,4 @@ Question rapide : aujourd'hui, vos nouveaux chantiers viennent surtout du bouche
 Paul Laulan — Tech Entrepreneur
 ```
 
-Source : `outreach/2026-12-06.md`. Cette adresse ne reçoit plus de premier mail.
+Source : `projects/geo-instatech/outreach/2026-12-06.md`. Cette adresse ne reçoit plus de premier mail.

@@ -24,8 +24,8 @@ Exemple, un audit express :
 
 ```
 But : Préparer l'audit promis à un prospect qui a répondu oui, pour que Paul réponde dans l'heure.
-Contexte : Sa fiche dans outreach/. Lire brain/voice.md et .cursor/skills/audit-express/SKILL.md.
-Fini : audits/<slug>.md plus le brouillon de réponse. Pas d'envoi.
+Contexte : Sa fiche dans projects/geo-instatech/outreach/. Lire brain/voice.md et .cursor/skills/audit-express/SKILL.md.
+Fini : projects/geo-instatech/audits/<slug>.md plus le brouillon de réponse. Pas d'envoi.
 Éviter : « plus de demandes de devis », « Tech Entrepreneur », un score d'exemple.
 Vérifier : chaque « cité » vient d'un passage de cette heure. Pas « invisible » si un moteur a cité.
 Avant de commencer, pose-moi jusqu'à cinq questions.
