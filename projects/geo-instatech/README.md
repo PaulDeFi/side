@@ -25,6 +25,10 @@ Des indépendants locaux (paysagistes, micro-crèches, rénovation) veulent savo
 - Paul constate que l'outreach aux business locaux n'a pas donné de gros retours pour le moment.
 - Des appels à froid à des boîtes de rénovation n'ont pas marché : d'après Paul (10 décembre 2026), elles ont toutes répondu qu'elles faisaient ça en interne, ou que ça ne les intéressait pas.
 - Au 10 décembre 2026, `paul@instatech.fr` est en cours de chauffe et n'est pas encore prêt.
+- Appels aux paysagistes du 11 décembre 2026 :
+  - **Papyrus Paysage** (Sainte-Pazanne) a refusé : ils ont déjà quelqu'un qui s'occupe de leur visibilité.
+  - **Ed'Garden** (Edgar Herlaud, Lambersart, ed-garden.com) était ouvert, mais a demandé un message écrit. Paul lui a envoyé ce message le 11 décembre : « Bonjour, J'ai essayé de vous appeler ce matin au sujet d'Ed'Garden. J'ai vu votre site, j'aide les entreprises locales à être plus visibles en ligne… Je suis ingénieur et peux vous montrer comment faire durant un call, seriez-vous dispo ? » (la formulation finale exacte peut légèrement différer). En attente de réponse.
+  - Avant les appels, un test ChatGPT sans connexion a montré que les deux étaient déjà bien cités. Papyrus sort 1er pour « paysagiste à Sainte-Pazanne », mais n'apparaît pas pour Bouaye. Ed'Garden sort 1er pour « élagueur à Lambersart » et 4e pour « paysagistes à Lambersart ». Dire « vous êtes invisible » est donc un argument faible : c'est le manque précis qui sert d'accroche.
 
 ## Validation
 
