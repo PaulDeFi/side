@@ -1,15 +1,31 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FunnelWizard } from "@/components/funnel-wizard";
-import { FUNNEL_STEPS, type FunnelStep } from "@/lib/funnel";
+import { FUNNEL_STEPS, RECIPIENTS, type FunnelStep, type RecipientId } from "@/lib/funnel";
 
 export const metadata: Metadata = {
   title: "Votre histoire",
   robots: { index: false, follow: false },
 };
 
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ destinataire?: string; court?: string }>;
+}) {
   const { slug } = await params;
   if (!FUNNEL_STEPS.includes(slug as FunnelStep) || slug === "destinataire") notFound();
-  return <FunnelWizard step={slug as FunnelStep} />;
+  const query = await searchParams;
+  const destinataire = RECIPIENTS.includes(query.destinataire as RecipientId)
+    ? (query.destinataire as RecipientId)
+    : undefined;
+  return (
+    <FunnelWizard
+      step={slug as FunnelStep}
+      initialRecipient={destinataire}
+      initialShort={query.court === "1"}
+    />
+  );
 }

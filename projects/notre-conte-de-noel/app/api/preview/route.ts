@@ -2,33 +2,24 @@ import { createOrderInput, saveOrder } from "@/lib/orders";
 import { previewEmail, sendMail } from "@/lib/email";
 import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
 import { buildPosterSvg } from "@/lib/preview";
+import { allowPreviewHit, verifyTurnstile } from "@/lib/rate-limit";
 import { EMPTY_UTM, type Utm } from "@/lib/utm";
-
-const hits = new Map<string, { n: number; day: string }>();
-
-function rateLimit(ip: string): boolean {
-  const day = new Date().toISOString().slice(0, 10);
-  const prev = hits.get(ip);
-  if (!prev || prev.day !== day) {
-    hits.set(ip, { n: 1, day });
-    return true;
-  }
-  if (prev.n >= 50) return false;
-  prev.n += 1;
-  return true;
-}
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!rateLimit(ip)) {
+  if (!(await allowPreviewHit(ip))) {
     return Response.json({ error: "Trop d'aperçus aujourd'hui depuis cette adresse." }, { status: 429 });
   }
 
-  let body: { draft?: Draft; utm?: Utm };
+  let body: { draft?: Draft; utm?: Utm; turnstileToken?: string };
   try {
-    body = (await request.json()) as { draft?: Draft; utm?: Utm };
+    body = (await request.json()) as { draft?: Draft; utm?: Utm; turnstileToken?: string };
   } catch {
     return Response.json({ error: "Requête illisible." }, { status: 400 });
+  }
+
+  if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+    return Response.json({ error: "Vérification anti-robot refusée." }, { status: 403 });
   }
 
   const draft = {
@@ -38,6 +29,9 @@ export async function POST(request: Request) {
   };
   if (!isValidEmail(draft.email) || !draft.previewOptIn) {
     return Response.json({ error: "E-mail et consentement d'affiche requis." }, { status: 400 });
+  }
+  if (draft.emailConfirm && draft.emailConfirm.trim().toLowerCase() !== draft.email.trim().toLowerCase()) {
+    return Response.json({ error: "Les deux e-mails ne correspondent pas." }, { status: 400 });
   }
   if (draft.hasPhoto && !draft.photoConsent) {
     return Response.json({ error: "Consentement photo manquant." }, { status: 400 });

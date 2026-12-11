@@ -59,6 +59,7 @@ async function buildLlmScenario(order: Order): Promise<Scenario> {
   const provider = PROVIDERS.llm;
   const prompt = `Écris un scénario de conte de Noël en français, JSON strict, sans style Disney/Pixar nommé.
 Titre court, 4 ou 5 chapitres (heading, narration, visual). Prononciation des prénoms.
+Si le destinataire est un enfant, dire « l'enfant », jamais « iel ».
 Données : ${JSON.stringify({ draft: order.draft, duration: order.duration })}`;
 
   if (provider === "openai" && process.env.OPENAI_API_KEY) {

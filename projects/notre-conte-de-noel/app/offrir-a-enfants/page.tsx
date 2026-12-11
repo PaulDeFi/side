@@ -8,12 +8,13 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <RecipientPage
+      destinataire="enfants"
       copy={{
         title: "Le héros du réveillon a sept ans, ou quatre",
         eyebrow: "Cadeau pour un enfant",
         lead: "Un film où son prénom est dans le titre, et où le doudou a un rôle. Pas une pub. Un conte, à regarder en pyjama.",
         onlyYou:
-          "Vous savez comment iel dit « Père Noël ». Vous savez quel gâteau iel vole. C'est le matériau du film — pas une histoire générique de lutins.",
+          "Vous savez comment l'enfant dit « Père Noël ». Vous savez quel gâteau l'enfant vole. C'est le matériau du film — pas une histoire générique de lutins.",
         questions: [
           "Comment l'enfant appelle-t-il le 24 décembre ?",
           "Quel objet ne quitte pas son sac ?",

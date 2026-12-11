@@ -19,6 +19,7 @@ import {
   stepIndex,
   stepQuestion,
   validateStep,
+  visibleSteps,
   type Draft,
   type FunnelStep,
   type RecipientId,
@@ -74,9 +75,11 @@ function ChipList({
 export function FunnelWizard({
   step,
   initialRecipient,
+  initialShort = false,
 }: {
   step: FunnelStep;
   initialRecipient?: RecipientId;
+  initialShort?: boolean;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -85,15 +88,20 @@ export function FunnelWizard({
   const [photoName, setPhotoName] = useState("");
   const [custom, setCustom] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [figurePct, setFigurePct] = useState(0);
-  const [skipWait, setSkipWait] = useState(false);
 
   useEffect(() => {
     const loaded = loadDraft();
     if (initialRecipient) loaded.recipient = initialRecipient;
+    if (initialShort) loaded.short = true;
     setDraft(loaded);
     setHydrated(true);
-  }, [initialRecipient]);
+  }, [initialRecipient, initialShort]);
+
+  useEffect(() => {
+    if (!hydrated || !initialRecipient || step !== "destinataire") return;
+    const next = nextStep("destinataire", draft);
+    if (next !== "apercu") router.replace(`/questions/${next}`);
+  }, [hydrated, initialRecipient, step, draft, router]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -106,22 +114,13 @@ export function FunnelWizard({
   }, [step]);
 
   useEffect(() => {
-    if (step !== "figures") return;
-    setFigurePct(8);
-    const tick = window.setInterval(() => {
-      setFigurePct((p) => Math.min(100, p + 12));
-    }, 280);
-    const skip = window.setTimeout(() => setSkipWait(true), 800);
-    const auto = window.setTimeout(() => {
-      const n = nextStep("figures", draft);
-      if (n !== "apercu") router.push(`/questions/${n}`);
-    }, 3200);
-    return () => {
-      window.clearInterval(tick);
-      window.clearTimeout(skip);
-      window.clearTimeout(auto);
-    };
-  }, [step, draft, router]);
+    if (!hydrated) return;
+    if (visibleSteps(draft).includes(step)) return;
+    const n = nextStep(step, draft);
+    if (n === "apercu") return;
+    if (n === "destinataire") router.replace("/creer");
+    else router.replace(`/questions/${n}`);
+  }, [hydrated, step, draft, router]);
 
   const progress = useMemo(() => stepIndex(step, draft), [step, draft]);
 
@@ -230,7 +229,10 @@ export function FunnelWizard({
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-lg flex-col px-4 pb-8 pt-4" data-testid={`step-${step}`}>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <p
+        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+        data-testid="step-progress"
+      >
         Gratuit · ~7 min · Étape {progress.current} sur {progress.total}
       </p>
       <div className="mt-2 h-1.5 rounded-full bg-muted">
@@ -599,33 +601,6 @@ export function FunnelWizard({
           </fieldset>
         )}
 
-        {step === "figures" && (
-          <div>
-            <h1 className={titleClass}>Nous dessinons vos figures</h1>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Un premier dessin, à partir de vos réponses. Vous verrez l'affiche juste après l'e-mail.
-            </p>
-            <div className="mt-6 h-2 rounded-full bg-muted">
-              <div className="h-2 rounded-full bg-gold" style={{ width: `${figurePct}%` }} />
-            </div>
-            <p className="mt-2 text-sm">{figurePct} %</p>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <FigureCard name={draft.recipientFirstName || "Héros"} />
-              <FigureCard name={draft.buyerFirstName || "Vous"} />
-            </div>
-            {skipWait ? (
-              <button
-                type="button"
-                data-testid="skip-figures"
-                className="mt-6 min-h-12 text-sm underline"
-                onClick={() => goTo(nextStep("figures", draft))}
-              >
-                Continuer sans attendre
-              </button>
-            ) : null}
-          </div>
-        )}
-
         {step === "livre" && (
           <fieldset>
             <legend className={titleClass}>Le même conte en livre PDF ?</legend>
@@ -670,6 +645,16 @@ export function FunnelWizard({
               autoComplete="email"
               inputMode="email"
             />
+            <input
+              data-testid="input-email-confirm"
+              type="email"
+              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.emailConfirm}
+              onChange={(e) => patch({ emailConfirm: e.target.value })}
+              placeholder="Confirmez l'e-mail"
+              autoComplete="email"
+              inputMode="email"
+            />
             <label className="flex items-start gap-3 text-sm">
               <input
                 data-testid="consent-preview-email"
@@ -701,8 +686,7 @@ export function FunnelWizard({
             Retour
           </button>
         ) : null}
-        {step !== "figures" &&
-        (custom ||
+        {(custom ||
           ![
             "destinataire",
             "occasion",
@@ -795,14 +779,3 @@ function AppearanceFields({
   );
 }
 
-function FigureCard({ name }: { name: string }) {
-  return (
-    <div className="rounded-3xl border border-border bg-night p-3 text-center text-primary-foreground">
-      <svg viewBox="0 0 120 140" className="mx-auto w-full" aria-hidden>
-        <circle cx="60" cy="48" r="24" fill="#F6EBD8" />
-        <ellipse cx="60" cy="110" rx="32" ry="24" fill="#8E2436" />
-      </svg>
-      <p className="mt-1 text-sm">{name}</p>
-    </div>
-  );
-}

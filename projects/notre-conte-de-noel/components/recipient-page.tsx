@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
 import { ORDER_DEADLINE } from "@/lib/brand";
+import type { RecipientId } from "@/lib/funnel";
 
 export type RecipientCopy = {
   title: string;
@@ -13,14 +14,15 @@ export type RecipientCopy = {
   faq: { q: string; a: string }[];
 };
 
-export function RecipientPage({ copy }: { copy: RecipientCopy }) {
+export function RecipientPage({ copy, destinataire }: { copy: RecipientCopy; destinataire: RecipientId }) {
+  const href = `/creer?destinataire=${destinataire}`;
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <p className="text-sm uppercase tracking-[0.18em] text-gold">{copy.eyebrow}</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight">{copy.title}</h1>
       <p className="mt-4 text-lg text-muted-foreground">{copy.lead}</p>
       <div className="mt-6">
-        <CtaButton />
+        <CtaButton href={href} />
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{ORDER_DEADLINE.banner}</p>
 
@@ -86,7 +88,7 @@ export function RecipientPage({ copy }: { copy: RecipientCopy }) {
         .
       </p>
       <div className="mt-8">
-        <CtaButton />
+        <CtaButton href={href} />
       </div>
     </main>
   );

@@ -90,12 +90,11 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "Tendre", "essentiel");
   await chip(page, "Surprise", "chanson");
   await page.getByTestId("upsell-song-no").click();
-  await expect(page.getByTestId("step-figures")).toBeVisible();
-  await page.getByTestId("skip-figures").click({ timeout: 12_000 }).catch(() => undefined);
   await expect(page.getByTestId("step-livre")).toBeVisible({ timeout: 12_000 });
   await page.getByTestId("upsell-book-no").click();
   await expect(page.getByTestId("step-email")).toBeVisible();
   await page.getByTestId("input-email").fill("paul@instatech.fr");
+  await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");
   await page.getByTestId("consent-preview-email").check();
   await next(page);
 

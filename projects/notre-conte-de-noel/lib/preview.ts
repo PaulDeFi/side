@@ -60,7 +60,7 @@ export function buildPosterSvg(draft: Draft): string {
   <line x1="250" y1="520" x2="550" y2="520" stroke="#C4A35A" stroke-width="2"/>
   <text x="400" y="570" text-anchor="middle" fill="#F6EBD8" font-size="20" font-family="Georgia, serif">${names}</text>
   <text x="400" y="1120" text-anchor="middle" fill="#F6EBD8" font-size="18" font-family="Georgia, serif">Première le ${esc(DELIVERY.label)}</text>
-  <text x="400" y="1160" text-anchor="middle" fill="#C4A35A" font-size="14" font-family="Georgia, serif">Affiche générée — conte assisté par IA</text>
+  <text x="400" y="1160" text-anchor="middle" fill="#C4A35A" font-size="14" font-family="Georgia, serif">Affiche de travail — film dessiné avec une IA, relu par un humain</text>
 </svg>`;
 }
 

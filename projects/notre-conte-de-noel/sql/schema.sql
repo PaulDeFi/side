@@ -45,6 +45,14 @@ alter table photos enable row level security;
 
 -- Bucket privé, région du projet Supabase (UE). À créer une fois dans le dashboard
 -- si cette instruction n'est pas autorisée en SQL : nom `photos`, public = false.
+create table if not exists preview_hits (
+  ip text primary key,
+  n integer not null default 0,
+  day text not null
+);
+
+alter table preview_hits enable row level security;
+
 insert into storage.buckets (id, name, public)
   values ('photos', 'photos', false)
   on conflict (id) do nothing;

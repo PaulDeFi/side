@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookSpread, PhotoToFigure, SnowSky } from "@/components/art";
+import { BookSpread, PhotoToFigure } from "@/components/art";
 import { CtaButton } from "@/components/cta-button";
 import { PricingGrid } from "@/components/pricing-grid";
 import { BRAND, ORDER_DEADLINE } from "@/lib/brand";
@@ -32,7 +32,22 @@ export function HomePage() {
     <main>
       <section className="hero-sky text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 pb-12 pt-8">
-          <SnowSky className="mb-6 w-full overflow-hidden rounded-[28px]" />
+          <div className="mb-6">
+            <video
+              data-testid="hero-video"
+              className="w-full overflow-hidden rounded-[28px] bg-night"
+              poster="/hero-poster.svg"
+              controls
+              playsInline
+              preload="metadata"
+            >
+              <source src="/demo.mp4" type="video/mp4" />
+            </video>
+            <p className="mt-2 text-xs text-primary-foreground/70">
+              Extrait en français, généré avec l'aide d'une intelligence artificielle, puis relu par un humain. Le
+              fichier définitif sera fourni (demo.mp4).
+            </p>
+          </div>
           <p className="text-sm uppercase tracking-[0.2em] text-gold">{ORDER_DEADLINE.longLabel}</p>
           <h1 className="mt-3 font-serif text-4xl leading-[1.05] sm:text-6xl">{BRAND.tagline}</h1>
           <p className="mt-4 max-w-xl text-lg text-primary-foreground/85">
@@ -97,7 +112,7 @@ export function HomePage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-16" id="prix">
-        <h2 className="font-serif text-3xl sm:text-4xl">Un paiement. Pas d'abonnement.</h2>
+        <h2 className="font-serif text-3xl sm:text-4xl">Un paiement unique, pas d'abonnement.</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Trois durées, prix TTC. Nous n'avons pas vendu plus cher les trente jours précédents.
         </p>

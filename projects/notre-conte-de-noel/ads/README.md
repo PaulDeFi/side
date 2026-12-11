@@ -13,7 +13,7 @@ Playbook adapté de la méthode Joshua (ads.md, 11/12/2026). Marque et visuels �
 - Kill : sous le seuil de rentabilité (CPA ~25 € / ROAS ~2,2) après 3 jours, pause. Ne pas « sauver » un ad set en y collant une nouvelle pub.
 - Ne jamais ajouter une pub dans un ad set gagnant (retour en apprentissage). Nouveau concept = nouvel ad set.
 - Compter les achats **dans notre base** (`purchases`) : Meta sous-compte (~35 %). Pixel + CAPI événement **Purchase**, `event_id` = commande.
-- Cartoon / illustration > photoréaliste. Produit visible. Deadline visible. CTA : « Voir mon affiche gratuitement ».
+- Cartoon / illustration > photoréaliste. Produit visible. Deadline visible. CTA : « Voir mon affiche gratuitement » (lien `/creer?court=1` : 8 à 10 étapes, e-mail tôt).
 - Étiquette **« image / vidéo générée par IA »** sur chaque créa.
 - Pas de faux avis, pas de compteur, pas de prix barré.
 

@@ -125,8 +125,10 @@ export type Draft = {
     express: boolean;
   };
   email: string;
+  emailConfirm: string;
   previewOptIn: boolean;
   letterText: string;
+  short: boolean;
 };
 
 const EMPTY_APPEARANCE: Appearance = { hair: "", eyes: "", extra: "" };
@@ -169,8 +171,10 @@ export const EMPTY_DRAFT: Draft = {
     express: false,
   },
   email: "",
+  emailConfirm: "",
   previewOptIn: false,
   letterText: "",
+  short: false,
 };
 
 export function isChildRecipient(recipient: RecipientId | null): boolean {
@@ -200,7 +204,26 @@ export function funnelTone(recipient: RecipientId | null): FunnelTone {
   return "autre";
 }
 
+const SHORT_SKIP = new Set<FunnelStep>([
+  "duree",
+  "lieu",
+  "lieu-detail",
+  "histoire-detail",
+  "rire",
+  "rire-detail",
+  "present",
+  "present-detail",
+  "apparence-1",
+  "apparence-2",
+  "autres",
+  "chanson",
+  "figures",
+  "livre",
+]);
+
 function shouldSkip(step: FunnelStep, draft: Draft): boolean {
+  if (step === "figures") return true;
+  if (draft.short && SHORT_SKIP.has(step)) return true;
   if ((step === "apparence-1" || step === "apparence-2") && (draft.skipAppearance || draft.hasPhoto)) {
     return true;
   }
@@ -209,35 +232,55 @@ function shouldSkip(step: FunnelStep, draft: Draft): boolean {
   return false;
 }
 
+export const SHORT_STEPS: FunnelStep[] = [
+  "destinataire",
+  "email",
+  "occasion",
+  "histoire",
+  "photo",
+  "prenom-destinataire",
+  "prenom-acheteur",
+  "essentiel",
+];
+
+export const SHORT_FUNNEL_MIN = 8;
+export const SHORT_FUNNEL_MAX = 10;
+
 export function visibleSteps(draft: Draft): FunnelStep[] {
+  if (draft.short) return SHORT_STEPS.filter((step) => !shouldSkip(step, draft));
   return FUNNEL_STEPS.filter((step) => !shouldSkip(step, draft));
 }
 
+function stepPool(draft: Draft): FunnelStep[] {
+  return draft.short ? SHORT_STEPS : [...FUNNEL_STEPS];
+}
+
 export function nextStep(current: FunnelStep, draft: Draft): FunnelStep | "apercu" {
-  const i = FUNNEL_STEPS.indexOf(current);
-  let n = i + 1;
-  while (n < FUNNEL_STEPS.length) {
-    const step = FUNNEL_STEPS[n];
-    if (!shouldSkip(step, draft)) return step;
-    n += 1;
-  }
-  return "apercu";
+  const pool = visibleSteps(draft);
+  const all = stepPool(draft);
+  const at = all.indexOf(current);
+  const after = all.slice(Math.max(0, at + 1)).find((s) => pool.includes(s));
+  return after ?? "apercu";
 }
 
 export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
-  const i = FUNNEL_STEPS.indexOf(current);
-  let n = i - 1;
-  while (n >= 0) {
-    const step = FUNNEL_STEPS[n];
-    if (!shouldSkip(step, draft)) return step;
-    n -= 1;
-  }
-  return null;
+  const pool = visibleSteps(draft);
+  const all = stepPool(draft);
+  const at = all.indexOf(current);
+  const before = all
+    .slice(0, Math.max(0, at))
+    .reverse()
+    .find((s) => pool.includes(s));
+  return before ?? null;
 }
 
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
-  const visible = visibleSteps(draft);
-  return { current: Math.max(1, visible.indexOf(current) + 1), total: visible.length };
+  const pool = draft.short
+    ? SHORT_STEPS
+    : FUNNEL_STEPS.filter((s) => s !== "figures");
+  const total = pool.length;
+  const idx = pool.indexOf(current);
+  return { current: Math.max(1, idx + 1), total };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -313,6 +356,9 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
       return null;
     case "email":
       if (!isValidEmail(draft.email)) return "Indiquez un e-mail valide.";
+      if (draft.emailConfirm.trim().toLowerCase() !== draft.email.trim().toLowerCase()) {
+        return "Confirmez le même e-mail, pour éviter une faute de frappe.";
+      }
       if (!draft.previewOptIn) {
         return "Cochez pour recevoir l'affiche à cette adresse (un message transactionnel).";
       }

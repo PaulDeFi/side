@@ -3,6 +3,7 @@ import { sendPurchaseCapi } from "@/lib/meta";
 import { getOrder, recordPurchase, saveOrder } from "@/lib/orders";
 import { computeTotalCents, type DurationId, type ExtraId } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/brand";
+import { canAcceptOrder } from "@/lib/calendar";
 import { checkoutMode } from "@/lib/checkout-policy";
 import { createCheckoutSession } from "@/lib/stripe";
 
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
   const extras = body.extras ?? order.extras;
   order.duration = duration;
   order.extras = extras;
+  const windowCheck = canAcceptOrder(new Date(), Boolean(extras.express));
+  if (!windowCheck.ok) return Response.json({ error: windowCheck.error }, { status: 400 });
   order.amountCents = computeTotalCents(duration, extras);
   order.updatedAt = new Date().toISOString();
 

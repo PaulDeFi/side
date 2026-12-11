@@ -10,16 +10,29 @@ import {
   type DurationId,
   type ExtraId,
 } from "@/lib/pricing";
+import { DELIVERY, EXPRESS_WINDOW, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
+import { isExpressOpen, isStandardOpen } from "@/lib/calendar";
 import type { Order } from "@/lib/orders";
 
-export function OfferForm({ order }: { order: Pick<Order, "id" | "extras"> }) {
+export function OfferForm({
+  order,
+}: {
+  order: Pick<Order, "id" | "extras" | "previewSvg" | "photoPath" | "email">;
+}) {
   const [duration, setDuration] = useState<DurationId>(DEFAULT_DURATION);
   const [extras, setExtras] = useState(order.extras);
   const [immediate, setImmediate] = useState(false);
   const [waive, setWaive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const total = computeTotalCents(duration, extras);
+  const expressOk = isExpressOpen();
+  const standardOk = isStandardOpen();
+  const closed = !standardOk && !expressOk;
+  const effectiveExtras = {
+    ...extras,
+    express: expressOk ? (!standardOk ? true : Boolean(extras.express)) : false,
+  };
+  const total = computeTotalCents(duration, effectiveExtras);
 
   function toggle(id: ExtraId) {
     setExtras((e) => ({ ...e, [id]: !e[id] }));
@@ -36,7 +49,7 @@ export function OfferForm({ order }: { order: Pick<Order, "id" | "extras"> }) {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order.id, duration, extras, immediate, waive }),
+        body: JSON.stringify({ orderId: order.id, duration, extras: effectiveExtras, immediate, waive }),
       });
       const json = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !json.url) throw new Error(json.error || "Paiement indisponible.");
@@ -76,26 +89,44 @@ export function OfferForm({ order }: { order: Pick<Order, "id" | "extras"> }) {
 
       <fieldset className="space-y-3">
         <legend className="font-serif text-2xl">Options</legend>
-        {(Object.keys(EXTRAS) as ExtraId[]).map((id) => (
-          <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border border-border p-4">
-            <input
-              type="checkbox"
-              data-testid={`extra-${id}`}
-              checked={Boolean(extras[id])}
-              onChange={() => toggle(id)}
-            />
-            <span>
-              <span className="font-medium">
-                {EXTRAS[id].label} — {euros(EXTRAS[id].priceCents)}
+        {(Object.keys(EXTRAS) as ExtraId[]).map((id) => {
+          const locked = id === "express" && !expressOk;
+          return (
+            <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border border-border p-4">
+              <input
+                type="checkbox"
+                data-testid={`extra-${id}`}
+                checked={id === "express" ? Boolean(effectiveExtras.express) : Boolean(extras[id])}
+                disabled={locked}
+                onChange={() => {
+                  if (!locked) toggle(id);
+                }}
+              />
+              <span>
+                <span className="font-medium">
+                  {EXTRAS[id].label} — {euros(EXTRAS[id].priceCents)}
+                </span>
+                <span className="mt-1 block text-sm text-muted-foreground">
+                  {locked
+                    ? `Express uniquement les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel}, selon la capacité.`
+                    : EXTRAS[id].pitch}
+                </span>
               </span>
-              <span className="mt-1 block text-sm text-muted-foreground">{EXTRAS[id].pitch}</span>
-            </span>
-          </label>
-        ))}
+            </label>
+          );
+        })}
       </fieldset>
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
-      <p className="text-sm text-muted-foreground">Un paiement. Pas d'abonnement. Bouton : commander avec obligation de paiement.</p>
+      <p className="text-sm text-muted-foreground">
+        Paiement unique. En cliquant, vous commandez avec obligation de payer.
+      </p>
+      {!standardOk && !expressOk ? (
+        <p className="text-sm text-primary">Les commandes sont closes depuis le {ORDER_DEADLINE.label}.</p>
+      ) : null}
+      <p className="text-sm text-muted-foreground" data-testid="offer-calendar">
+        {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. Livraison {DELIVERY.noonLabel} pour une commande standard.
+      </p>
 
       <label className="flex items-start gap-2 text-sm">
         <input
@@ -128,7 +159,7 @@ export function OfferForm({ order }: { order: Pick<Order, "id" | "extras"> }) {
         type="button"
         onClick={pay}
         data-testid="pay-button"
-        disabled={busy}
+        disabled={busy || closed}
         className="w-full min-h-12 rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-60"
       >
         {busy ? "Redirection…" : "Commander avec obligation de paiement"}

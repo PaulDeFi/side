@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <RecipientPage
+      destinataire="maman"
       copy={{
         title: "Pour maman, un film où elle n'est pas en train de servir",
         eyebrow: "Cadeau pour maman",

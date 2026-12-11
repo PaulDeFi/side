@@ -40,7 +40,7 @@ export function PhotoToFigure() {
     <div className="grid grid-cols-2 gap-3">
       <figure className="rounded-3xl border border-border bg-card p-3">
         <div className="flex h-40 items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
-          Photo que vous envoyez
+          Votre photo, privée
         </div>
         <figcaption className="mt-2 text-center text-xs text-muted-foreground">Reste privée</figcaption>
       </figure>

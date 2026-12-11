@@ -27,17 +27,26 @@ export default async function Page({
       <p className="mt-3 text-muted-foreground">
         Rien n'est payé. Le film ne se tourne qu'après la commande et votre feu vert sur le scénario.
       </p>
+      {order.photoPath ? (
+        <img
+          src={`/api/photos?path=${encodeURIComponent(order.photoPath)}`}
+          alt=""
+          className="mt-6 w-full rounded-[28px] border border-border object-cover"
+        />
+      ) : null}
       <img
         src={order.previewImageUrl || dataUrl(order.previewSvg)}
         alt={`Affiche du conte ${order.draft.recipientFirstName}`}
-        className="mt-6 w-full rounded-[28px] border border-border"
+        className="mt-4 w-full rounded-[28px] border border-border"
       />
-      <p className="mt-3 text-xs text-muted-foreground">Affiche générée — conte assisté par IA.</p>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Affiche de travail. Le film sera dessiné avec une intelligence artificielle, puis relu par un humain.
+      </p>
       <div className="mt-8">
         <CtaButton href={`/offre?id=${order.id}`}>Voir les durées et payer</CtaButton>
       </div>
       <p className="mt-4 text-sm text-muted-foreground">
-        À partir de {euros(3990)} TTC pour 1 min 30. Un e-mail a été prévu pour {order.email}.
+        À partir de {euros(3990)} TTC pour 1 min 30. Nous vous avons envoyé le lien à {order.email}.
       </p>
       <p className="mt-6 text-sm">
         <Link className="underline" href="/creer">

@@ -7,7 +7,7 @@ test("l'affiche SVG porte les prénoms et une mention IA", () => {
   const draft = { ...EMPTY_DRAFT, buyerFirstName: "Paul", recipientFirstName: "Léa" };
   const svg = buildPosterSvg(draft);
   assert.match(svg, /Léa/);
-  assert.match(svg, /conte assisté par IA/);
+  assert.match(svg, /relu par un humain/);
   assert.equal(posterTitle(draft), "Léa");
 });
 
