@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeTotalCents, DURATIONS, EXTRAS, VOUCHER, euros, lineItems } from "./pricing.ts";
+import { computeTotalCents, DURATIONS, EXTRAS, VOUCHER, euros, extrasFromQuestionnaire, lineItems } from "./pricing.ts";
 
 test("les trois durées correspondent au plan FR TTC", () => {
   assert.equal(DURATIONS["90"].priceCents, 3990);
@@ -28,4 +28,12 @@ test("les line items Stripe reprennent les libellés français", () => {
 
 test("bon cadeau dédié", () => {
   assert.equal(VOUCHER.priceCents, 5990);
+});
+
+test("chanson et livre ne se pré-cochent que sur un oui explicite", () => {
+  assert.deepEqual(extrasFromQuestionnaire(undefined).song, false);
+  assert.equal(extrasFromQuestionnaire({ song: true, book: false }).song, true);
+  assert.equal(extrasFromQuestionnaire({ song: true, book: false }).book, false);
+  assert.equal(extrasFromQuestionnaire({ song: true, book: true }).book, true);
+  assert.equal(extrasFromQuestionnaire({ song: true }, { expressPreselect: true }).express, true);
 });

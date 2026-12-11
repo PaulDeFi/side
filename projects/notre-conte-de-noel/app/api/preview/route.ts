@@ -44,7 +44,13 @@ export const POST = withJson(async (request: Request) => {
   const order = createOrderInput({
     email: draft.email,
     draft,
-    extras: { song: false, book: false, letter: false, extraPerson: Boolean(draft.extraKids), express: false },
+    extras: {
+      song: Boolean(draft.extras.song),
+      book: Boolean(draft.extras.book),
+      letter: Boolean(draft.extras.letter),
+      extraPerson: Boolean(draft.extraKids) || Boolean(draft.extras.extraPerson),
+      express: false,
+    },
     utm: normalizeUtm({ ...EMPTY_UTM, ...body.utm }),
     previewSvg,
     previewImageUrl: poster.path ? posterPublicUrl(poster.path) : undefined,

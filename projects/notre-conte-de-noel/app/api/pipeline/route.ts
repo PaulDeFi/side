@@ -1,4 +1,5 @@
 import { isAdminRequest } from "@/lib/admin-auth";
+import { verifyFilmAccess } from "@/lib/film-access";
 import { readRequestJson, withJson } from "@/lib/http";
 import { assertTransition, getOrder, saveOrder } from "@/lib/orders";
 import { runApprovedToQa, runPaidToScenario } from "@/lib/pipeline";
@@ -9,9 +10,23 @@ import path from "node:path";
 
 export const GET = withJson(async (request: Request) => {
   const url = new URL(request.url);
-  const id = url.searchParams.get("file");
-  if (!id) return Response.json({ error: "Fichier manquant." }, { status: 400 });
-  const file = path.join(writableDataDir(), "films", id, "final.mp4");
+  const signed = verifyFilmAccess(url.searchParams.get("t"));
+  const fileParam = url.searchParams.get("file");
+  const customer = url.searchParams.get("customer");
+  let orderId: string | null = signed?.orderId ?? null;
+
+  if (!orderId && fileParam && (await isAdminRequest())) {
+    orderId = fileParam;
+  }
+  if (!orderId && fileParam && customer) {
+    const order = await getOrder(fileParam);
+    if (order && order.customerToken === customer) orderId = order.id;
+  }
+  if (!orderId) {
+    return Response.json({ error: "Lien de film incomplet." }, { status: 401 });
+  }
+
+  const file = path.join(writableDataDir(), "films", orderId, "final.mp4");
   try {
     await stat(file);
   } catch {

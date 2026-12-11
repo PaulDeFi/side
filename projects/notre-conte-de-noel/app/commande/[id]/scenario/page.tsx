@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getOrder } from "@/lib/orders";
 import { ApproveScenario } from "@/components/approve-scenario";
+import { OrderMissing } from "@/components/order-missing";
+import { getOrder } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "Scénario",
@@ -18,7 +18,7 @@ export default async function Page({
   const { id } = await params;
   const { token } = await searchParams;
   const order = await getOrder(id);
-  if (!order || token !== order.customerToken) notFound();
+  if (!order || token !== order.customerToken) return <OrderMissing />;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">

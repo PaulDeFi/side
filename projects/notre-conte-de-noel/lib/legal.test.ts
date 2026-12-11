@@ -47,6 +47,13 @@ test("pas de jargon d'atelier sur les pages publiques", () => {
   assert.doesNotMatch(blob, /En production, elle partira/);
 });
 
+test("désinscription : le GET ne mute plus l'état", () => {
+  const page = readFileSync(path.join(process.cwd(), "app/desinscription/page.tsx"), "utf8");
+  assert.doesNotMatch(page, /saveOrder/);
+  const api = readFileSync(path.join(process.cwd(), "app/api/unsubscribe/route.ts"), "utf8");
+  assert.match(api, /export const POST/);
+});
+
 test("CGV : 24 h pour le scénario, pas 12 h, clôture 21 à 23 h 59, midi le 24", () => {
   const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
   assert.doesNotMatch(cgv, /validé sous 12/);

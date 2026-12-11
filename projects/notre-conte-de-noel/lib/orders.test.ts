@@ -25,3 +25,14 @@ test("une commande n'est payée qu'après le statut paid", () => {
   assert.equal(orderIsPaid({ ...order, status: "pending_payment" }), false);
   assert.equal(orderIsPaid({ ...order, status: "paid", paidAt: "2026-12-11T00:00:00.000Z" }), true);
 });
+
+test("le code du bon cadeau n'est pas le jeton client", () => {
+  const order = createOrderInput({
+    email: "a@b.fr",
+    draft: EMPTY_DRAFT,
+    previewSvg: "<svg />",
+  });
+  assert.ok(order.voucherCode);
+  assert.notEqual(order.voucherCode, order.customerToken);
+  assert.doesNotMatch(order.voucherCode, /-/);
+});

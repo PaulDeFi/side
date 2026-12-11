@@ -95,7 +95,7 @@ test("aperçu, e-mail, offre et calendrier", async ({ page }) => {
   await page.getByTestId("cta-primary").click();
   await expect(page.getByTestId("story-preview")).toContainText("Il était une fois");
   await expect(page.getByTestId("offer-calendar")).toContainText("21 décembre");
-  await expect(page.getByTestId("extra-express")).toBeEnabled();
+  await expect(page.getByTestId("extra-express")).toBeDisabled();
   await expect(page.getByTestId("extra-song")).not.toBeChecked();
 });
 

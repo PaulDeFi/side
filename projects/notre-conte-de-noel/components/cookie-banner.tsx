@@ -31,7 +31,7 @@ export function CookieBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-foreground sm:text-sm">
           Mesure et pixel Meta seulement si vous acceptez.{" "}
-          <a className="inline-flex min-h-11 items-center underline" href="/cookies">
+          <a className="inline-flex min-h-[44px] items-center underline" href="/cookies">
             Cookies
           </a>
         </p>

@@ -4,16 +4,16 @@ import { useState } from "react";
 import {
   DEFAULT_DURATION,
   DURATIONS,
-  EMPTY_EXTRAS,
   EXTRAS,
   FILM_DURATIONS,
   computeTotalCents,
   euros,
+  extrasFromQuestionnaire,
   type DurationId,
   type ExtraId,
 } from "@/lib/pricing";
-import { DELIVERY, EXPRESS_WINDOW, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
-import { isExpressOpen, isStandardOpen } from "@/lib/calendar";
+import { DELIVERY, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
+import { expressOfferCopy, expressShouldPreselect, isExpressOpen, isStandardOpen } from "@/lib/calendar";
 import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
 import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
 import { pixelInitiateCheckout } from "@/lib/meta-events";
@@ -27,21 +27,25 @@ export function OfferForm({
   order: Pick<Order, "id" | "extras" | "previewSvg" | "photoPath" | "email" | "draft">;
 }) {
   const [duration, setDuration] = useState<DurationId>(DEFAULT_DURATION);
-  const [extras, setExtras] = useState({ ...EMPTY_EXTRAS });
+  const expressOk = isExpressOpen();
+  const standardOk = isStandardOpen();
+  const expressCopy = expressOfferCopy();
+  const mustExpress = expressShouldPreselect();
+  const [extras, setExtras] = useState(() => extrasFromQuestionnaire(order.extras, { expressPreselect: mustExpress }));
   const [immediate, setImmediate] = useState(false);
   const [waive, setWaive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const expressOk = isExpressOpen();
-  const standardOk = isStandardOpen();
   const closed = !standardOk && !expressOk;
   const extraKids = order.draft?.extraKids || 0;
+  const chargedExpress = Boolean((extras.express || mustExpress) && expressOk);
   const effectiveExtras = {
     ...extras,
     extraPerson: extraKids > 0 || extras.extraPerson,
-    express: extras.express && (expressOk || closed ? expressOk : false),
+    express: chargedExpress,
   };
-  const total = computeTotalCents(duration, { ...effectiveExtras, express: extras.express && expressOk }, extraKids);
+  const total = computeTotalCents(duration, effectiveExtras, extraKids);
+  const questionnaireYes = Boolean(order.extras.song || order.extras.book);
 
   function toggle(id: ExtraId) {
     setExtras((e) => ({ ...e, [id]: !e[id] }));
@@ -78,10 +82,7 @@ export function OfferForm({
         body: JSON.stringify({
           orderId: order.id,
           duration,
-          extras: {
-            ...effectiveExtras,
-            express: Boolean(extras.express && expressOk),
-          },
+          extras: effectiveExtras,
           extraKids,
           immediate,
           waive,
@@ -146,17 +147,28 @@ export function OfferForm({
 
       <fieldset className="space-y-3">
         <legend className="font-serif text-2xl">Options</legend>
-        <p className="text-sm text-muted-foreground">Rien n'est coché : vous ajoutez seulement ce que vous voulez.</p>
+        <p className="text-sm text-muted-foreground">
+          {questionnaireYes
+            ? "Chanson et livre sont pré-cochés seulement si vous avez dit oui au questionnaire. Vous pouvez les retirer."
+            : "Rien n'est coché : vous ajoutez seulement ce que vous voulez."}
+        </p>
+        {expressCopy.banner ? (
+          <p className="rounded-3xl border border-primary bg-card p-4 text-sm" data-testid="express-banner">
+            {expressCopy.banner}
+          </p>
+        ) : null}
         {(Object.keys(EXTRAS) as ExtraId[])
           .filter((id) => !(duration === "pack" && (id === "song" || id === "book")))
           .map((id) => {
             const isExpress = id === "express";
+            const locked = isExpress && (mustExpress || !expressOk);
             return (
               <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border border-border p-4">
                 <input
                   type="checkbox"
                   data-testid={`extra-${id}`}
-                  checked={Boolean(extras[id])}
+                  checked={Boolean(isExpress ? chargedExpress || extras.express : extras[id])}
+                  disabled={locked}
                   onChange={() => toggle(id)}
                 />
                 <span>
@@ -165,9 +177,7 @@ export function OfferForm({
                     {id === "extraPerson" && extraKids > 1 ? ` × ${extraKids}` : ""}
                   </span>
                   <span className="mt-1 block text-sm text-muted-foreground">
-                    {isExpress
-                      ? `Disponible les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel}. ${EXTRAS.express.pitch}${expressOk ? "" : " Avant ces dates, vous pouvez cocher : le supplément ne s'applique que les 22 et 23."}`
-                      : EXTRAS[id].pitch}
+                    {isExpress ? expressCopy.hint : EXTRAS[id].pitch}
                   </span>
                 </span>
               </label>
@@ -177,7 +187,7 @@ export function OfferForm({
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">
-        Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte, PayPal ou Klarna sur la page Stripe.
+        Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte ou Klarna sur la page Stripe (PayPal dès qu’il est activé sur le compte).
       </p>
       {!standardOk && !expressOk ? (
         <p className="text-sm text-primary">Les commandes sont closes depuis le {ORDER_DEADLINE.label}.</p>

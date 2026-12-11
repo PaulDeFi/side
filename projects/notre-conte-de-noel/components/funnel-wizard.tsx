@@ -37,6 +37,7 @@ import {
   type RecipientId,
 } from "@/lib/funnel";
 import { euros, EXTRAS } from "@/lib/pricing";
+import { applyPortrait } from "@/lib/portraits";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 
@@ -278,6 +279,14 @@ export function FunnelWizard({
 
   const titleClass = "font-serif text-[1.85rem] leading-tight sm:text-4xl";
   const occasionIds = occasionsFor(draft.recipient);
+
+  if (!hydrated) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-lg flex-col px-4 pb-8 pt-4" data-testid={`step-${step}`}>
+        <p className="text-sm text-muted-foreground">Chargement…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-lg flex-col px-4 pb-8 pt-4" data-testid={`step-${step}`}>
@@ -937,6 +946,7 @@ function PortraitsStep({
   const [busyRole, setBusyRole] = useState<PortraitRole | null>(null);
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
+  const portraitsRef = useRef(draft.portraits);
 
   async function generate(role: PortraitRole, name: string) {
     setBusyRole(role);
@@ -954,7 +964,9 @@ function PortraitsStep({
         : json.svg
           ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(json.svg)}`
           : "";
-      onUpdate({ ...draft.portraits, [role]: src });
+      const next = applyPortrait(portraitsRef.current, role, src);
+      portraitsRef.current = next;
+      onUpdate(next);
     } catch (e) {
       setError(e instanceof Error ? e.message : CLIENT_ERROR);
     } finally {
@@ -965,7 +977,8 @@ function PortraitsStep({
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const missing = characters.filter((c) => !draft.portraits[c.role]);
+    portraitsRef.current = draft.portraits;
+    const missing = characters.filter((c) => !portraitsRef.current[c.role]);
     void (async () => {
       for (const c of missing) await generate(c.role, c.name);
     })();

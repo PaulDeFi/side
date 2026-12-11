@@ -15,6 +15,7 @@ const localEnv = {
   ...process.env,
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "test-admin",
   ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET || "test-secret-please-change",
+  FILM_TOKEN_SECRET: process.env.FILM_TOKEN_SECRET || "test-film-token-secret",
   NEXT_PUBLIC_SITE_URL: baseURL,
   PREVIEW_IMAGE_PROVIDER: "mock",
   PREVIEW_AI_MAX_PER_IP: "50",
@@ -47,15 +48,15 @@ export default defineConfig({
   projects: isSmoke
     ? [{ name: "smoke", use: mobile(390, 844), testMatch: /smoke\.spec\.ts/ }]
     : [
-        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts/ },
-        { name: "iphone-14", use: mobile(390, 844), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/ },
-        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts/ },
+        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts|qa2\.spec\.ts/ },
+        { name: "iphone-14", use: mobile(390, 844), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts/ },
+        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts|qa2\.spec\.ts/ },
         {
           name: "desktop",
           use: { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false },
-          testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/,
+          testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts/,
         },
         { name: "lighthouse", testMatch: /lighthouse\.spec\.ts/ },
-        { name: "checks", use: mobile(390, 844), testMatch: /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/ },
+        { name: "checks", use: mobile(390, 844), testMatch: /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts/ },
       ],
 });

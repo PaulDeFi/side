@@ -92,8 +92,8 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await expect(page.getByTestId("poster-watermark")).toHaveText("Aperçu");
   await page.getByTestId("cta-primary").click();
   await expect(page.getByTestId("offer-calendar")).toContainText("21 décembre");
-  await expect(page.getByTestId("extra-express")).toBeEnabled();
-  await expect(page.getByText(/Disponible les 22 décembre et 23 décembre/)).toBeVisible();
+  await expect(page.getByTestId("extra-express")).toBeDisabled();
+  await expect(page.getByText(/n'entre pas dans le total/)).toBeVisible();
   await expect(page.getByTestId("extra-song")).not.toBeChecked();
   await expect(page.getByTestId("extra-book")).not.toBeChecked();
 });

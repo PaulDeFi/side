@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CtaButton } from "@/components/cta-button";
+import { OrderMissing } from "@/components/order-missing";
 import { PosterFrame } from "@/components/poster-frame";
 import { getOrder } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
@@ -18,9 +18,9 @@ export default async function Page({
   searchParams: Promise<{ id?: string }>;
 }) {
   const { id } = await searchParams;
-  if (!id) notFound();
+  if (!id) return <OrderMissing />;
   const order = await getOrder(id);
-  if (!order) notFound();
+  if (!order) return <OrderMissing />;
 
   return (
     <main className="mx-auto max-w-lg px-4 py-10" data-testid="page-apercu">
