@@ -8,7 +8,7 @@ import {
   PHOTO_RETENTION,
   SCENARIO_VALIDATION,
 } from "@/lib/brand";
-import { COMPANY_PLACEHOLDERS as C } from "@/lib/legal";
+import { COMPANY as C, companyLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 
@@ -16,8 +16,8 @@ export default function Page() {
   return (
     <LegalPage title="Conditions générales de vente">
       <p>
-        Vendeur : <Ph>{C.denomination}</Ph>. Ces CGV s'appliquent aux commandes de contes animés
-        personnalisés sur instatech.fr.
+        Vendeur : {companyLine()}, {C.adresse}, SIRET {C.siret}. Ces CGV s'appliquent aux commandes de
+        films d'animation personnalisés sur instatech.fr.
       </p>
       <h2>Objet</h2>
       <p>
@@ -27,8 +27,8 @@ export default function Page() {
       </p>
       <h2>Prix</h2>
       <p>
-        Prix TTC affichés en euros. Un paiement, pas d'abonnement. Facture sur
-        demande à {C.email}.
+        Prix TTC affichés en euros. Un paiement, pas d'abonnement. Facture sur demande à {C.email}. N°
+        TVA : {C.vatNumber}. Régime de TVA : <Ph>{C.vatRegime}</Ph>.
       </p>
       <h2>Livraison</h2>
       <p>
@@ -61,7 +61,8 @@ export default function Page() {
       </p>
       <h2>Médiateur</h2>
       <p>
-        <Ph>{C.mediateur}</Ph>. Droit français. Réclamations : {C.email}.
+        En cas de litige, vous pouvez recourir au médiateur de la consommation auquel le vendeur
+        adhère : <Ph>{C.mediateur}</Ph>. Droit français. Réclamations : {C.email}.
       </p>
     </LegalPage>
   );

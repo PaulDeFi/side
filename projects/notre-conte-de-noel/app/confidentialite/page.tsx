@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "@/components/legal-page";
-import { COMPANY_PLACEHOLDERS as C } from "@/lib/legal";
+import { LegalPage } from "@/components/legal-page";
+import { COMPANY as C, companyLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <LegalPage title="Politique de confidentialité">
       <p>
-        Responsable de traitement : <Ph>{C.denomination}</Ph>, contact RGPD <Ph>{C.dpo}</Ph> ou {C.email}.
+        Responsable de traitement : {companyLine()}, {C.adresse}. Contact RGPD : {C.dpo}.
       </p>
       <h2>Données</h2>
       <p>

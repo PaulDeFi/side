@@ -28,7 +28,7 @@ Sans `STRIPE_SECRET_KEY`, le checkout **simule** un paiement **seulement hors pr
 
 ## Ce que Paul doit faire ce soir pour aller en ligne sur instatech.fr
 
-Ne pas merger à l'aveugle : relire, remplir les `[À COMPLÉTER]` des pages légales, puis :
+Ne pas merger à l'aveugle : relire les pages légales (régime de TVA et médiateur encore à `[À COMPLÉTER]` dans `lib/legal.ts`), puis :
 
 1. **Vercel Pro** (Hobby = usage non commercial). Projet actuel : `paullaulans-projects/side`.
 2. **Root Directory** → `projects/notre-conte-de-noel` (à la place de `projects/geo-instatech`). Ne pas changer ça depuis l'agent.
@@ -51,7 +51,7 @@ Ne pas merger à l'aveugle : relire, remplir les `[À COMPLÉTER]` des pages lé
 5. GitHub → Settings → Variables : `SITE_URL=https://www.instatech.fr` pour activer le smoke horaire (désactivé tant que la variable est vide).
 6. Stripe : KYC, TVA/micro-entreprise, moyen de paiement FR, **mode live** seulement après un paiement test 0,50 € remboursé.
 7. Meta : Pixel + CAPI, événement Purchase, domaine vérifié, créas dans `ads/`.
-8. Relire CGV / mentions / confidentialité (médiateur, SIRET, adresse).
+8. Relire CGV / mentions / confidentialité (régime de TVA et médiateur encore à compléter dans `lib/legal.ts`).
 9. `/admin` : mot de passe. QA humaine obligatoire avant « Livrer ».
 
 ## Coût IA par aperçu (avant paiement)

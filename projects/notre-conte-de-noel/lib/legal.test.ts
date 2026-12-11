@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { COMPANY_PLACEHOLDERS, LEGAL_REQUIRED_PHRASES } from "./legal.ts";
+import { COMPANY, LEGAL_REQUIRED_PHRASES } from "./legal.ts";
 
 const pages = [
   "app/mentions-legales/page.tsx",
@@ -20,7 +20,35 @@ test("les pages légales existent et portent les mentions obligatoires", () => {
   for (const phrase of LEGAL_REQUIRED_PHRASES) {
     assert.ok(blob.includes(phrase.toLowerCase()), `manque « ${phrase} »`);
   }
-  assert.ok(blob.includes("[à compléter : siret]"));
+});
+
+test("l'éditeur est renseigné, SIRET et TVA intra remplis", () => {
+  assert.equal(COMPANY.legalName, "Paul Laulan");
+  assert.equal(COMPANY.tradeName, "Notre Conte de Noël");
+  assert.match(COMPANY.forme, /micro-entrepreneur/);
+  assert.match(COMPANY.adresse, /Issy-les-Moulineaux/);
+  assert.equal(COMPANY.siret, "921 062 188 00013");
+  assert.equal(COMPANY.vatNumber, "FR53921062188");
+  assert.equal(COMPANY.email, "paul@instatech.fr");
+  assert.match(COMPANY.host, /Vercel/);
+  const blob = ["lib/legal.ts", ...pages]
+    .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
+    .join("\n");
+  assert.match(blob, /921 062 188 00013/);
+  assert.match(blob, /FR53921062188/);
+  assert.match(blob, /C\.siret/);
+  assert.match(blob, /C\.vatNumber/);
+  assert.doesNotMatch(blob, /\[À COMPLÉTER : SIRET\]/i);
+});
+
+test("deux emplacements restent à compléter : régime de TVA et médiateur", () => {
+  assert.match(COMPANY.vatRegime, /À COMPLÉTER/);
+  assert.match(COMPANY.vatRegime, /293 B/);
+  assert.match(COMPANY.mediateur, /À COMPLÉTER/);
+  assert.doesNotMatch(COMPANY.mediateur, /FEVAD|CM2C|Medicys|CNPM/i);
+  const blob = pages.map((file) => readFileSync(path.join(process.cwd(), file), "utf8")).join("\n");
+  assert.match(blob, /C\.vatRegime/);
+  assert.match(blob, /C\.mediateur/);
 });
 
 test("pas de faux prix barré dans les pages légales", () => {

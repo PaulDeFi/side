@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, Ph } from "@/components/legal-page";
-import { COMPANY_PLACEHOLDERS as C } from "@/lib/legal";
+import { COMPANY as C, companyLine } from "@/lib/legal";
 import { RetractForm } from "@/components/retract-form";
 
 export const metadata: Metadata = { title: "Rétractation et réclamation" };
@@ -15,7 +15,11 @@ export default function Page() {
         livraison, avec 1 retouche gratuite du scénario, reste ouverte.
       </p>
       <p>
-        Écrivez à {C.email} ou utilisez le formulaire. Accusé avec date. Vendeur : <Ph>{C.denomination}</Ph>.
+        Écrivez à {C.email} ou utilisez le formulaire. Accusé avec date. Vendeur : {companyLine()},{" "}
+        {C.adresse}, SIRET {C.siret}.
+      </p>
+      <p>
+        Médiateur de la consommation : <Ph>{C.mediateur}</Ph>.
       </p>
       <RetractForm />
     </LegalPage>
