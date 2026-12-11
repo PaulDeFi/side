@@ -72,7 +72,7 @@ export const EXTRAS: Record<ExtraId, ExtraOffer> = {
     id: "express",
     label: "Express",
     priceCents: 990,
-    pitch: "Film rendu dans les 3 heures après validation du scénario, selon la file.",
+    pitch: "Livraison en 3 h après validation du scénario, seulement les 22 et 23 décembre, selon la capacité.",
   },
 };
 

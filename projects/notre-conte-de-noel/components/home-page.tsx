@@ -23,7 +23,7 @@ const STEPS = [
   {
     n: "4",
     title: "Le film pour le réveillon",
-    text: "Vous relisez le scénario. Un humain relit le film. Livraison le 24 décembre si la commande part avant le 21.",
+    text: "Vous relisez le scénario sous 24 h. Une retouche gratuite. Un humain relit le film. Commande avant le 21 décembre 23 h 59 : livraison avant midi le 24.",
   },
 ];
 
@@ -111,9 +111,10 @@ export function HomePage() {
         <div className="mx-auto max-w-5xl px-4">
           <h2 className="font-serif text-3xl sm:text-4xl">Si le film vous déçoit</h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Satisfait ou refait, sinon remboursé, 14 jours après la livraison. Le film est nettement
-            personnalisé : le droit de rétractation légal ne s'applique pas une fois la production
-            lancée, à condition d'avoir coché les cases. La garantie commerciale, elle, reste.
+            Satisfait ou refait, sinon remboursé, 14 jours après la livraison, avec 1 retouche gratuite
+            du scénario. Le film est nettement personnalisé : le droit de rétractation légal ne
+            s'applique pas une fois la production lancée, à condition d'avoir coché les cases. La
+            garantie commerciale, elle, reste.
           </p>
           <p className="mt-4 text-sm">
             <Link className="underline" href="/cgv">

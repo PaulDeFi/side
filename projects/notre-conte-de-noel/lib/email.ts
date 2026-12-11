@@ -42,7 +42,7 @@ export function confirmationEmail(order: Order): { subject: string; html: string
 Nous avons bien reçu votre commande (${euros(order.amountCents)} TTC).
 Numéro : ${order.id}
 
-Prochaine étape : un scénario à relire. Le film part après votre validation, puis une relecture humaine de notre côté, pour le ${order.extras.express ? "créneau express" : "réveillon"}.
+Prochaine étape : un scénario à relire sous 24 h (1 retouche gratuite). Le film part après votre validation, puis une relecture humaine. Livraison garantie avant le 24 décembre à 12 h pour une commande standard.
 
 Satisfait ou refait, sinon remboursé sous 14 jours après livraison.
 
@@ -51,7 +51,7 @@ ${BRAND.email}`;
   const html = `<p>Bonjour ${order.draft.buyerFirstName || ""},</p>
 <p>Nous avons bien reçu votre commande (<strong>${euros(order.amountCents)} TTC</strong>).</p>
 <p>Numéro : <code>${order.id}</code></p>
-<p>Prochaine étape : un scénario à relire. Le film part après votre validation, puis une relecture humaine de notre côté.</p>
+<p>Prochaine étape : un scénario à relire sous 24 h (1 retouche gratuite). Le film part après votre validation, puis une relecture humaine. Livraison garantie avant le 24 décembre à 12 h pour une commande standard.</p>
 <p><a href="${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}">Voir le scénario</a></p>
 <p>Satisfait ou refait, sinon remboursé sous 14 jours après livraison.</p>`;
   return { subject, html, text };

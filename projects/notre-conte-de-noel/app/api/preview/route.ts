@@ -31,7 +31,11 @@ export async function POST(request: Request) {
     return Response.json({ error: "Requête illisible." }, { status: 400 });
   }
 
-  const draft = { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras }, ...body.draft };
+  const draft = {
+    ...EMPTY_DRAFT,
+    ...body.draft,
+    extras: { ...EMPTY_DRAFT.extras, ...body.draft?.extras },
+  };
   if (!isValidEmail(draft.email) || !draft.previewOptIn) {
     return Response.json({ error: "E-mail et consentement d'affiche requis." }, { status: 400 });
   }

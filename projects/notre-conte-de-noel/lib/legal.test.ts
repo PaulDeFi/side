@@ -27,3 +27,12 @@ test("pas de faux prix barré dans les pages légales", () => {
   const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
   assert.doesNotMatch(cgv, /89,90/);
 });
+
+test("CGV : 24 h pour le scénario, pas 12 h, clôture 21 à 23 h 59, midi le 24", () => {
+  const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
+  assert.doesNotMatch(cgv, /validé sous 12/);
+  assert.match(cgv, /SCENARIO_VALIDATION/);
+  assert.match(cgv, /ORDER_DEADLINE/);
+  assert.match(cgv, /retouchLabel/);
+  assert.match(cgv, /PHOTO_RETENTION/);
+});

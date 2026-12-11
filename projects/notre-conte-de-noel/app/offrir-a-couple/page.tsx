@@ -46,7 +46,7 @@ export default function Page() {
           },
           {
             q: "C'est trop tard après le 21 décembre ?",
-            a: "La livraison garantie pour le réveillon s'arrête le 21. Après, selon la file, ou un avoir.",
+            a: "La commande standard se clôt le 21 décembre à 23 h 59. Livraison garantie avant midi le 24. Les 22 et 23 : Express (3 h) seulement, selon la capacité.",
           },
         ],
       }}

@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage, Ph } from "@/components/legal-page";
+import {
+  DELIVERY,
+  EXPRESS_WINDOW,
+  GUARANTEE,
+  ORDER_DEADLINE,
+  PHOTO_RETENTION,
+  SCENARIO_VALIDATION,
+} from "@/lib/brand";
 import { COMPANY_PLACEHOLDERS as C } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
@@ -24,8 +32,10 @@ export default function Page() {
       </p>
       <h2>Livraison</h2>
       <p>
-        Commande avant le 21 décembre 2026 23:59 (heure de Paris) et scénario validé sous 12 h : film
-        au plus tard le 24 décembre. Express : dans les 3 h après validation, selon la file. 100 %
+        Commande standard avant le {ORDER_DEADLINE.label} 2026 à {ORDER_DEADLINE.timeLabel} (heure de
+        Paris) et scénario validé sous {SCENARIO_VALIDATION.label} : film livré {DELIVERY.noonLabel}{" "}
+        (midi, heure de Paris). Express ({EXPRESS_WINDOW.hours} h après validation du scénario) :
+        seulement les {EXPRESS_WINDOW.fromLabel} et {EXPRESS_WINDOW.toLabel}, selon la capacité. 100 %
         numérique. Pas de DVD.
       </p>
       <h2>Droit de rétractation</h2>
@@ -36,8 +46,13 @@ export default function Page() {
         contenu entièrement fourni (art. L221-28 3° et 13° du Code de la consommation).
       </p>
       <p>
-        Garantie commerciale : Satisfait ou refait, sinon remboursé, 14 jours après la livraison.
-        Formulaire : page Rétractation.
+        Garantie commerciale : {GUARANTEE.label}, {GUARANTEE.afterDays} jours après la livraison, avec{" "}
+        {GUARANTEE.retouchLabel}. Formulaire : page Rétractation.
+      </p>
+      <h2>Photos</h2>
+      <p>
+        Les photos servent uniquement à produire le conte. Elles sont supprimées {PHOTO_RETENTION.label},
+        ou plus tôt sur demande.
       </p>
       <h2>IA et licence</h2>
       <p>

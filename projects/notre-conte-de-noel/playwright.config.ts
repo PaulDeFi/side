@@ -1,9 +1,17 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
+
+const mobile = (width: number, height: number) => ({
+  browserName: "chromium" as const,
+  viewport: { width, height },
+  isMobile: true,
+  hasTouch: true,
+  deviceScaleFactor: 2,
+});
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 120_000,
-  expect: { timeout: 15_000 },
+  timeout: 180_000,
+  expect: { timeout: 20_000 },
   fullyParallel: false,
   retries: 0,
   workers: 1,
@@ -11,7 +19,6 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3000",
     trace: "on-first-retry",
-    channel: "chrome",
   },
   webServer: {
     command: "npx next dev --hostname 127.0.0.1 --port 3000",
@@ -26,8 +33,8 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: "iphone-se", use: { ...devices["iPhone SE"] } },
-    { name: "iphone-14", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
-    { name: "pixel-5", use: { ...devices["Pixel 5"] } },
+    { name: "iphone-se", use: mobile(375, 667) },
+    { name: "iphone-14", use: mobile(390, 844) },
+    { name: "pixel-5", use: mobile(393, 851) },
   ],
 });

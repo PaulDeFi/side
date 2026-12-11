@@ -33,7 +33,12 @@ function loadDraft(): Draft {
   try {
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras } };
-    return { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras }, ...(JSON.parse(raw) as Draft) };
+    const parsed = JSON.parse(raw) as Partial<Draft>;
+    return {
+      ...EMPTY_DRAFT,
+      ...parsed,
+      extras: { ...EMPTY_DRAFT.extras, ...parsed.extras },
+    };
   } catch {
     return { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras } };
   }
@@ -731,6 +736,7 @@ function AppearanceFields({
     <fieldset className="space-y-3">
       <legend className="font-serif text-[1.85rem] leading-tight">{title}</legend>
       <input
+        data-testid="input-hair"
         className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3"
         placeholder="Cheveux"
         value={value.hair}

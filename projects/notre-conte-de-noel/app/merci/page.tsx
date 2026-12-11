@@ -29,8 +29,9 @@ export default async function Page({
             Commande {order.id.slice(0, 8)} — {euros(order.amountCents)} TTC. Un e-mail part à {order.email}.
           </p>
           <p className="mt-4">
-            Prochaine étape : le scénario à relire. Le film ne tourne qu'après votre feu vert, puis une relecture
-            humaine.
+            Prochaine étape : le scénario à relire sous 24 h (1 retouche gratuite). Le film ne tourne qu'après
+            votre feu vert, puis une relecture humaine. Livraison garantie avant midi le 24 pour une commande
+            standard.
           </p>
         </>
       ) : (

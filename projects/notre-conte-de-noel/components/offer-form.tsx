@@ -118,7 +118,7 @@ export function OfferForm({ order }: { order: Pick<Order, "id" | "extras"> }) {
         <span>
           Je reconnais perdre mon droit de rétractation légal une fois le contenu numérique entièrement fourni, parce
           que le film est confectionné selon mes spécifications. La garantie « satisfait ou refait, sinon remboursé »
-          sous 14 jours après livraison reste.
+          sous 14 jours après livraison, avec 1 retouche gratuite du scénario, reste.
         </span>
       </label>
 

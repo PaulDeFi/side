@@ -24,13 +24,13 @@ export const metadata: Metadata = {
     template: `%s · ${BRAND.name}`,
   },
   description:
-    "Un conte de Noël animé, avec vos prénoms et vos souvenirs. Commandez avant le 21 décembre, prêt pour le réveillon.",
+    "Un conte de Noël animé, avec vos prénoms et vos souvenirs. Commandez avant le 21 décembre 23 h 59, livré avant midi le 24.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.instatech.fr"),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" data-scroll-behavior="smooth">
       <body className={`${nunito.variable} ${cormorant.variable} font-sans antialiased`}>
         <UtmCapture />
         <SiteChrome>{children}</SiteChrome>

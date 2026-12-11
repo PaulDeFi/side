@@ -12,7 +12,7 @@ Des adultes 28–60 ans paient 40–60 € TTC pour un film de 1 min 30 à 3 min
 - Prix TTC : 39,90 € (1:30) · 49,90 € (2:00) · 59,90 € (3:00, pré-sélectionné). Chanson 19,90 € · livre PDF 12,90 € · lettre 7,90 € · personne en plus 3,90 € · express 9,90 €.
 - Pas de faux avis, pas de compteur, pas de prix barré (Omnibus).
 - Aperçu = affiche SVG personnalisée (0 € sans clés IA). Pas de livre ni de film avant paiement.
-- Clôture standard : **21 décembre**. Livraison : **24 décembre**.
+- Clôture standard : **21 décembre 23 h 59**. Express 3 h : **22 et 23 décembre**, selon la capacité. Livraison garantie **avant le 24 décembre à 12 h**. Scénario à valider sous **24 h**, 1 retouche gratuite. Photos effacées **30 jours après la livraison**.
 
 ## Lancer en local
 

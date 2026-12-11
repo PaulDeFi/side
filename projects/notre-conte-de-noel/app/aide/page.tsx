@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Aide" };
 const FAQ = [
   {
     q: "Combien de temps avant le film ?",
-    a: "Le scénario part après le paiement. Vous le validez. Un humain relit le film. Commande avant le 21 décembre : livraison pour le réveillon.",
+    a: "Le scénario part après le paiement. Vous avez 24 h pour le valider (1 retouche gratuite). Un humain relit le film. Commande standard avant le 21 décembre 23 h 59 : livraison avant midi le 24.",
   },
   {
     q: "Mon film n'est pas arrivé",
@@ -18,11 +18,11 @@ const FAQ = [
   },
   {
     q: "Commande après le 21 décembre",
-    a: "La date du 24 n'est plus garantie. Express selon la file, sinon remboursement ou avoir.",
+    a: "L'Express (3 h après validation) n'est ouvert que les 22 et 23 décembre, selon la capacité. Sinon remboursement ou avoir. La livraison garantie avant midi le 24 vaut pour les commandes standard closes le 21 à 23 h 59.",
   },
   {
     q: "Les figures ne me plaisent pas",
-    a: "Vous le dites avant le tournage. Retouche du scénario et des figures sans frais à cette étape.",
+    a: "1 retouche gratuite du scénario. Vous le dites avant le tournage. Les figures aussi se corrigent à cette étape.",
   },
   {
     q: "Livraison",
