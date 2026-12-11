@@ -15,4 +15,8 @@ test("Checkout laisse Stripe choisir les moyens du Dashboard", () => {
   assert.equal(params.currency, "eur");
   assert.equal(params.payment_method_types, undefined);
   assert.doesNotMatch(JSON.stringify(params), /paypal/);
+  assert.equal(params.line_items?.[0]?.price_data?.tax_behavior, "inclusive");
+  assert.equal(params.line_items?.[0]?.price_data?.unit_amount, order.amountCents);
+  assert.match(JSON.stringify(params.custom_text), /TVA 20 % incluse/);
+  assert.doesNotMatch(JSON.stringify(params), /"automatic_tax"/);
 });

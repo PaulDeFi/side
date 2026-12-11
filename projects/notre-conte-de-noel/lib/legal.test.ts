@@ -41,14 +41,20 @@ test("l'éditeur est renseigné, SIRET et TVA intra remplis", () => {
   assert.doesNotMatch(blob, /\[À COMPLÉTER : SIRET\]/i);
 });
 
-test("deux emplacements restent à compléter : régime de TVA et médiateur", () => {
-  assert.match(COMPANY.vatRegime, /À COMPLÉTER/);
-  assert.match(COMPANY.vatRegime, /293 B/);
+test("régime de TVA renseigné, médiateur encore à compléter", () => {
+  assert.doesNotMatch(COMPANY.vatRegime, /À COMPLÉTER/);
+  assert.match(COMPANY.vatRegime, /Assujetti/);
+  assert.match(COMPANY.vatRegime, /TVA 20 %/);
+  assert.match(COMPANY.vatRegime, /FR53921062188/);
+  assert.equal(COMPANY.vatIncluded, "TVA 20 % incluse");
   assert.match(COMPANY.mediateur, /À COMPLÉTER/);
   assert.doesNotMatch(COMPANY.mediateur, /FEVAD|CM2C|Medicys|CNPM/i);
-  const blob = pages.map((file) => readFileSync(path.join(process.cwd(), file), "utf8")).join("\n");
-  assert.match(blob, /C\.vatRegime/);
+  const blob = [...pages, "components/offer-form.tsx"]
+    .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
+    .join("\n");
+  assert.match(blob, /C\.vatRegime|COMPANY\.vatIncluded/);
   assert.match(blob, /C\.mediateur/);
+  assert.match(blob, /vatIncluded/);
 });
 
 test("pas de faux prix barré dans les pages légales", () => {

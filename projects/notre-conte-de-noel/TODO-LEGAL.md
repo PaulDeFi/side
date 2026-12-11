@@ -2,10 +2,11 @@
 
 Identité de l'éditeur : `lib/legal.ts` (`COMPANY`). Une ligne à changer, partout.
 
-Placeholders `[À COMPLÉTER]` encore visibles (surlignés) :
+Placeholder `[À COMPLÉTER]` encore visible (surligné) :
 
-- régime de TVA : `TVA 20 %` ou `TVA non applicable, art. 293 B du CGI`
 - nom et site du médiateur de la consommation (après adhésion réelle — pas de faux médiateur)
+
+TVA : assujetti, 20 %, n° FR53921062188. Prix TTC, TVA 20 % incluse.
 
 Hors pages, à conclure avant les paiements live :
 

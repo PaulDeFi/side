@@ -1,6 +1,6 @@
 /**
  * Identité de l'éditeur — à changer ici seulement.
- * Restent à compléter : régime de TVA, médiateur de la consommation.
+ * Reste à compléter : médiateur de la consommation.
  */
 export const COMPANY = {
   legalName: "Paul Laulan",
@@ -9,8 +9,8 @@ export const COMPANY = {
   adresse: "6 Villa Haussmann, 92130 Issy-les-Moulineaux, France",
   siret: "921 062 188 00013",
   vatNumber: "FR53921062188",
-  /** Régime : TVA 20 % ou franchise 293 B — ne pas inventer. */
-  vatRegime: "[À COMPLÉTER : TVA 20 % ou « TVA non applicable, art. 293 B du CGI »]",
+  vatRegime: "Assujetti à la TVA, TVA 20 %, n° FR53921062188",
+  vatIncluded: "TVA 20 % incluse",
   publication: "Paul Laulan",
   email: "paul@instatech.fr",
   /** Pas de faux médiateur : coller nom + site après adhésion. */

@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { BRAND, SITE_URL } from "./brand.ts";
+import { COMPANY } from "./legal.ts";
 import { lineItems, voucherLineItem, type ProductKind } from "./pricing.ts";
 import type { Order } from "./orders.ts";
 import { checkoutMetadata } from "./utm.ts";
@@ -44,6 +45,9 @@ export function checkoutSessionParams(order: Order): Stripe.Checkout.SessionCrea
     client_reference_id: order.id,
     success_url: success,
     cancel_url: cancel,
+    custom_text: {
+      submit: { message: `Prix TTC, ${COMPANY.vatIncluded}. N° TVA ${COMPANY.vatNumber}.` },
+    },
     metadata: {
       ...checkoutMetadata(order),
       product_kind: kind,
@@ -53,12 +57,13 @@ export function checkoutSessionParams(order: Order): Stripe.Checkout.SessionCrea
       price_data: {
         currency: "eur",
         unit_amount: item.amountCents,
+        tax_behavior: "inclusive",
         product_data: {
           name: item.name,
           description:
             kind === "voucher"
-              ? `${BRAND.name} — bon cadeau utilisable après le 21 décembre`
-              : `${BRAND.name} — commande personnalisée`,
+              ? `${BRAND.name} — bon cadeau utilisable après le 21 décembre. ${COMPANY.vatIncluded}.`
+              : `${BRAND.name} — commande personnalisée. ${COMPANY.vatIncluded}.`,
         },
       },
     })),
