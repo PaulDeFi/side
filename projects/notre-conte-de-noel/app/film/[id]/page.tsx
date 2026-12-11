@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { OrderMissing } from "@/components/order-missing";
-import { signFilmAccess } from "@/lib/film-access";
+import { notFound } from "next/navigation";
+import { signFilmAccess, verifyFilmAccess } from "@/lib/film-access";
 import { getOrder } from "@/lib/orders";
 
 export const metadata: Metadata = {
@@ -13,12 +13,15 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; t?: string }>;
 }) {
   const { id } = await params;
-  const { token } = await searchParams;
+  const { token, t } = await searchParams;
   const order = await getOrder(id);
-  if (!order || token !== order.customerToken) return <OrderMissing />;
+  if (!order) notFound();
+  const signed = verifyFilmAccess(t);
+  const buyer = Boolean(token && token === order.customerToken);
+  if (!buyer && signed?.orderId !== order.id) notFound();
 
   const filmSrc = `/api/pipeline?t=${encodeURIComponent(signFilmAccess(order.id))}`;
 

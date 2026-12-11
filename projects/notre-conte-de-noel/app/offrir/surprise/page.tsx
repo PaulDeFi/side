@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OrderMissing } from "@/components/order-missing";
-import { getOrder, getOrderByVoucherCode, orderIsPaid } from "@/lib/orders";
-import { SITE_URL } from "@/lib/brand";
+import { notFound } from "next/navigation";
+import { recipientFilmPath, verifyGiftAccess } from "@/lib/film-access";
+import { getOrder, orderIsPaid } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "La surprise",
@@ -12,18 +12,16 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; token?: string; code?: string }>;
+  searchParams: Promise<{ id?: string; token?: string; t?: string; code?: string }>;
 }) {
-  const { id, token, code } = await searchParams;
-  const order = code
-    ? await getOrderByVoucherCode(code)
-    : id
-      ? await getOrder(id)
-      : null;
-  if (!order) return <OrderMissing />;
-  if (token && token !== order.customerToken && token !== order.voucherCode) return <OrderMissing />;
+  const { id, token, t } = await searchParams;
+  const signed = verifyGiftAccess(t || token);
+  if (!signed) notFound();
+  const order = await getOrder(signed.orderId);
+  if (!order) notFound();
+  if (id && id !== order.id) notFound();
   const ready = orderIsPaid(order) && order.status === "delivered" && order.filmPath;
-  const watch = ready ? `${SITE_URL}/film/${order.id}?token=${order.customerToken}` : null;
+  const watch = ready ? recipientFilmPath(order.id) : null;
   return (
     <main className="mx-auto max-w-lg px-4 py-12" data-testid="page-surprise">
       <h1 className="font-serif text-4xl">C'est le moment</h1>

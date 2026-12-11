@@ -1,7 +1,7 @@
 export const CLIENT_ERROR = "Oups, réessaie dans un instant.";
 
 const LEAK =
-  /ENOENT|EACCES|EPERM|EEXIST|\/var\/task|\/tmp\/|node_modules|supabase|stack|at Object\.|Cannot find/i;
+  /ENOENT|EACCES|EPERM|EEXIST|\/var\/task|\/tmp\/|node_modules|supabase|stack|at Object\.|Cannot find|invalid input syntax|22P02|SQLSTATE|postgres|relation |column |uuid/i;
 
 export function publicErrorMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error ?? "");

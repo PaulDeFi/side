@@ -1,6 +1,6 @@
 import { confirmationEmail, sendMail } from "@/lib/email";
 import { sendInitiateCheckoutCapi, sendPurchaseCapi } from "@/lib/meta";
-import { createOrderInput, getOrder, recordPurchase, saveOrder } from "@/lib/orders";
+import { createOrderInput, getOrder, invalidOrderIdResponse, recordPurchase, saveOrder } from "@/lib/orders";
 import { computeTotalCents, type DurationId, type ExtraId } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/brand";
 import { canAcceptOrder } from "@/lib/calendar";
@@ -66,6 +66,8 @@ export const POST = withJson(async (request: Request) => {
   }
 
   if (!body.orderId) return Response.json({ error: "Commande manquante." }, { status: 400 });
+  const badId = invalidOrderIdResponse(body.orderId);
+  if (badId) return badId;
   const order = await getOrder(body.orderId);
   if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
 

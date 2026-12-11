@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { OrderMissing } from "@/components/order-missing";
+import { notFound } from "next/navigation";
 import { BRAND, SITE_URL } from "@/lib/brand";
+import { surprisePath } from "@/lib/film-access";
 import { getOrder, orderIsPaid } from "@/lib/orders";
 import { qrSvg } from "@/lib/qr";
 import { euros } from "@/lib/pricing";
@@ -16,10 +17,10 @@ export default async function Page({
   searchParams: Promise<{ id?: string; token?: string }>;
 }) {
   const { id, token } = await searchParams;
-  if (!id) return <OrderMissing />;
+  if (!id) notFound();
   const order = await getOrder(id);
-  if (!order || (token && token !== order.customerToken)) return <OrderMissing />;
-  const url = `${SITE_URL}/offrir/surprise?code=${encodeURIComponent(order.voucherCode)}`;
+  if (!order || (token && token !== order.customerToken)) notFound();
+  const url = `${SITE_URL}${surprisePath(order.id)}`;
   const svg = qrSvg(url);
   return (
     <main className="mx-auto max-w-md px-4 py-10 print:max-w-none" data-testid="page-gift-card">

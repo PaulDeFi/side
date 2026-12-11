@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { OfferForm } from "@/components/offer-form";
-import { OrderMissing } from "@/components/order-missing";
 import { PosterFrame } from "@/components/poster-frame";
 import { DELIVERY, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
 import { getOrder } from "@/lib/orders";
@@ -19,9 +19,9 @@ export default async function Page({
   searchParams: Promise<{ id?: string }>;
 }) {
   const { id } = await searchParams;
-  if (!id) return <OrderMissing />;
+  if (!id) notFound();
   const order = await getOrder(id);
-  if (!order) return <OrderMissing />;
+  if (!order) notFound();
 
   let story = order.storyPreview;
   if (!story || story.chapters.length < 6) {

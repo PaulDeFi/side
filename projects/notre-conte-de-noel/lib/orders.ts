@@ -173,6 +173,11 @@ function supabaseEnabled(): boolean {
   return supabaseConfigured();
 }
 
+function failPublic(label: string, message: string): never {
+  console.error(`[orders] ${label}`, message);
+  throw new Error(CLIENT_ERROR);
+}
+
 export const PAID_STATUSES: OrderStatus[] = [
   "paid",
   "scenario_ready",
@@ -197,7 +202,7 @@ export async function saveOrder(order: Order): Promise<Order> {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { error } = await sb.from("orders").upsert(toRow(order));
-    if (error) throw new Error(error.message);
+    if (error) failPublic("save", error.message);
     return order;
   }
   const store = await readStore();
@@ -208,16 +213,40 @@ export async function saveOrder(order: Order): Promise<Order> {
   return order;
 }
 
+/** UUID canonique (randomUUID). Un id hors format ne part jamais vers Postgres. */
+export const ORDER_ID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isOrderId(value: unknown): value is string {
+  return typeof value === "string" && ORDER_ID_RE.test(value);
+}
+
+/** 400 générique si un id est fourni mais n'est pas un UUID. */
+export function invalidOrderIdResponse(id: unknown): Response | null {
+  if (id == null || id === "") return null;
+  if (isOrderId(id)) return null;
+  return Response.json({ error: "Commande introuvable." }, { status: 400 });
+}
+
 export async function getOrder(id: string): Promise<Order | null> {
-  if (supabaseEnabled()) {
-    const { getSupabase } = await import("./supabase.ts");
-    const sb = getSupabase();
-    const { data, error } = await sb.from("orders").select("*").eq("id", id).maybeSingle();
-    if (error) throw new Error(error.message);
-    return data ? fromRow(data as Record<string, unknown>) : null;
+  if (!isOrderId(id)) return null;
+  try {
+    if (supabaseEnabled()) {
+      const { getSupabase } = await import("./supabase.ts");
+      const sb = getSupabase();
+      const { data, error } = await sb.from("orders").select("*").eq("id", id).maybeSingle();
+      if (error) {
+        console.error("[orders] get", error.message);
+        return null;
+      }
+      return data ? fromRow(data as Record<string, unknown>) : null;
+    }
+    const store = await readStore();
+    return store.orders.find((o) => o.id === id) ?? null;
+  } catch (error) {
+    console.error("[orders] get", error);
+    return null;
   }
-  const store = await readStore();
-  return store.orders.find((o) => o.id === id) ?? null;
 }
 
 export async function getOrderByVoucherCode(code: string): Promise<Order | null> {
@@ -242,19 +271,27 @@ export async function getOrderByUnsubToken(token: string): Promise<Order | null>
 }
 
 export async function getOrderBySession(sessionId: string): Promise<Order | null> {
-  if (supabaseEnabled()) {
-    const { getSupabase } = await import("./supabase.ts");
-    const sb = getSupabase();
-    const { data, error } = await sb
-      .from("orders")
-      .select("*")
-      .eq("stripe_session_id", sessionId)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    return data ? fromRow(data as Record<string, unknown>) : null;
+  try {
+    if (supabaseEnabled()) {
+      const { getSupabase } = await import("./supabase.ts");
+      const sb = getSupabase();
+      const { data, error } = await sb
+        .from("orders")
+        .select("*")
+        .eq("stripe_session_id", sessionId)
+        .maybeSingle();
+      if (error) {
+        console.error("[orders] session", error.message);
+        return null;
+      }
+      return data ? fromRow(data as Record<string, unknown>) : null;
+    }
+    const store = await readStore();
+    return store.orders.find((o) => o.stripeSessionId === sessionId) ?? null;
+  } catch (error) {
+    console.error("[orders] session", error);
+    return null;
   }
-  const store = await readStore();
-  return store.orders.find((o) => o.stripeSessionId === sessionId) ?? null;
 }
 
 export async function listOrders(): Promise<Order[]> {
@@ -262,7 +299,7 @@ export async function listOrders(): Promise<Order[]> {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
-    if (error) throw new Error(error.message);
+    if (error) failPublic("list", error.message);
     return (data ?? []).map((row) => fromRow(row as Record<string, unknown>));
   }
   const store = await readStore();
@@ -279,7 +316,7 @@ export async function recordPurchase(order: Order): Promise<void> {
       utm: order.utm,
       event_id: order.eventId,
     });
-    if (error) throw new Error(error.message);
+    if (error) failPublic("purchase", error.message);
     return;
   }
   const store = await readStore();
@@ -300,7 +337,7 @@ export async function listPurchases(): Promise<PurchaseRecord[]> {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { data, error } = await sb.from("purchases").select("*").order("created_at", { ascending: false }).limit(500);
-    if (error) throw new Error(error.message);
+    if (error) failPublic("purchases", error.message);
     return (data ?? []).map((row) => {
       const r = row as Record<string, unknown>;
       return {
@@ -320,7 +357,7 @@ export async function purchaseCount(): Promise<number> {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { count, error } = await sb.from("purchases").select("*", { count: "exact", head: true });
-    if (error) throw new Error(error.message);
+    if (error) failPublic("count", error.message);
     return count ?? 0;
   }
   const store = await readStore();

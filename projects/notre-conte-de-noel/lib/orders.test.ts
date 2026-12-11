@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EMPTY_DRAFT } from "./funnel.ts";
-import { createOrderInput, orderIsPaid } from "./orders.ts";
+import { createOrderInput, getOrder, isOrderId, orderIsPaid } from "./orders.ts";
 
 test("une commande d'aperçu n'est pas un achat", () => {
   const order = createOrderInput({
@@ -35,4 +35,17 @@ test("le code du bon cadeau n'est pas le jeton client", () => {
   assert.ok(order.voucherCode);
   assert.notEqual(order.voucherCode, order.customerToken);
   assert.doesNotMatch(order.voucherCode, /-/);
+});
+
+test("un id qui n'est pas un UUID est rejeté avant toute lecture", async () => {
+  const order = createOrderInput({
+    email: "a@b.fr",
+    draft: EMPTY_DRAFT,
+    previewSvg: "<svg />",
+  });
+  assert.equal(isOrderId("pas-un-vrai-id"), false);
+  assert.equal(isOrderId("commande-absente"), false);
+  assert.equal(isOrderId(order.id), true);
+  assert.equal(await getOrder("pas-un-vrai-id"), null);
+  assert.equal(await getOrder("not-a-uuid"), null);
 });
