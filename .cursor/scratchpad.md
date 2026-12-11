@@ -53,4 +53,4 @@ Added the Product Owner at `gpt-5.6-sol` (the model ID shown in the subagent doc
 
 ## Notre Conte de Noël (2026-12-11)
 
-Cadrage appliqué : 24 h scénario, clôture 21/12 23h59, Express 22–23, livraison avant 24/12 12h, garantie + 1 retouche, photos 30 jours après livraison, marque validée. PR #5 ouverte. E2E mobile 6/6 vert.
+Cadrage appliqué : 24 h scénario, clôture 21/12 23h59, Express 22–23, livraison avant 24/12 12h, garantie + 1 retouche, photos 30 jours après livraison, marque validée. PR #5 ouverte. E2E mobile 6/6 + Lighthouse accueil verts. CI GitHub Actions + smoke `SITE_URL` ajoutés. Ne pas merger depuis l'agent.

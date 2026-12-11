@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CONSENT_COPY } from "@/lib/consent";
 import {
-  CHIPS,
   DRAFT_STORAGE_KEY,
   EMPTY_DRAFT,
   FUNNEL_STEPS,
@@ -14,9 +13,11 @@ import {
   RECIPIENT_LABELS,
   RECIPIENTS,
   UTM_STORAGE_KEY,
+  chipsFor,
   nextStep,
   prevStep,
   stepIndex,
+  stepQuestion,
   validateStep,
   type Draft,
   type FunnelStep,
@@ -196,9 +197,9 @@ export function FunnelWizard({
     }
   }
 
-  function onPhoto(file: File | undefined) {
+  async function onPhoto(file: File | undefined) {
     if (!file) {
-      patch({ hasPhoto: false, photoConsent: false });
+      patch({ hasPhoto: false, photoConsent: false, photoPath: "" });
       setPhotoName("");
       return;
     }
@@ -206,8 +207,23 @@ export function FunnelWizard({
       setError("Photo trop lourde (5 Mo maximum).");
       return;
     }
-    setPhotoName(file.name);
-    patch({ hasPhoto: true });
+    setBusy(true);
+    setError(null);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const json = (await res.json()) as { path?: string; error?: string };
+      if (!res.ok || !json.path) throw new Error(json.error || "Envoi de la photo impossible.");
+      setPhotoName(file.name);
+      patch({ hasPhoto: true, photoPath: json.path });
+    } catch (e) {
+      setPhotoName("");
+      patch({ hasPhoto: false, photoPath: "" });
+      setError(e instanceof Error ? e.message : "Envoi de la photo impossible.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const titleClass = "font-serif text-[1.85rem] leading-tight sm:text-4xl";
@@ -252,9 +268,9 @@ export function FunnelWizard({
 
         {step === "duree" && (
           <fieldset>
-            <legend className={titleClass}>Depuis combien de temps ?</legend>
+            <legend className={titleClass}>{stepQuestion("duree", draft.recipient)}</legend>
             <ChipList
-              options={CHIPS.duree ?? []}
+              options={chipsFor("duree", draft.recipient)}
               value={draft.durationLabel}
               onPick={(label) => pick({ durationLabel: label, relationship: label, years: label })}
             />
@@ -263,8 +279,12 @@ export function FunnelWizard({
 
         {step === "lieu" && (
           <fieldset>
-            <legend className={titleClass}>Où l'histoire a-t-elle commencé ?</legend>
-            <ChipList options={CHIPS.lieu ?? []} value={draft.place} onPick={(label) => pick({ place: label })} />
+            <legend className={titleClass}>{stepQuestion("lieu", draft.recipient)}</legend>
+            <ChipList
+              options={chipsFor("lieu", draft.recipient)}
+              value={draft.place}
+              onPick={(label) => pick({ place: label })}
+            />
             <CustomToggle open={custom} setOpen={setCustom} value={draft.place} onChange={(v) => patch({ place: v })} />
           </fieldset>
         )}
@@ -284,9 +304,9 @@ export function FunnelWizard({
 
         {step === "histoire" && (
           <fieldset>
-            <legend className={titleClass}>Comment ça commence ?</legend>
+            <legend className={titleClass}>{stepQuestion("histoire", draft.recipient)}</legend>
             <ChipList
-              options={CHIPS.histoire ?? []}
+              options={chipsFor("histoire", draft.recipient)}
               value={draft.originStory}
               onPick={(label) => pick({ originStory: label })}
             />
@@ -315,7 +335,7 @@ export function FunnelWizard({
           <fieldset>
             <legend className={titleClass}>De quoi riez-vous encore ?</legend>
             <ChipList
-              options={CHIPS.rire ?? []}
+              options={chipsFor("rire", draft.recipient)}
               value={draft.funnyMemory}
               onPick={(label) => pick({ funnyMemory: label })}
             />
@@ -344,7 +364,7 @@ export function FunnelWizard({
           <fieldset>
             <legend className={titleClass}>Qu'est-ce qui vous définit aujourd'hui ?</legend>
             <ChipList
-              options={CHIPS.present ?? []}
+              options={chipsFor("present", draft.recipient)}
               value={draft.present}
               onPick={(label) => pick({ present: label })}
             />
@@ -373,7 +393,7 @@ export function FunnelWizard({
           <fieldset>
             <legend className={titleClass}>Que doit-on ressentir à la fin ?</legend>
             <ChipList
-              options={CHIPS.sentiment ?? []}
+              options={chipsFor("sentiment", draft.recipient)}
               value={draft.feeling}
               onPick={(label) => pick({ feeling: label })}
             />
@@ -383,15 +403,19 @@ export function FunnelWizard({
         {step === "photo" && (
           <fieldset>
             <legend className={titleClass}>Une photo, si vous voulez</legend>
-            <p className="mt-3 text-sm text-muted-foreground">{CONSENT_COPY.photo} Elle n'est jamais publiée.</p>
+            <p className="mt-3 text-sm text-muted-foreground">{CONSENT_COPY.photo}</p>
             <input
               data-testid="input-photo"
               className="mt-6 block w-full text-sm"
               type="file"
               accept="image/*"
-              onChange={(e) => onPhoto(e.target.files?.[0])}
+              onChange={(e) => void onPhoto(e.target.files?.[0])}
             />
-            {photoName ? <p className="mt-2 text-sm">Fichier : {photoName}</p> : null}
+            {photoName ? (
+              <p className="mt-2 text-sm" data-testid="photo-stored">
+                Fichier : {photoName}
+              </p>
+            ) : null}
             {draft.hasPhoto ? (
               <label className="mt-4 flex items-start gap-3 text-sm">
                 <input
@@ -421,7 +445,7 @@ export function FunnelWizard({
               data-testid="skip-photo"
               className="mt-4 min-h-12 text-sm underline"
               onClick={() => {
-                const nextDraft = { ...draft, hasPhoto: false, photoConsent: false };
+                const nextDraft = { ...draft, hasPhoto: false, photoConsent: false, photoPath: "" };
                 setDraft(nextDraft);
                 goNext(nextDraft);
               }}
@@ -535,7 +559,7 @@ export function FunnelWizard({
           <fieldset>
             <legend className={titleClass}>Ce qui doit absolument apparaître</legend>
             <ChipList
-              options={CHIPS.essentiel ?? []}
+              options={chipsFor("essentiel", draft.recipient)}
               value={draft.mustInclude}
               onPick={(label) => pick({ mustInclude: label === "Surprise" ? "surprise" : label })}
             />
@@ -552,7 +576,7 @@ export function FunnelWizard({
           <fieldset>
             <legend className={titleClass}>Une chanson au générique ?</legend>
             <p className="mt-3 text-sm text-muted-foreground">
-              {EXTRAS.song.pitch} {euros(EXTRAS.song.priceCents)} TTC. Pas de prix barré.
+              {EXTRAS.song.pitch} {euros(EXTRAS.song.priceCents)} TTC.
             </p>
             <div className="mt-6 grid gap-2">
               <button
@@ -579,7 +603,7 @@ export function FunnelWizard({
           <div>
             <h1 className={titleClass}>Nous dessinons vos figures</h1>
             <p className="mt-3 text-sm text-muted-foreground">
-              Aperçu local, sans appel payant tant que les clés IA ne sont pas là. L'affiche vient juste après l'e-mail.
+              Un premier dessin, à partir de vos réponses. Vous verrez l'affiche juste après l'e-mail.
             </p>
             <div className="mt-6 h-2 rounded-full bg-muted">
               <div className="h-2 rounded-full bg-gold" style={{ width: `${figurePct}%` }} />

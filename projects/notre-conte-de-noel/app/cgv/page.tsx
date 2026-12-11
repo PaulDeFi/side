@@ -27,7 +27,7 @@ export default function Page() {
       </p>
       <h2>Prix</h2>
       <p>
-        Prix TTC affichés en euros. Un paiement, pas d'abonnement. Pas de prix barré. Facture sur
+        Prix TTC affichés en euros. Un paiement, pas d'abonnement. Facture sur
         demande à {C.email}.
       </p>
       <h2>Livraison</h2>

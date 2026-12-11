@@ -99,8 +99,7 @@ export function HomePage() {
       <section className="mx-auto max-w-5xl px-4 py-16" id="prix">
         <h2 className="font-serif text-3xl sm:text-4xl">Un paiement. Pas d'abonnement.</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Trois durées, prix TTC. Pas de prix barré : nous n'avons pas vendu plus cher les trente jours
-          précédents.
+          Trois durées, prix TTC. Nous n'avons pas vendu plus cher les trente jours précédents.
         </p>
         <div className="mt-8">
           <PricingGrid />

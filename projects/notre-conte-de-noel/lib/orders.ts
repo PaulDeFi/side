@@ -48,6 +48,7 @@ export type Order = {
   previewImageUrl?: string;
   scenario?: Scenario;
   filmPath?: string;
+  photoPath?: string;
   customerToken: string;
   photosDeleteAfter: string;
   filmDeleteAfter: string;
@@ -102,6 +103,7 @@ export function createOrderInput(params: {
     utm: params.utm ?? EMPTY_UTM,
     eventId: randomUUID(),
     previewSvg: params.previewSvg,
+    photoPath: params.draft.photoPath || undefined,
     customerToken: randomUUID(),
     photosDeleteAfter: addDays(now, PHOTO_DAYS),
     filmDeleteAfter: addDays(now, FILM_DAYS),

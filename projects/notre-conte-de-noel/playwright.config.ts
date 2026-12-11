@@ -35,9 +35,7 @@ export default defineConfig({
   webServer: isSmoke
     ? undefined
     : {
-        command: process.env.CI
-          ? "npx next start --hostname 127.0.0.1 --port 3000"
-          : "npx next dev --hostname 127.0.0.1 --port 3000",
+        command: "npx next dev --hostname 127.0.0.1 --port 3000",
         url: "http://127.0.0.1:3000",
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
@@ -46,9 +44,10 @@ export default defineConfig({
   projects: isSmoke
     ? [{ name: "smoke", use: mobile(390, 844), testMatch: /smoke\.spec\.ts/ }]
     : [
-        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts/ },
-        { name: "iphone-14", use: mobile(390, 844), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts/ },
-        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts/ },
+        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts/ },
+        { name: "iphone-14", use: mobile(390, 844), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts/ },
+        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts/ },
         { name: "lighthouse", testMatch: /lighthouse\.spec\.ts/ },
+        { name: "checks", use: mobile(390, 844), testMatch: /blocking\.spec\.ts/ },
       ],
 });

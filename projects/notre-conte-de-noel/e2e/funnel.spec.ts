@@ -70,7 +70,7 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
     mimeType: "image/png",
     buffer: PNG,
   });
-  await expect(page.getByText(/Fichier/)).toBeVisible();
+  await expect(page.getByTestId("photo-stored")).toBeVisible();
   await page.getByTestId("consent-photo").check();
   await page.screenshot({ path: path.join(shotDir, `${tag}-photo.png`) });
   await next(page);

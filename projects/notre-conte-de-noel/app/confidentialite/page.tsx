@@ -26,8 +26,7 @@ export default function Page() {
         Vercel (hébergement), Supabase (base, région UE si configurée), Stripe (paiement), Resend
         (e-mails), Meta (pixel/CAPI si vous acceptez les cookies), fal.ai / Alibaba / Google /
         ElevenLabs pour l'image, la vidéo, la voix et la musique. Certains sont hors Union européenne
-        (États-Unis, Singapour, Chine). Clauses types et DPA à conclure avant l'ouverture des
-        paiements.
+        (États-Unis, Singapour, Chine).
       </p>
       <h2>IA</h2>
       <p>Film généré par IA. Transparence au générique et sur la page de visionnage.</p>

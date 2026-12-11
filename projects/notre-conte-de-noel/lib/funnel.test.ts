@@ -3,8 +3,10 @@ import test from "node:test";
 import {
   EMPTY_DRAFT,
   FUNNEL_STEPS,
+  chipsFor,
   nextStep,
   prevStep,
+  stepQuestion,
   validateStep,
   isChildRecipient,
   visibleSteps,
@@ -43,6 +45,18 @@ test("photo d'enfant : tuteur obligatoire", () => {
   };
   assert.equal(isChildRecipient("enfants"), true);
   assert.match(validateStep("photo", draft) ?? "", /tuteur/);
+});
+
+test("enfant et grands-parents : pas de « au travail » ni de « depuis combien de temps »", () => {
+  assert.equal(stepQuestion("duree", "enfants"), "Quel âge a l'enfant ?");
+  assert.doesNotMatch(stepQuestion("duree", "enfants"), /depuis combien de temps/i);
+  assert.doesNotMatch(stepQuestion("lieu", "enfants"), /histoire a-t-elle commencé/i);
+  assert.ok(!chipsFor("lieu", "enfants").includes("Au travail"));
+  assert.ok(chipsFor("lieu", "enfants").includes("À la maison"));
+  assert.doesNotMatch(stepQuestion("duree", "grands-parents"), /depuis combien de temps/i);
+  assert.ok(!chipsFor("lieu", "grands-parents").includes("Au travail"));
+  assert.ok(chipsFor("duree", "partenaire").includes("1 à 5 ans"));
+  assert.ok(chipsFor("lieu", "partenaire").includes("Au travail"));
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {

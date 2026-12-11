@@ -114,6 +114,7 @@ export type Draft = {
   appearanceBuyer: Appearance;
   skipAppearance: boolean;
   hasPhoto: boolean;
+  photoPath: string;
   photoConsent: boolean;
   childGuardianConsent: boolean;
   extras: {
@@ -157,6 +158,7 @@ export const EMPTY_DRAFT: Draft = {
   appearanceBuyer: { ...EMPTY_APPEARANCE },
   skipAppearance: false,
   hasPhoto: false,
+  photoPath: "",
   photoConsent: false,
   childGuardianConsent: false,
   extras: {
@@ -177,6 +179,25 @@ export function isChildRecipient(recipient: RecipientId | null): boolean {
 
 export function isCoupleLike(recipient: RecipientId | null): boolean {
   return recipient === "partenaire" || recipient === "couple-amis";
+}
+
+export function isFamilyElder(recipient: RecipientId | null): boolean {
+  return recipient === "grands-parents";
+}
+
+export function isParentRecipient(recipient: RecipientId | null): boolean {
+  return recipient === "maman" || recipient === "papa" || recipient === "parents";
+}
+
+export type FunnelTone = "couple" | "enfant" | "grands-parents" | "parent" | "ami" | "autre";
+
+export function funnelTone(recipient: RecipientId | null): FunnelTone {
+  if (isChildRecipient(recipient)) return "enfant";
+  if (isFamilyElder(recipient)) return "grands-parents";
+  if (isParentRecipient(recipient)) return "parent";
+  if (isCoupleLike(recipient)) return "couple";
+  if (recipient === "ami") return "ami";
+  return "autre";
 }
 
 function shouldSkip(step: FunnelStep, draft: Draft): boolean {
@@ -236,7 +257,10 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "occasion":
       return need(draft.occasion, "Choisissez l'occasion.");
     case "duree":
-      return need(draft.durationLabel, "Dites depuis combien de temps.");
+      return need(
+        draft.durationLabel,
+        funnelTone(draft.recipient) === "enfant" ? "Indiquez l'âge de l'enfant." : "Choisissez une durée, même vague.",
+      );
     case "lieu":
       return need(draft.place, "Un lieu, même vague, suffit.");
     case "lieu-detail":
@@ -313,7 +337,7 @@ export const DRAFT_STORAGE_KEY = "ncdn-draft";
 export const UTM_STORAGE_KEY = "ncdn-utm";
 export const CONSENT_STORAGE_KEY = "ncdn-consent";
 
-export const CHIPS: Partial<Record<FunnelStep, string[]>> = {
+const DEFAULT_CHIPS: Partial<Record<FunnelStep, string[]>> = {
   duree: ["Moins d'un an", "1 à 5 ans", "5 à 15 ans", "15 à 30 ans", "Plus de 30 ans"],
   lieu: ["Au travail", "En soirée", "En ligne", "En voyage", "Dans le quartier", "À l'école"],
   histoire: ["Un regard", "Une aide inattendue", "Un malentendu", "Une fête"],
@@ -322,3 +346,98 @@ export const CHIPS: Partial<Record<FunnelStep, string[]>> = {
   sentiment: ["Aimé(e)", "Fier / fière", "Ému(e)", "En sécurité"],
   essentiel: ["Un lieu", "Un objet", "Un animal", "Une phrase", "Surprise"],
 };
+
+const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
+  couple: {},
+  ami: {
+    lieu: ["En soirée", "À l'école", "En voyage", "Dans le quartier", "En ligne"],
+    histoire: ["Une blague", "Un voyage", "Une aide inattendue", "Une fête"],
+  },
+  parent: {
+    duree: ["Toujours", "Depuis l'enfance", "Quelques années", "Cette année"],
+    lieu: ["À la maison", "Dans la cuisine", "En voyage", "À l'école"],
+    histoire: ["Un manteau trop grand", "La radio du 24", "Une lettre jamais envoyée", "Un surnom"],
+    present: ["On s'appelle", "On se soutient", "On se taquine", "On se retrouve"],
+  },
+  enfant: {
+    duree: ["1 à 3 ans", "4 à 6 ans", "7 à 10 ans", "11 ans et plus"],
+    lieu: ["À la maison", "À l'école", "Chez les grands-parents", "Dans le jardin"],
+    histoire: ["Le 24 décembre", "Le doudou", "Les chaussons trop grands", "La fenêtre aux lumières"],
+    rire: ["Un gâteau volé", "Un mot inventé", "Un déguisement", "Une recette"],
+    present: ["Les pyjamas", "Le doudou", "On se retrouve", "On se taquine"],
+    sentiment: ["Aimé", "Fier", "En sécurité", "Émerveillé"],
+    essentiel: ["Le doudou", "Une phrase", "Un animal", "Un objet", "Surprise"],
+  },
+  "grands-parents": {
+    duree: ["Le premier Noël", "Quelques Noëls", "Beaucoup de Noëls", "Toujours"],
+    lieu: ["À la maison", "Au jardin", "Au marché", "Le fauteuil près de la fenêtre"],
+    histoire: ["Le jardin", "La tarte trop cuite", "La boîte à photos", "Le chien des Noëls"],
+    rire: ["Une recette", "Une histoire racontée trop souvent", "Un chien trop présent", "Un cadeau raté"],
+    present: ["On se retrouve", "On se taquine", "On se soutient", "On raconte"],
+    essentiel: ["Un objet de la maison", "Une phrase", "Un animal", "Les petits-enfants", "Surprise"],
+  },
+  autre: {},
+};
+
+export function chipsFor(step: FunnelStep, recipient: RecipientId | null): string[] {
+  const tone = funnelTone(recipient);
+  return TONE_CHIPS[tone][step] ?? DEFAULT_CHIPS[step] ?? [];
+}
+
+/** @deprecated utiliser chipsFor — conservé pour les imports existants */
+export const CHIPS = DEFAULT_CHIPS;
+
+export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): string {
+  const tone = funnelTone(recipient);
+  const byTone: Partial<Record<FunnelStep, Partial<Record<FunnelTone, string>>>> = {
+    duree: {
+      enfant: "Quel âge a l'enfant ?",
+      "grands-parents": "Combien de Noëls autour de cette table ?",
+      parent: "Depuis quand cette histoire-là ?",
+      couple: "Depuis combien de temps ?",
+    },
+    lieu: {
+      enfant: "Où se passe souvent Noël ?",
+      "grands-parents": "Où les retrouve-t-on le 24 ?",
+      parent: "Où se passe le geste que vous reconnaîtriez les yeux fermés ?",
+      couple: "Où vous êtes-vous croisés la première fois ?",
+    },
+    histoire: {
+      enfant: "Comment l'enfant appelle-t-il le 24 décembre ?",
+      "grands-parents": "Quel objet de la maison doit apparaître ?",
+      parent: "Quel geste d'elle ou de lui reconnaîtriez-vous les yeux fermés ?",
+      couple: "Comment ça commence ?",
+    },
+  };
+  return (
+    byTone[step]?.[tone] ||
+    byTone[step]?.couple ||
+    {
+      destinataire: "À qui offrez-vous ce conte ?",
+      occasion: "Pour quelle occasion ?",
+      duree: "Depuis combien de temps ?",
+      lieu: "Où l'histoire a-t-elle commencé ?",
+      "lieu-detail": "Comment, exactement ?",
+      histoire: "Comment ça commence ?",
+      "histoire-detail": "Qu'est-ce qui vous a frappé ?",
+      rire: "De quoi riez-vous encore ?",
+      "rire-detail": "Qui était dans la scène ?",
+      present: "Qu'est-ce qui vous définit aujourd'hui ?",
+      "present-detail": "Un geste, une habitude",
+      sentiment: "Que doit-on ressentir à la fin ?",
+      photo: "Une photo, si vous voulez",
+      "prenom-destinataire": "Le prénom à l'écran",
+      "apparence-1": "Traits de la personne à l'écran",
+      "prenom-acheteur": "Votre prénom",
+      "apparence-2": "Vos traits, si vous êtes dans le film",
+      autres: "Qui d'autre doit apparaître ?",
+      ambiance: "Quelle ambiance ?",
+      essentiel: "Un détail à ne pas oublier",
+      chanson: "Une chanson ?",
+      figures: "Les figures",
+      livre: "Un livre ?",
+      email: "Votre e-mail",
+    }[step] ||
+    ""
+  );
+}

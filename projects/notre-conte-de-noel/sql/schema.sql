@@ -42,3 +42,9 @@ create table if not exists photos (
 );
 
 alter table photos enable row level security;
+
+-- Bucket privé, région du projet Supabase (UE). À créer une fois dans le dashboard
+-- si cette instruction n'est pas autorisée en SQL : nom `photos`, public = false.
+insert into storage.buckets (id, name, public)
+  values ('photos', 'photos', false)
+  on conflict (id) do nothing;

@@ -3,6 +3,7 @@ import { sendPurchaseCapi } from "@/lib/meta";
 import { getOrder, recordPurchase, saveOrder } from "@/lib/orders";
 import { computeTotalCents, type DurationId, type ExtraId } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/brand";
+import { checkoutMode } from "@/lib/checkout-policy";
 import { createCheckoutSession } from "@/lib/stripe";
 
 export async function POST(request: Request) {
@@ -30,7 +31,14 @@ export async function POST(request: Request) {
   order.amountCents = computeTotalCents(duration, extras);
   order.updatedAt = new Date().toISOString();
 
-  if (!process.env.STRIPE_SECRET_KEY) {
+  const mode = checkoutMode();
+  if (mode === "unavailable") {
+    return Response.json(
+      { error: "Paiement indisponible pour le moment. Réessayez un peu plus tard." },
+      { status: 503 },
+    );
+  }
+  if (mode === "mock") {
     order.status = "paid";
     order.paidAt = new Date().toISOString();
     await saveOrder(order);
@@ -38,11 +46,7 @@ export async function POST(request: Request) {
     const mail = confirmationEmail(order);
     await sendMail({ to: order.email, ...mail });
     await sendPurchaseCapi(order);
-    return Response.json({
-      url: `${SITE_URL}/merci?id=${order.id}`,
-      mock: true,
-      detail: "STRIPE_SECRET_KEY absente : paiement simulé en local uniquement.",
-    });
+    return Response.json({ url: `${SITE_URL}/merci?id=${order.id}` });
   }
 
   order.status = "pending_payment";
