@@ -10,6 +10,7 @@ test("une commande d'aperçu n'est pas un achat", () => {
     previewSvg: "<svg />",
   });
   assert.equal(order.status, "preview");
+  assert.equal(order.eventId, order.id);
   assert.ok(order.eventId.length > 8);
   assert.equal(order.currency, "eur");
 });

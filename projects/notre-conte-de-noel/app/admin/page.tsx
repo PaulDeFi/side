@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-auth";
-import { listOrders, purchaseCount } from "@/lib/orders";
+import { listOrders, listPurchases, purchaseCount } from "@/lib/orders";
 import { AdminLogin } from "@/components/admin-login";
 import { AdminBoard } from "@/components/admin-board";
 
@@ -22,14 +22,14 @@ export default async function Page() {
     );
   }
 
-  const [orders, count] = await Promise.all([listOrders(), purchaseCount()]);
+  const [orders, count, purchases] = await Promise.all([listOrders(), purchaseCount(), listPurchases()]);
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="font-serif text-4xl">Commandes</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Achats comptés ici (pas par Meta) : {count}. La livraison exige une QA humaine.
       </p>
-      <AdminBoard orders={orders} />
+      <AdminBoard orders={orders} purchases={purchases} />
     </main>
   );
 }

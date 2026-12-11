@@ -125,4 +125,7 @@ test("admin protégé puis liste", async ({ page }) => {
   await page.getByTestId("admin-password").fill("test-admin");
   await page.getByRole("button", { name: "Entrer" }).click();
   await expect(page.getByRole("heading", { name: "Commandes" })).toBeVisible();
+  await expect(page.getByTestId("sales-campaign")).toBeVisible();
+  await expect(page.getByTestId("sales-asid")).toBeVisible();
+  await expect(page.getByTestId("sales-adid")).toBeVisible();
 });

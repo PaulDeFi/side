@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PosterFrame } from "@/components/poster-frame";
+import { PurchasePixel } from "@/components/purchase-pixel";
 import { DELIVERY, SCENARIO_VALIDATION } from "@/lib/brand";
 import { getOrder, getOrderBySession } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
@@ -31,6 +32,7 @@ export default async function Page({
           <p className="mt-4 text-muted-foreground">
             Commande <code data-testid="order-id">{order.id}</code> — {euros(order.amountCents)} TTC.
           </p>
+          <PurchasePixel id={order.id} amountCents={order.amountCents} />
           <PosterFrame
             src={order.previewImageUrl || dataUrl(order.previewSvg)}
             alt={`Affiche de la commande ${order.id}`}

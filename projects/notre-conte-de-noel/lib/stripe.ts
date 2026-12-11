@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { BRAND, SITE_URL } from "./brand.ts";
 import { lineItems } from "./pricing.ts";
 import type { Order } from "./orders.ts";
+import { checkoutMetadata } from "./utm.ts";
 
 export function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -19,11 +20,7 @@ export async function createCheckoutSession(order: Order): Promise<Stripe.Checko
     client_reference_id: order.id,
     success_url: `${SITE_URL}/merci?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/offre?id=${order.id}`,
-    metadata: {
-      orderId: order.id,
-      eventId: order.eventId,
-      utm_campaign: order.utm.utm_campaign || "",
-    },
+    metadata: checkoutMetadata(order),
     line_items: items.map((item) => ({
       quantity: 1,
       price_data: {

@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Draft } from "./funnel.ts";
 import { computeTotalCents, type DurationId, type ExtraId } from "./pricing.ts";
 import type { Utm } from "./utm.ts";
-import { EMPTY_UTM } from "./utm.ts";
+import { EMPTY_UTM, normalizeUtm } from "./utm.ts";
 
 export const ORDER_STATUSES = [
   "preview",
@@ -42,6 +42,8 @@ export type Order = {
   currency: "eur";
   utm: Utm;
   eventId: string;
+  clientIp?: string;
+  userAgent?: string;
   stripeSessionId?: string;
   stripePaymentIntent?: string;
   previewSvg: string;
@@ -87,13 +89,16 @@ export function createOrderInput(params: {
   utm?: Utm;
   previewSvg: string;
   previewImageUrl?: string;
+  clientIp?: string;
+  userAgent?: string;
   now?: string;
 }): Order {
   const now = params.now ?? new Date().toISOString();
   const extras = params.extras ?? params.draft.extras;
   const duration = params.duration ?? "180";
+  const id = newOrderId();
   return {
-    id: newOrderId(),
+    id,
     status: "preview",
     email: params.email.trim().toLowerCase(),
     draft: params.draft,
@@ -102,7 +107,9 @@ export function createOrderInput(params: {
     amountCents: computeTotalCents(duration, extras),
     currency: "eur",
     utm: params.utm ?? EMPTY_UTM,
-    eventId: randomUUID(),
+    eventId: id,
+    clientIp: params.clientIp,
+    userAgent: params.userAgent,
     previewSvg: params.previewSvg,
     previewImageUrl: params.previewImageUrl,
     photoPath: params.draft.photoPath || undefined,
@@ -117,7 +124,9 @@ export function createOrderInput(params: {
 const DATA_DIR = path.join(process.cwd(), ".data");
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
 
-type Store = { orders: Order[]; purchases: { orderId: string; amountCents: number; utm: Utm; at: string }[] };
+export type PurchaseRecord = { orderId: string; amountCents: number; utm: Utm; at: string };
+
+type Store = { orders: Order[]; purchases: PurchaseRecord[] };
 
 async function readStore(): Promise<Store> {
   try {
@@ -217,6 +226,26 @@ export async function recordPurchase(order: Order): Promise<void> {
   const i = store.orders.findIndex((o) => o.id === order.id);
   if (i >= 0) store.orders[i] = order;
   await writeStore(store);
+}
+
+export async function listPurchases(): Promise<PurchaseRecord[]> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { data, error } = await sb.from("purchases").select("*").order("created_at", { ascending: false }).limit(500);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((row) => {
+      const r = row as Record<string, unknown>;
+      return {
+        orderId: String(r.order_id ?? ""),
+        amountCents: Number(r.amount_cents ?? 0),
+        utm: normalizeUtm(r.utm),
+        at: String(r.created_at ?? ""),
+      };
+    });
+  }
+  const store = await readStore();
+  return store.purchases.map((p) => ({ ...p, utm: normalizeUtm(p.utm) }));
 }
 
 export async function purchaseCount(): Promise<number> {
