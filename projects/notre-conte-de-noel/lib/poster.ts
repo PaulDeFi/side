@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import type { Draft } from "./funnel.ts";
+import type { Draft, PortraitRole } from "./funnel.ts";
 import { titleFromDraft } from "./funnel.ts";
 import { storePhoto, readPhoto } from "./photos.ts";
 import { previewCostBudgetUsd } from "./preview.ts";
@@ -40,6 +40,32 @@ export function wrapPosterTitle(title: string, max = 26): string[] {
   const cut = title.lastIndexOf(" ", max);
   if (cut < 8) return [title.slice(0, max), title.slice(max).trim()];
   return [title.slice(0, cut), title.slice(cut + 1)];
+}
+
+export function characterPrompt(draft: Draft, role: PortraitRole, name: string): string {
+  const looks =
+    role === "buyer"
+      ? draft.appearanceBuyer
+      : role === "pet"
+        ? { hair: draft.petCoat, eyes: "", extra: `${draft.petKind} ${draft.petBreed}`.trim() }
+        : draft.appearance;
+  const who = role === "pet" ? `animal de compagnie (${draft.petKind || "chien ou chat"}) nommé ${name}` : `personnage de conte nommé ${name}`;
+  return [
+    "Portrait vertical de personnage de conte de Noël, format 3:4, style aquarelle papier, pas de photoréalisme.",
+    `Sujet : ${who}. Cheveux ${looks.hair || "bruns"}, yeux ${looks.eyes || "marron"}, ${looks.extra || "silhouette simple"}.`,
+    "Neige douce, lumière dorée. Aucun texte dans l'image, aucune marque déposée.",
+  ].join(" ");
+}
+
+export function characterTemplateSvg(name: string, role: PortraitRole): string {
+  const fill = role === "pet" ? "#C4A35A" : "#F6EBD8";
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img" aria-label="Portrait ${esc(name)}">
+  <rect width="400" height="520" fill="#1C2740"/>
+  <circle cx="200" cy="210" r="78" fill="${fill}"/>
+  <ellipse cx="200" cy="400" rx="110" ry="90" fill="${fill}" opacity="0.85"/>
+  <text x="200" y="490" text-anchor="middle" fill="#C4A35A" font-size="22" font-family="Georgia, serif">${esc(name)}</text>
+</svg>`;
 }
 
 export function imagePrompt(draft: Draft): string {
@@ -123,6 +149,8 @@ export async function composePreviewPoster(params: {
   svg: string;
   ip: string;
   fetchImpl?: PaidFetch;
+  prompt?: string;
+  overlayTitle?: string;
 }): Promise<PosterResult> {
   const { draft, svg, ip } = params;
   const mode = posterProviderMode();
@@ -155,7 +183,7 @@ export async function composePreviewPoster(params: {
         }
       }
     }
-    const prompt = imagePrompt(draft);
+    const prompt = params.prompt || imagePrompt(draft);
 
     if (wantMock) {
       raw = await mockSceneBuffer();
@@ -197,7 +225,7 @@ export async function composePreviewPoster(params: {
       return { kind: "template", svg, costUsd: 0, detail: "génération IA indisponible : template" };
     }
 
-    const titled = await overlayPoster(raw, filmPosterTitle(draft));
+    const titled = await overlayPoster(raw, params.overlayTitle || filmPosterTitle(draft));
     const stored = await storePhoto({
       buffer: titled,
       contentType: "image/jpeg",
@@ -224,4 +252,29 @@ export async function composePreviewPoster(params: {
 
 export function posterPublicUrl(storagePath: string): string {
   return `/api/photos?path=${encodeURIComponent(storagePath)}`;
+}
+
+export async function composeCharacterPortrait(params: {
+  draft: Draft;
+  role: PortraitRole;
+  name: string;
+  ip: string;
+  fetchImpl?: PaidFetch;
+}): Promise<PosterResult> {
+  const svg = characterTemplateSvg(params.name, params.role);
+  const fake: Draft = {
+    ...params.draft,
+    recipientFirstName: params.name,
+    recipientSecondName: "",
+    buyerFirstName: "",
+  };
+  const result = await composePreviewPoster({
+    draft: fake,
+    svg,
+    ip: params.ip,
+    fetchImpl: params.fetchImpl,
+    prompt: characterPrompt(params.draft, params.role, params.name),
+    overlayTitle: params.name,
+  });
+  return { ...result, svg, detail: result.detail.replace("affiche", "portrait") };
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PosterFrame } from "@/components/poster-frame";
 import { PurchasePixel } from "@/components/purchase-pixel";
 import { DELIVERY, SCENARIO_VALIDATION } from "@/lib/brand";
@@ -9,7 +10,7 @@ import { euros } from "@/lib/pricing";
 import { sessionIsPaid } from "@/lib/stripe";
 
 export const metadata: Metadata = {
-  title: "Commande confirmée",
+  title: "Commande",
   robots: { index: false, follow: false },
 };
 
@@ -19,6 +20,9 @@ export default async function Page({
   searchParams: Promise<{ session_id?: string; id?: string }>;
 }) {
   const params = await searchParams;
+  if (!params.session_id && !params.id) {
+    redirect("/");
+  }
   const order = params.session_id
     ? await getOrderBySession(params.session_id)
     : params.id
@@ -43,27 +47,37 @@ export default async function Page({
           <p className="mt-4">
             Nous vous avons envoyé le lien à {order.email}. Vérifiez vos spams si rien n'arrive.
           </p>
-          <p className="mt-4">
-            Prochaine étape : le scénario à relire sous {SCENARIO_VALIDATION.label} (1 retouche gratuite). Le
-            film ne tourne qu'après votre feu vert, puis une relecture humaine. Livraison garantie{" "}
-            {DELIVERY.noonLabel} pour une commande standard.
-          </p>
-          <p className="mt-4">
-            <Link
-              className="inline-flex min-h-[44px] items-center underline"
-              href={`/commande/${order.id}/scenario?token=${order.customerToken}`}
-            >
-              Ouvrir le scénario dès qu'il est prêt
-            </Link>
-          </p>
+          {order.productKind === "voucher" ? (
+            <p className="mt-4">
+              <Link className="inline-flex min-h-[44px] items-center underline" href={`/carte-cadeau?id=${order.id}&token=${order.customerToken}`}>
+                Télécharger la carte cadeau (PDF / impression)
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-4">
+              Prochaine étape : le scénario à relire sous {SCENARIO_VALIDATION.label} (1 retouche gratuite). Le
+              film ne tourne qu'après votre feu vert, puis une relecture humaine. Livraison garantie{" "}
+              {DELIVERY.noonLabel} pour une commande standard.
+            </p>
+          )}
+          {order.productKind !== "voucher" ? (
+            <p className="mt-4">
+              <Link
+                className="inline-flex min-h-[44px] items-center underline"
+                href={`/commande/${order.id}/scenario?token=${order.customerToken}`}
+              >
+                Ouvrir le scénario dès qu'il est prêt
+              </Link>
+            </p>
+          ) : null}
         </>
       ) : (
         <>
-          <h1 className="font-serif text-4xl">Paiement non confirmé</h1>
+          <h1 className="font-serif text-4xl">{order ? "Paiement non confirmé" : "Commande introuvable"}</h1>
           <p className="mt-4 text-muted-foreground">
             {order
               ? "Cette commande n'est pas encore payée. Aucun achat n'est enregistré."
-              : "Si le paiement vient de passer, la confirmation arrive par e-mail. Vérifiez vos spams. Sinon, écrivez à paul@instatech.fr."}
+              : "Aucun identifiant de commande valide. Rien n'a été débité ici."}
           </p>
         </>
       )}

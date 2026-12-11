@@ -4,7 +4,9 @@ import { useState } from "react";
 import {
   DEFAULT_DURATION,
   DURATIONS,
+  EMPTY_EXTRAS,
   EXTRAS,
+  FILM_DURATIONS,
   computeTotalCents,
   euros,
   type DurationId,
@@ -22,10 +24,10 @@ import type { Order } from "@/lib/orders";
 export function OfferForm({
   order,
 }: {
-  order: Pick<Order, "id" | "extras" | "previewSvg" | "photoPath" | "email">;
+  order: Pick<Order, "id" | "extras" | "previewSvg" | "photoPath" | "email" | "draft">;
 }) {
   const [duration, setDuration] = useState<DurationId>(DEFAULT_DURATION);
-  const [extras, setExtras] = useState(order.extras);
+  const [extras, setExtras] = useState({ ...EMPTY_EXTRAS });
   const [immediate, setImmediate] = useState(false);
   const [waive, setWaive] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,11 +35,13 @@ export function OfferForm({
   const expressOk = isExpressOpen();
   const standardOk = isStandardOpen();
   const closed = !standardOk && !expressOk;
+  const extraKids = order.draft?.extraKids || 0;
   const effectiveExtras = {
     ...extras,
-    express: expressOk ? (!standardOk ? true : Boolean(extras.express)) : false,
+    extraPerson: extraKids > 0 || extras.extraPerson,
+    express: extras.express && (expressOk || closed ? expressOk : false),
   };
-  const total = computeTotalCents(duration, effectiveExtras);
+  const total = computeTotalCents(duration, { ...effectiveExtras, express: extras.express && expressOk }, extraKids);
 
   function toggle(id: ExtraId) {
     setExtras((e) => ({ ...e, [id]: !e[id] }));
@@ -74,7 +78,11 @@ export function OfferForm({
         body: JSON.stringify({
           orderId: order.id,
           duration,
-          extras: effectiveExtras,
+          extras: {
+            ...effectiveExtras,
+            express: Boolean(extras.express && expressOk),
+          },
+          extraKids,
           immediate,
           waive,
           utm,
@@ -94,61 +102,82 @@ export function OfferForm({
     <div className="space-y-6">
       <fieldset className="space-y-3">
         <legend className="font-serif text-2xl">Durée</legend>
-        {Object.values(DURATIONS).map((offer) => (
-          <label
-            key={offer.id}
-            className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 ${duration === offer.id ? "border-primary" : "border-border"}`}
-          >
-            <input
-              type="radio"
-              name="duration"
-              data-testid={`duration-${offer.id}`}
-              checked={duration === offer.id}
-              onChange={() => setDuration(offer.id)}
-            />
-            <span>
-              <span className="font-medium">
-                {offer.minutesLabel} — {euros(offer.priceCents)}
-              </span>
-              <span className="mt-1 block text-sm text-muted-foreground">{offer.pitch}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <fieldset className="space-y-3">
-        <legend className="font-serif text-2xl">Options</legend>
-        {(Object.keys(EXTRAS) as ExtraId[]).map((id) => {
-          const locked = id === "express" && !expressOk;
+        {FILM_DURATIONS.map((id) => {
+          const offer = DURATIONS[id];
           return (
-            <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border border-border p-4">
+            <label
+              key={offer.id}
+              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 ${duration === offer.id ? "border-primary" : "border-border"}`}
+            >
               <input
-                type="checkbox"
-                data-testid={`extra-${id}`}
-                checked={id === "express" ? Boolean(effectiveExtras.express) : Boolean(extras[id])}
-                disabled={locked}
-                onChange={() => {
-                  if (!locked) toggle(id);
-                }}
+                type="radio"
+                name="duration"
+                data-testid={`duration-${offer.id}`}
+                checked={duration === offer.id}
+                onChange={() => setDuration(offer.id)}
               />
               <span>
                 <span className="font-medium">
-                  {EXTRAS[id].label} — {euros(EXTRAS[id].priceCents)}
+                  {offer.minutesLabel} — {euros(offer.priceCents)}
                 </span>
-                <span className="mt-1 block text-sm text-muted-foreground">
-                  {locked
-                    ? `Express uniquement les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel}, selon la capacité.`
-                    : EXTRAS[id].pitch}
-                </span>
+                <span className="mt-1 block text-sm text-muted-foreground">{offer.pitch}</span>
               </span>
             </label>
           );
         })}
+        <label
+          className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 ${duration === "pack" ? "border-primary" : "border-border"}`}
+        >
+          <input
+            type="radio"
+            name="duration"
+            data-testid="duration-pack"
+            checked={duration === "pack"}
+            onChange={() => setDuration("pack")}
+          />
+          <span>
+            <span className="font-medium">
+              {DURATIONS.pack.minutesLabel} — {euros(DURATIONS.pack.priceCents)}
+            </span>
+            <span className="mt-1 block text-sm text-muted-foreground">{DURATIONS.pack.pitch}</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <fieldset className="space-y-3">
+        <legend className="font-serif text-2xl">Options</legend>
+        <p className="text-sm text-muted-foreground">Rien n'est coché : vous ajoutez seulement ce que vous voulez.</p>
+        {(Object.keys(EXTRAS) as ExtraId[])
+          .filter((id) => !(duration === "pack" && (id === "song" || id === "book")))
+          .map((id) => {
+            const isExpress = id === "express";
+            return (
+              <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border border-border p-4">
+                <input
+                  type="checkbox"
+                  data-testid={`extra-${id}`}
+                  checked={Boolean(extras[id])}
+                  onChange={() => toggle(id)}
+                />
+                <span>
+                  <span className="font-medium">
+                    {EXTRAS[id].label} — {euros(EXTRAS[id].priceCents)}
+                    {id === "extraPerson" && extraKids > 1 ? ` × ${extraKids}` : ""}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    {isExpress
+                      ? `Disponible les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel}. ${EXTRAS.express.pitch}${expressOk ? "" : " Avant ces dates, vous pouvez cocher : le supplément ne s'applique que les 22 et 23."}`
+                      : EXTRAS[id].pitch}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
       </fieldset>
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">
-        Paiement unique. En cliquant, vous commandez avec obligation de payer.
+        Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte, PayPal ou Klarna sur la page Stripe.
       </p>
       {!standardOk && !expressOk ? (
         <p className="text-sm text-primary">Les commandes sont closes depuis le {ORDER_DEADLINE.label}.</p>

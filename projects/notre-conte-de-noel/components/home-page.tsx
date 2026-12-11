@@ -132,6 +132,7 @@ export function HomePage() {
             ["/offrir-a-enfants", "Pour un enfant"],
             ["/offrir-a-maman", "Pour maman"],
             ["/offrir-a-grands-parents", "Pour les grands-parents"],
+            ["/offrir", "Offrir, sans spoiler"],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-3xl border border-border bg-card px-5 py-6 font-serif text-2xl">
               {label}

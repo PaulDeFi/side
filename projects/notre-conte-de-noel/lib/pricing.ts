@@ -1,5 +1,6 @@
-export type DurationId = "90" | "120" | "180";
+export type DurationId = "90" | "120" | "180" | "pack";
 export type ExtraId = "song" | "book" | "letter" | "extraPerson" | "express";
+export type ProductKind = "film" | "voucher" | "pack";
 
 export type DurationOffer = {
   id: DurationId;
@@ -41,7 +42,16 @@ export const DURATIONS: Record<DurationId, DurationOffer> = {
     featured: true,
     pitch: "Le plus complet : plusieurs scènes, la dédicace, le générique.",
   },
+  pack: {
+    id: "pack",
+    minutesLabel: "Le conte complet",
+    seconds: 180,
+    priceCents: 7990,
+    pitch: "Le film de 3 min, le livre illustré et la chanson au générique.",
+  },
 };
+
+export const FILM_DURATIONS: DurationId[] = ["90", "120", "180"];
 
 export const EXTRAS: Record<ExtraId, ExtraOffer> = {
   song: {
@@ -64,9 +74,9 @@ export const EXTRAS: Record<ExtraId, ExtraOffer> = {
   },
   extraPerson: {
     id: "extraPerson",
-    label: "Personne supplémentaire",
-    priceCents: 390,
-    pitch: "Au-delà de deux personnages inclus.",
+    label: "Enfant supplémentaire",
+    priceCents: 490,
+    pitch: "Un enfant de plus dans le conte, au-delà des personnages inclus.",
   },
   express: {
     id: "express",
@@ -76,8 +86,25 @@ export const EXTRAS: Record<ExtraId, ExtraOffer> = {
   },
 };
 
+/** Bon cadeau, utilisable après la clôture du 21 décembre. Produit Stripe dédié. */
+export const VOUCHER = {
+  id: "voucher" as const,
+  label: "Bon cadeau Notre Conte de Noël",
+  priceCents: 5990,
+  usableAfter: "2026-12-21",
+  pitch: "À offrir maintenant, à utiliser après le 21 décembre — le destinataire choisit le conte.",
+};
+
 /** Pré-sélection calquée sur le concurrent (durée la plus longue), sans dire « le plus choisi ». */
 export const DEFAULT_DURATION: DurationId = "180";
+
+export const EMPTY_EXTRAS: Record<ExtraId, boolean> = {
+  song: false,
+  book: false,
+  letter: false,
+  extraPerson: false,
+  express: false,
+};
 
 export function euros(cents: number): string {
   return new Intl.NumberFormat("fr-FR", {
@@ -86,12 +113,30 @@ export function euros(cents: number): string {
   }).format(cents / 100);
 }
 
+export function extraPersonCount(extras: Partial<Record<ExtraId, boolean>>, extraKids = 0): number {
+  if (extraKids > 0) return extraKids;
+  return extras.extraPerson ? 1 : 0;
+}
+
 export function computeTotalCents(
   duration: DurationId,
   extras: Partial<Record<ExtraId, boolean>>,
+  extraKids = 0,
 ): number {
+  if (duration === "pack") {
+    let total = DURATIONS.pack.priceCents;
+    const kids = extraPersonCount(extras, extraKids);
+    if (kids) total += kids * EXTRAS.extraPerson.priceCents;
+    if (extras.letter) total += EXTRAS.letter.priceCents;
+    if (extras.express) total += EXTRAS.express.priceCents;
+    return total;
+  }
   let total = DURATIONS[duration].priceCents;
   for (const id of Object.keys(EXTRAS) as ExtraId[]) {
+    if (id === "extraPerson") {
+      total += extraPersonCount(extras, extraKids) * EXTRAS.extraPerson.priceCents;
+      continue;
+    }
     if (extras[id]) total += EXTRAS[id].priceCents;
   }
   return total;
@@ -100,14 +145,24 @@ export function computeTotalCents(
 export function lineItems(
   duration: DurationId,
   extras: Partial<Record<ExtraId, boolean>>,
+  extraKids = 0,
 ): { name: string; amountCents: number }[] {
   const items = [
     {
-      name: `Conte animé ${DURATIONS[duration].minutesLabel}`,
+      name: duration === "pack" ? DURATIONS.pack.minutesLabel : `Conte animé ${DURATIONS[duration].minutesLabel}`,
       amountCents: DURATIONS[duration].priceCents,
     },
   ];
+  const kids = extraPersonCount(extras, extraKids);
+  if (kids) {
+    items.push({
+      name: kids > 1 ? `${EXTRAS.extraPerson.label} × ${kids}` : EXTRAS.extraPerson.label,
+      amountCents: kids * EXTRAS.extraPerson.priceCents,
+    });
+  }
   for (const id of Object.keys(EXTRAS) as ExtraId[]) {
+    if (id === "extraPerson") continue;
+    if (duration === "pack" && (id === "song" || id === "book")) continue;
     if (extras[id]) {
       items.push({ name: EXTRAS[id].label, amountCents: EXTRAS[id].priceCents });
     }
@@ -115,9 +170,14 @@ export function lineItems(
   return items;
 }
 
+export function voucherLineItem(): { name: string; amountCents: number }[] {
+  return [{ name: VOUCHER.label, amountCents: VOUCHER.priceCents }];
+}
+
 /** Coût IA central (USD) d'après models.md, 11/12/2026. */
 export const ESTIMATED_IA_COST_USD: Record<DurationId, number> = {
   "90": 15.5,
   "120": 20,
   "180": 29.5,
+  pack: 32,
 };

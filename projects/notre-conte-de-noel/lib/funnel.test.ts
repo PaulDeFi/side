@@ -3,13 +3,17 @@ import test from "node:test";
 import {
   EMPTY_DRAFT,
   FUNNEL_STEPS,
+  OCCASION_LABELS,
+  RECIPIENT_CHOICES,
   chipsFor,
+  isChildRecipient,
   nextStep,
+  occasionsFor,
+  placeDetailPlaceholder,
   prevStep,
   stepIndex,
   stepQuestion,
   validateStep,
-  isChildRecipient,
   visibleSteps,
 } from "./funnel.ts";
 
@@ -20,6 +24,14 @@ test("le questionnaire suit la mécanique du concurrent (~20 pas affichés)", ()
   assert.ok(FUNNEL_STEPS.includes("chanson"));
   assert.ok(FUNNEL_STEPS.includes("livre"));
   assert.ok(FUNNEL_STEPS.includes("photo"));
+  assert.ok(FUNNEL_STEPS.includes("portraits"));
+});
+
+test("12 destinataires affichés", () => {
+  assert.equal(RECIPIENT_CHOICES.length, 12);
+  assert.ok(RECIPIENT_CHOICES.includes("mari"));
+  assert.ok(RECIPIENT_CHOICES.includes("petit-enfant"));
+  assert.ok(RECIPIENT_CHOICES.includes("meilleure-amie"));
 });
 
 test("l'apparence est sautée si une photo est fournie", () => {
@@ -44,7 +56,15 @@ test("photo d'enfant : tuteur obligatoire", () => {
     childGuardianConsent: false,
   };
   assert.equal(isChildRecipient("enfants"), true);
+  assert.equal(isChildRecipient("petit-enfant"), true);
   assert.match(validateStep("photo", draft) ?? "", /tuteur/);
+});
+
+test("enfant : pas de prénom ni d'apparence de l'acheteur", () => {
+  const draft = { ...EMPTY_DRAFT, recipient: "enfants" as const, hasPhoto: true };
+  assert.equal(nextStep("prenom-destinataire", draft), "autres");
+  assert.ok(!visibleSteps(draft).includes("prenom-acheteur"));
+  assert.ok(!visibleSteps(draft).includes("apparence-2"));
 });
 
 test("enfant et grands-parents : pas de « au travail » ni de « depuis combien de temps »", () => {
@@ -56,7 +76,28 @@ test("enfant et grands-parents : pas de « au travail » ni de « depuis combien
   assert.doesNotMatch(stepQuestion("duree", "grands-parents"), /depuis combien de temps/i);
   assert.ok(!chipsFor("lieu", "grands-parents").includes("Au travail"));
   assert.ok(chipsFor("duree", "partenaire").includes("1 à 5 ans"));
-  assert.ok(chipsFor("lieu", "partenaire").includes("Au travail"));
+  assert.ok(chipsFor("lieu", "mari").includes("Au travail"));
+});
+
+test("occasions de couple absentes pour enfant et grands-parents", () => {
+  const coupleOnly = ["Pour le dire", "Nos années à deux", "Un mariage"];
+  for (const id of ["enfants", "petit-enfant", "grands-parents", "maman"] as const) {
+    const labels = occasionsFor(id).map((o) => OCCASION_LABELS[o]);
+    for (const forbidden of coupleOnly) {
+      assert.ok(!labels.includes(forbidden), `${id} ne doit pas proposer ${forbidden}`);
+    }
+  }
+  const couple = occasionsFor("femme").map((o) => OCCASION_LABELS[o]);
+  assert.ok(couple.includes("Pour le dire"));
+  assert.ok(couple.includes("Un mariage"));
+});
+
+test("précision du lieu adaptée à la branche", () => {
+  assert.equal(stepQuestion("lieu-detail", "enfants"), "Où, plus précisément ?");
+  assert.match(placeDetailPlaceholder("enfants"), /sapin/i);
+  assert.equal(stepQuestion("lieu-detail", "mari"), "Comment, exactement ?");
+  assert.match(placeDetailPlaceholder("mari"), /open space/i);
+  assert.doesNotMatch(placeDetailPlaceholder("enfants"), /open space/i);
 });
 
 test("variante pub : 8 à 10 étapes, e-mail tôt", () => {
@@ -73,16 +114,19 @@ test("figures sautée : on passe à livre, pas au début", () => {
   assert.equal(nextStep("chanson", EMPTY_DRAFT), "livre");
   assert.equal(nextStep("figures", EMPTY_DRAFT), "livre");
   assert.ok(!visibleSteps(EMPTY_DRAFT).includes("figures"));
+  assert.equal(nextStep("livre", EMPTY_DRAFT), "portraits");
 });
 
-test("compteur d'étapes : total fixe, ne recule pas si on saute l'apparence", () => {
+test("compteur d'étapes : numéros consécutifs, sans saut si photo", () => {
   const photo = stepIndex("photo", EMPTY_DRAFT);
   const afterPhoto = stepIndex("prenom-destinataire", { ...EMPTY_DRAFT, hasPhoto: true });
-  const buyer = stepIndex("prenom-acheteur", { ...EMPTY_DRAFT, hasPhoto: true });
-  assert.equal(photo.total, afterPhoto.total);
-  assert.equal(afterPhoto.total, buyer.total);
-  assert.ok(afterPhoto.current > photo.current);
-  assert.ok(buyer.current > afterPhoto.current);
+  const nextVisible = nextStep("prenom-destinataire", { ...EMPTY_DRAFT, hasPhoto: true });
+  assert.equal(afterPhoto.current, photo.current + 1);
+  assert.ok(afterPhoto.total < photo.total);
+  if (nextVisible !== "apercu") {
+    const following = stepIndex(nextVisible, { ...EMPTY_DRAFT, hasPhoto: true });
+    assert.equal(following.current, afterPhoto.current + 1);
+  }
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {
@@ -93,4 +137,5 @@ test("e-mail : opt-in d'aperçu non pré-coché", () => {
     previewOptIn: false,
   };
   assert.match(validateStep("email", draft) ?? "", /affiche/);
+  assert.equal(EMPTY_DRAFT.reminderOptIn, false);
 });

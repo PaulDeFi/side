@@ -7,7 +7,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test lib/pricing.test.ts lib/funnel.test.ts lib/utm.test.ts lib/preview.test.ts lib/pipeline.test.ts lib/legal.test.ts lib/orders.test.ts lib/consent.test.ts lib/checkout-policy.test.ts lib/photos.test.ts lib/calendar.test.ts lib/poster.test.ts lib/meta.test.ts lib/storage.test.ts lib/api-client.test.ts",
+    "test": "node --experimental-strip-types --test lib/pricing.test.ts lib/funnel.test.ts lib/utm.test.ts lib/preview.test.ts lib/pipeline.test.ts lib/legal.test.ts lib/orders.test.ts lib/consent.test.ts lib/checkout-policy.test.ts lib/photos.test.ts lib/calendar.test.ts lib/poster.test.ts lib/meta.test.ts lib/storage.test.ts lib/api-client.test.ts lib/chapters.test.ts lib/reminders.test.ts lib/stripe.test.ts lib/qr.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test e2e/smoke.spec.ts",
     "lighthouse": "node scripts/lighthouse-mobile.mjs",

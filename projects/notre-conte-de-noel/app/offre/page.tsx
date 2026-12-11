@@ -5,6 +5,8 @@ import { PosterFrame } from "@/components/poster-frame";
 import { DELIVERY, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
 import { getOrder } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
+import { generateStoryPreview } from "@/lib/chapters";
+import { saveOrder } from "@/lib/orders";
 
 export const metadata: Metadata = {
   title: "Choisir la durée",
@@ -21,11 +23,26 @@ export default async function Page({
   const order = await getOrder(id);
   if (!order) notFound();
 
+  let story = order.storyPreview;
+  if (!story || story.chapters.length < 6) {
+    story = await generateStoryPreview(order.draft);
+    order.storyPreview = story;
+    await saveOrder(order);
+  }
+
   return (
     <main className="mx-auto max-w-lg px-4 py-10">
       <h1 className="font-serif text-4xl">Votre conte, en une fois</h1>
-      <p className="mt-3 text-muted-foreground">Les extras déjà choisis dans le questionnaire sont pré-cochés.</p>
+      <p className="mt-3 text-muted-foreground">Les options sont décochées. Vous ajoutez seulement ce que vous voulez.</p>
       <PosterFrame src={order.previewImageUrl || dataUrl(order.previewSvg)} alt="" />
+      <section className="mt-8 rounded-3xl border border-border bg-card p-5" data-testid="story-preview">
+        <p className="font-serif text-xl">{story.opening}</p>
+        <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm">
+          {story.chapters.map((heading) => (
+            <li key={heading}>{heading}</li>
+          ))}
+        </ol>
+      </section>
       <p className="mt-3 text-sm text-muted-foreground">
         {GUARANTEE.label}, {GUARANTEE.retouchLabel}. {ORDER_DEADLINE.longLabel}. Livraison {DELIVERY.noonLabel}.
       </p>
@@ -37,6 +54,7 @@ export default async function Page({
             previewSvg: order.previewSvg,
             photoPath: order.photoPath,
             email: order.email,
+            draft: order.draft,
           }}
         />
       </div>

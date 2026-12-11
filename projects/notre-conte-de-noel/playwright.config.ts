@@ -47,9 +47,14 @@ export default defineConfig({
   projects: isSmoke
     ? [{ name: "smoke", use: mobile(390, 844), testMatch: /smoke\.spec\.ts/ }]
     : [
-        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/ },
+        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts/ },
         { name: "iphone-14", use: mobile(390, 844), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/ },
-        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/ },
+        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts/ },
+        {
+          name: "desktop",
+          use: { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false },
+          testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/,
+        },
         { name: "lighthouse", testMatch: /lighthouse\.spec\.ts/ },
         { name: "checks", use: mobile(390, 844), testMatch: /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts/ },
       ],
