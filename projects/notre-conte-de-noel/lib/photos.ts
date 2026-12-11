@@ -1,0 +1,74 @@
+import { mkdir, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { PHOTO_RETENTION } from "./brand.ts";
+
+const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const MAX_BYTES = 5_000_000;
+const LOCAL_DIR = path.join(process.cwd(), ".data", "photos");
+export const PHOTO_BUCKET = "photos";
+
+export function assertImageFile(type: string, size: number): string | null {
+  if (!ALLOWED.has(type)) return "Format accepté : JPEG, PNG, WebP ou GIF.";
+  if (size > MAX_BYTES) return "Photo trop lourde (5 Mo maximum).";
+  return null;
+}
+
+function storageKey(originalName: string): string {
+  const ext = path.extname(originalName).toLowerCase() || ".jpg";
+  const safe = [".jpg", ".jpeg", ".png", ".webp", ".gif"].includes(ext) ? ext : ".jpg";
+  return `${new Date().toISOString().slice(0, 10)}/${randomUUID()}${safe}`;
+}
+
+export async function storePhoto(params: {
+  buffer: Buffer;
+  contentType: string;
+  filename: string;
+}): Promise<{ path: string; backend: "supabase" | "local" }> {
+  const key = storageKey(params.filename);
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { error } = await sb.storage.from(PHOTO_BUCKET).upload(key, params.buffer, {
+      contentType: params.contentType,
+      upsert: false,
+    });
+    if (error) throw new Error(error.message);
+    return { path: key, backend: "supabase" };
+  }
+  const full = path.join(LOCAL_DIR, key);
+  await mkdir(path.dirname(full), { recursive: true });
+  await writeFile(full, params.buffer);
+  return { path: key, backend: "local" };
+}
+
+export async function deletePhoto(storagePath: string): Promise<void> {
+  if (!storagePath) return;
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    await sb.storage.from(PHOTO_BUCKET).remove([storagePath]);
+    return;
+  }
+  try {
+    await unlink(path.join(LOCAL_DIR, storagePath));
+  } catch {
+    // déjà absent
+  }
+}
+
+export async function purgeExpiredPhotos(
+  orders: { photoPath?: string; photosDeleteAfter: string; deliveredAt?: string }[],
+  now = new Date().toISOString(),
+): Promise<string[]> {
+  const removed: string[] = [];
+  for (const order of orders) {
+    if (!order.photoPath || !order.deliveredAt) continue;
+    if (Date.parse(order.photosDeleteAfter) > Date.parse(now)) continue;
+    await deletePhoto(order.photoPath);
+    removed.push(order.photoPath);
+  }
+  return removed;
+}
+
+export const PHOTO_RETENTION_DAYS = PHOTO_RETENTION.daysAfterDelivery;

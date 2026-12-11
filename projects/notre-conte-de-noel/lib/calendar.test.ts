@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { canAcceptOrder, isExpressOpen, isStandardOpen } from "./calendar.ts";
+
+test("clôture standard le 21/12 à 23 h 59, Express seulement 22 et 23", () => {
+  assert.equal(isStandardOpen(new Date("2026-12-21T22:59:00+01:00")), true);
+  assert.equal(isStandardOpen(new Date("2026-12-22T00:00:30+01:00")), false);
+  assert.equal(isExpressOpen(new Date("2026-12-21T23:00:00+01:00")), false);
+  assert.equal(isExpressOpen(new Date("2026-12-22T10:00:00+01:00")), true);
+  assert.equal(isExpressOpen(new Date("2026-12-23T18:00:00+01:00")), true);
+  assert.equal(isExpressOpen(new Date("2026-12-24T08:00:00+01:00")), false);
+  assert.equal(canAcceptOrder(new Date("2026-12-22T10:00:00+01:00"), false).ok, false);
+  assert.equal(canAcceptOrder(new Date("2026-12-22T10:00:00+01:00"), true).ok, true);
+  assert.equal(canAcceptOrder(new Date("2026-12-21T12:00:00+01:00"), true).ok, false);
+});

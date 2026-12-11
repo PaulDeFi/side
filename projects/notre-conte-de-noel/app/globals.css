@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6ebd8;
+  --foreground: #1f1a16;
+  --primary: #8e2436;
+  --primary-foreground: #fbf6ea;
+  --muted: #efe2c9;
+  --muted-foreground: #5c5146;
+  --border: #d9c7a5;
+  --card: #fbf6ea;
+  --ring: #8e2436;
+  --gold: #c4a35a;
+  --pine: #1d3d32;
+  --night: #1c2740;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-pine: var(--pine);
+  --color-night: var(--night);
+  --font-sans: var(--font-nunito), sans-serif;
+  --font-serif: var(--font-cormorant), serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.hero-sky {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, #3a4f6a 0%, transparent 55%),
+    linear-gradient(180deg, var(--night) 0%, #243d38 42%, #7a1f2b 100%);
+}
+
+.legal-prose h2 {
+  font-family: var(--font-serif), serif;
+  font-size: 1.5rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.legal-prose p,
+.legal-prose li {
+  line-height: 1.65;
+  margin: 0.6rem 0;
+}
+
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+
+.placeholder-legal {
+  background: #f3e0a8;
+  padding: 0.05em 0.25em;
+}

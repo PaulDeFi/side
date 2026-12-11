@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { COMPANY_PLACEHOLDERS, LEGAL_REQUIRED_PHRASES } from "./legal.ts";
+
+const pages = [
+  "app/mentions-legales/page.tsx",
+  "app/cgv/page.tsx",
+  "app/confidentialite/page.tsx",
+  "app/cookies/page.tsx",
+  "app/retractation/page.tsx",
+];
+
+test("les pages légales existent et portent les mentions obligatoires", () => {
+  const blob = pages
+    .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
+    .join("\n")
+    .toLowerCase();
+  for (const phrase of LEGAL_REQUIRED_PHRASES) {
+    assert.ok(blob.includes(phrase.toLowerCase()), `manque « ${phrase} »`);
+  }
+  assert.ok(blob.includes("[à compléter : siret]"));
+});
+
+test("pas de faux prix barré dans les pages légales", () => {
+  const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
+  assert.doesNotMatch(cgv, /89,90/);
+});
+
+test("pas de jargon d'atelier sur les pages publiques", () => {
+  const files = [
+    "app/cgv/page.tsx",
+    "app/cookies/page.tsx",
+    "app/confidentialite/page.tsx",
+    "app/offre/page.tsx",
+    "components/funnel-wizard.tsx",
+    "components/retract-form.tsx",
+    "app/api/checkout/route.ts",
+  ];
+  const blob = files.map((file) => readFileSync(path.join(process.cwd(), file), "utf8")).join("\n");
+  assert.doesNotMatch(blob, /Pas de prix barré/);
+  assert.doesNotMatch(blob, /paiement simulé/);
+  assert.doesNotMatch(blob, /même poids visuel/);
+  assert.doesNotMatch(blob, /ROAS hors Meta/);
+  assert.doesNotMatch(blob, /Clauses types et DPA/);
+  assert.doesNotMatch(blob, /En production, elle partira/);
+});
+
+test("CGV : 24 h pour le scénario, pas 12 h, clôture 21 à 23 h 59, midi le 24", () => {
+  const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
+  assert.doesNotMatch(cgv, /validé sous 12/);
+  assert.match(cgv, /SCENARIO_VALIDATION/);
+  assert.match(cgv, /ORDER_DEADLINE/);
+  assert.match(cgv, /retouchLabel/);
+  assert.match(cgv, /PHOTO_RETENTION/);
+});

@@ -1,0 +1,820 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CONSENT_COPY } from "@/lib/consent";
+import {
+  DRAFT_STORAGE_KEY,
+  EMPTY_DRAFT,
+  FUNNEL_STEPS,
+  MOOD_LABELS,
+  OCCASION_LABELS,
+  OCCASIONS,
+  RECIPIENT_LABELS,
+  RECIPIENTS,
+  UTM_STORAGE_KEY,
+  chipsFor,
+  nextStep,
+  prevStep,
+  stepIndex,
+  stepQuestion,
+  validateStep,
+  visibleSteps,
+  type Draft,
+  type FunnelStep,
+  type RecipientId,
+} from "@/lib/funnel";
+import { euros, EXTRAS } from "@/lib/pricing";
+
+const CHIP =
+  "min-h-12 w-full rounded-full border border-border bg-card px-4 py-3 text-left text-base active:scale-[0.99]";
+const CHIP_ON =
+  "min-h-12 w-full rounded-full border border-primary bg-primary px-4 py-3 text-left text-base text-primary-foreground";
+
+function loadDraft(): Draft {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras } };
+    const parsed = JSON.parse(raw) as Partial<Draft>;
+    return {
+      ...EMPTY_DRAFT,
+      ...parsed,
+      extras: { ...EMPTY_DRAFT.extras, ...parsed.extras },
+    };
+  } catch {
+    return { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras } };
+  }
+}
+
+function ChipList({
+  options,
+  value,
+  onPick,
+}: {
+  options: string[];
+  value: string;
+  onPick: (label: string) => void;
+}) {
+  return (
+    <div className="mt-6 grid gap-2">
+      {options.map((label) => (
+        <button
+          key={label}
+          type="button"
+          data-testid={`chip-${label}`}
+          className={value === label ? CHIP_ON : CHIP}
+          onClick={() => onPick(label)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function FunnelWizard({
+  step,
+  initialRecipient,
+  initialShort = false,
+}: {
+  step: FunnelStep;
+  initialRecipient?: RecipientId;
+  initialShort?: boolean;
+}) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [hydrated, setHydrated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [photoName, setPhotoName] = useState("");
+  const [custom, setCustom] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
+  const turnstileBox = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const loaded = loadDraft();
+    if (initialRecipient) loaded.recipient = initialRecipient;
+    if (initialShort) loaded.short = true;
+    setDraft(loaded);
+    setHydrated(true);
+  }, [initialRecipient, initialShort]);
+
+  useEffect(() => {
+    if (!hydrated || !initialRecipient || step !== "destinataire") return;
+    const next = nextStep("destinataire", draft);
+    if (next !== "apercu") router.replace(`/questions/${next}`);
+  }, [hydrated, initialRecipient, step, draft, router]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  }, [draft, hydrated]);
+
+  useEffect(() => {
+    setCustom(false);
+    setError(null);
+  }, [step]);
+
+  useEffect(() => {
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    if (!siteKey || step !== "email") return;
+    const key: string = siteKey;
+    type TurnstileApi = { render: (el: HTMLElement, opts: { sitekey: string; callback: (t: string) => void }) => void };
+    const win = window as Window & { turnstile?: TurnstileApi };
+    function mount() {
+      if (!turnstileBox.current || !win.turnstile) return;
+      win.turnstile.render(turnstileBox.current, {
+        sitekey: key,
+        callback: (token) => setTurnstileToken(token),
+      });
+    }
+    if (win.turnstile) {
+      mount();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = mount;
+    document.head.appendChild(script);
+  }, [step]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (visibleSteps(draft).includes(step)) return;
+    const n = nextStep(step, draft);
+    if (n === "apercu") return;
+    if (n === "destinataire") router.replace("/creer");
+    else router.replace(`/questions/${n}`);
+  }, [hydrated, step, draft, router]);
+
+  const progress = useMemo(() => stepIndex(step, draft), [step, draft]);
+
+  function persist(next: Draft) {
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+  }
+
+  function patch(partial: Partial<Draft>) {
+    setDraft((d) => {
+      const next = { ...d, ...partial };
+      persist(next);
+      return next;
+    });
+    setError(null);
+  }
+
+  function goTo(next: FunnelStep | "apercu") {
+    if (next === "apercu") {
+      void submitPreview();
+      return;
+    }
+    if (next === "destinataire") router.push("/creer");
+    else router.push(`/questions/${next}`);
+  }
+
+  function goNext(override?: Draft) {
+    const current = override ?? draft;
+    persist(current);
+    const message = validateStep(step, current);
+    if (message) {
+      setError(message);
+      return;
+    }
+    goTo(nextStep(step, current));
+  }
+
+  function pick(partial: Partial<Draft>) {
+    const nextDraft = { ...draft, ...partial };
+    persist(nextDraft);
+    setDraft(nextDraft);
+    setError(null);
+    window.setTimeout(() => goNext(nextDraft), 80);
+  }
+
+  function goBack() {
+    const p = prevStep(step, draft);
+    if (!p) return;
+    goTo(p);
+  }
+
+  async function submitPreview() {
+    setBusy(true);
+    setError(null);
+    try {
+      let utm = {};
+      try {
+        utm = JSON.parse(window.localStorage.getItem(UTM_STORAGE_KEY) || "{}");
+      } catch {
+        utm = {};
+      }
+      const res = await fetch("/api/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draft, utm, turnstileToken }),
+      });
+      const json = (await res.json()) as { id?: string; error?: string };
+      if (!res.ok || !json.id) throw new Error(json.error || "Impossible de créer l'affiche.");
+      router.push(`/apercu?id=${json.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onPhoto(file: File | undefined) {
+    if (!file) {
+      patch({ hasPhoto: false, photoConsent: false, photoPath: "" });
+      setPhotoName("");
+      return;
+    }
+    if (file.size > 5_000_000) {
+      setError("Photo trop lourde (5 Mo maximum).");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const json = (await res.json()) as { path?: string; error?: string };
+      if (!res.ok || !json.path) throw new Error(json.error || "Envoi de la photo impossible.");
+      setPhotoName(file.name);
+      patch({ hasPhoto: true, photoPath: json.path });
+    } catch (e) {
+      setPhotoName("");
+      patch({ hasPhoto: false, photoPath: "" });
+      setError(e instanceof Error ? e.message : "Envoi de la photo impossible.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const titleClass = "font-serif text-[1.85rem] leading-tight sm:text-4xl";
+
+  return (
+    <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-lg flex-col px-4 pb-8 pt-4" data-testid={`step-${step}`}>
+      <p
+        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+        data-testid="step-progress"
+      >
+        Gratuit · ~7 min · Étape {progress.current} sur {progress.total}
+      </p>
+      <div className="mt-2 h-1.5 rounded-full bg-muted">
+        <div
+          className="h-1.5 rounded-full bg-primary transition-all"
+          style={{ width: `${(progress.current / progress.total) * 100}%` }}
+        />
+      </div>
+
+      <div className="mt-6 flex-1">
+        {step === "destinataire" && (
+          <fieldset>
+            <legend className={titleClass}>À qui offrez-vous ce conte ?</legend>
+            <ChipList
+              options={RECIPIENTS.map((id) => RECIPIENT_LABELS[id])}
+              value={draft.recipient ? RECIPIENT_LABELS[draft.recipient] : ""}
+              onPick={(label) => {
+                const id = RECIPIENTS.find((r) => RECIPIENT_LABELS[r] === label);
+                if (id) pick({ recipient: id });
+              }}
+            />
+          </fieldset>
+        )}
+
+        {step === "occasion" && (
+          <fieldset>
+            <legend className={titleClass}>Pour quelle occasion ?</legend>
+            <ChipList
+              options={OCCASIONS.map((id) => OCCASION_LABELS[id])}
+              value={draft.occasion}
+              onPick={(label) => pick({ occasion: label })}
+            />
+          </fieldset>
+        )}
+
+        {step === "duree" && (
+          <fieldset>
+            <legend className={titleClass}>{stepQuestion("duree", draft.recipient)}</legend>
+            <ChipList
+              options={chipsFor("duree", draft.recipient)}
+              value={draft.durationLabel}
+              onPick={(label) => pick({ durationLabel: label, relationship: label, years: label })}
+            />
+          </fieldset>
+        )}
+
+        {step === "lieu" && (
+          <fieldset>
+            <legend className={titleClass}>{stepQuestion("lieu", draft.recipient)}</legend>
+            <ChipList
+              options={chipsFor("lieu", draft.recipient)}
+              value={draft.place}
+              onPick={(label) => pick({ place: label })}
+            />
+            <CustomToggle open={custom} setOpen={setCustom} value={draft.place} onChange={(v) => patch({ place: v })} />
+          </fieldset>
+        )}
+
+        {step === "lieu-detail" && (
+          <label className="block">
+            <span className={titleClass}>Comment, exactement ?</span>
+            <textarea
+              data-testid="input-lieu-detail"
+              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.placeDetail}
+              onChange={(e) => patch({ placeDetail: e.target.value })}
+              placeholder="Un open space, un train, un mariage…"
+            />
+          </label>
+        )}
+
+        {step === "histoire" && (
+          <fieldset>
+            <legend className={titleClass}>{stepQuestion("histoire", draft.recipient)}</legend>
+            <ChipList
+              options={chipsFor("histoire", draft.recipient)}
+              value={draft.originStory}
+              onPick={(label) => pick({ originStory: label })}
+            />
+            <CustomToggle
+              open={custom}
+              setOpen={setCustom}
+              value={draft.originStory}
+              onChange={(v) => patch({ originStory: v })}
+            />
+          </fieldset>
+        )}
+
+        {step === "histoire-detail" && (
+          <label className="block">
+            <span className={titleClass}>Qu'est-ce qui vous a frappé ?</span>
+            <textarea
+              data-testid="input-histoire-detail"
+              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.originDetail}
+              onChange={(e) => patch({ originDetail: e.target.value })}
+            />
+          </label>
+        )}
+
+        {step === "rire" && (
+          <fieldset>
+            <legend className={titleClass}>De quoi riez-vous encore ?</legend>
+            <ChipList
+              options={chipsFor("rire", draft.recipient)}
+              value={draft.funnyMemory}
+              onPick={(label) => pick({ funnyMemory: label })}
+            />
+            <CustomToggle
+              open={custom}
+              setOpen={setCustom}
+              value={draft.funnyMemory}
+              onChange={(v) => patch({ funnyMemory: v })}
+            />
+          </fieldset>
+        )}
+
+        {step === "rire-detail" && (
+          <label className="block">
+            <span className={titleClass}>Qui était dans la scène ?</span>
+            <textarea
+              data-testid="input-rire-detail"
+              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.funnyDetail}
+              onChange={(e) => patch({ funnyDetail: e.target.value })}
+            />
+          </label>
+        )}
+
+        {step === "present" && (
+          <fieldset>
+            <legend className={titleClass}>Qu'est-ce qui vous définit aujourd'hui ?</legend>
+            <ChipList
+              options={chipsFor("present", draft.recipient)}
+              value={draft.present}
+              onPick={(label) => pick({ present: label })}
+            />
+            <CustomToggle
+              open={custom}
+              setOpen={setCustom}
+              value={draft.present}
+              onChange={(v) => patch({ present: v })}
+            />
+          </fieldset>
+        )}
+
+        {step === "present-detail" && (
+          <label className="block">
+            <span className={titleClass}>Un geste, une habitude</span>
+            <textarea
+              data-testid="input-present-detail"
+              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.presentDetail}
+              onChange={(e) => patch({ presentDetail: e.target.value })}
+            />
+          </label>
+        )}
+
+        {step === "sentiment" && (
+          <fieldset>
+            <legend className={titleClass}>Que doit-on ressentir à la fin ?</legend>
+            <ChipList
+              options={chipsFor("sentiment", draft.recipient)}
+              value={draft.feeling}
+              onPick={(label) => pick({ feeling: label })}
+            />
+          </fieldset>
+        )}
+
+        {step === "photo" && (
+          <fieldset>
+            <legend className={titleClass}>Une photo, si vous voulez</legend>
+            <p className="mt-3 text-sm text-muted-foreground">{CONSENT_COPY.photo}</p>
+            <input
+              ref={photoInput}
+              data-testid="input-photo"
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              onChange={(e) => void onPhoto(e.target.files?.[0])}
+            />
+            <button
+              type="button"
+              data-testid="choose-photo"
+              className="mt-6 min-h-11 w-full rounded-full border border-border bg-card px-4 text-base font-medium"
+              onClick={() => photoInput.current?.click()}
+            >
+              Choisir une photo
+            </button>
+            {photoName ? (
+              <p className="mt-2 text-sm" data-testid="photo-stored">
+                Fichier : {photoName}
+              </p>
+            ) : null}
+            {draft.hasPhoto ? (
+              <label className="mt-4 flex items-start gap-3 text-sm">
+                <input
+                  data-testid="consent-photo"
+                  className="mt-1 h-5 w-5"
+                  type="checkbox"
+                  checked={draft.photoConsent}
+                  onChange={(e) => patch({ photoConsent: e.target.checked })}
+                />
+                <span>{CONSENT_COPY.rights}</span>
+              </label>
+            ) : null}
+            {draft.recipient === "enfants" ? (
+              <label className="mt-4 flex items-start gap-3 text-sm">
+                <input
+                  data-testid="consent-child"
+                  className="mt-1 h-5 w-5"
+                  type="checkbox"
+                  checked={draft.childGuardianConsent}
+                  onChange={(e) => patch({ childGuardianConsent: e.target.checked })}
+                />
+                <span>{CONSENT_COPY.child}</span>
+              </label>
+            ) : null}
+            <button
+              type="button"
+              data-testid="skip-photo"
+              className="mt-4 min-h-12 text-sm underline"
+              onClick={() => {
+                const nextDraft = { ...draft, hasPhoto: false, photoConsent: false, photoPath: "" };
+                setDraft(nextDraft);
+                goNext(nextDraft);
+              }}
+            >
+              Continuer sans photo
+            </button>
+          </fieldset>
+        )}
+
+        {step === "prenom-destinataire" && (
+          <fieldset className="space-y-4">
+            <legend className={titleClass}>Le prénom à l'écran</legend>
+            <input
+              data-testid="input-recipient-name"
+              className="mt-6 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.recipientFirstName}
+              onChange={(e) => patch({ recipientFirstName: e.target.value })}
+              autoComplete="off"
+            />
+            {draft.recipient === "partenaire" ||
+            draft.recipient === "grands-parents" ||
+            draft.recipient === "parents" ||
+            draft.recipient === "couple-amis" ? (
+              <label className="block text-sm">
+                Un second prénom, si besoin
+                <input
+                  data-testid="input-recipient-name-2"
+                  className="mt-1 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+                  value={draft.recipientSecondName}
+                  onChange={(e) => patch({ recipientSecondName: e.target.value })}
+                />
+              </label>
+            ) : null}
+          </fieldset>
+        )}
+
+        {step === "apparence-1" && (
+          <AppearanceFields
+            title="Traits de la personne à l'écran"
+            value={draft.appearance}
+            onChange={(appearance) => patch({ appearance })}
+          />
+        )}
+
+        {step === "prenom-acheteur" && (
+          <label className="block">
+            <span className={titleClass}>Votre prénom</span>
+            <input
+              data-testid="input-buyer-name"
+              className="mt-6 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.buyerFirstName}
+              onChange={(e) => patch({ buyerFirstName: e.target.value })}
+              autoComplete="given-name"
+            />
+          </label>
+        )}
+
+        {step === "apparence-2" && (
+          <AppearanceFields
+            title="Vos traits, si vous êtes dans le film"
+            value={draft.appearanceBuyer}
+            onChange={(appearanceBuyer) => patch({ appearanceBuyer })}
+          />
+        )}
+
+        {step === "autres" && (
+          <fieldset className="space-y-4">
+            <legend className={titleClass}>Qui d'autre doit apparaître ?</legend>
+            <input
+              data-testid="input-pet-kind"
+              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              placeholder="Chien, chat… ou vide"
+              value={draft.petKind}
+              onChange={(e) => patch({ petKind: e.target.value })}
+            />
+            <input
+              data-testid="input-pet-name"
+              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              placeholder="Son prénom"
+              value={draft.petName}
+              onChange={(e) => patch({ petName: e.target.value })}
+            />
+            <input
+              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              placeholder="Une autre personne"
+              value={draft.extraCast}
+              onChange={(e) =>
+                patch({ extraCast: e.target.value, extras: { ...draft.extras, extraPerson: Boolean(e.target.value) } })
+              }
+            />
+          </fieldset>
+        )}
+
+        {step === "ambiance" && (
+          <fieldset>
+            <legend className={titleClass}>Quelle ambiance ?</legend>
+            <ChipList
+              options={Object.values(MOOD_LABELS)}
+              value={draft.mood ? MOOD_LABELS[draft.mood] : ""}
+              onPick={(label) => {
+                const id = (Object.keys(MOOD_LABELS) as Array<keyof typeof MOOD_LABELS>).find(
+                  (k) => MOOD_LABELS[k] === label,
+                );
+                if (id) pick({ mood: id });
+              }}
+            />
+          </fieldset>
+        )}
+
+        {step === "essentiel" && (
+          <fieldset>
+            <legend className={titleClass}>Ce qui doit absolument apparaître</legend>
+            <ChipList
+              options={chipsFor("essentiel", draft.recipient)}
+              value={draft.mustInclude}
+              onPick={(label) => pick({ mustInclude: label === "Surprise" ? "surprise" : label })}
+            />
+            <CustomToggle
+              open={custom}
+              setOpen={setCustom}
+              value={draft.mustInclude}
+              onChange={(v) => patch({ mustInclude: v })}
+            />
+          </fieldset>
+        )}
+
+        {step === "chanson" && (
+          <fieldset>
+            <legend className={titleClass}>Une chanson au générique ?</legend>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {EXTRAS.song.pitch} {euros(EXTRAS.song.priceCents)} TTC.
+            </p>
+            <div className="mt-6 grid gap-2">
+              <button
+                type="button"
+                data-testid="upsell-song-yes"
+                className={draft.extras.song ? CHIP_ON : CHIP}
+                onClick={() => pick({ extras: { ...draft.extras, song: true } })}
+              >
+                Oui, avec nos prénoms — {euros(EXTRAS.song.priceCents)}
+              </button>
+              <button
+                type="button"
+                data-testid="upsell-song-no"
+                className={!draft.extras.song ? CHIP_ON : CHIP}
+                onClick={() => pick({ extras: { ...draft.extras, song: false } })}
+              >
+                Non, pas cette fois
+              </button>
+            </div>
+          </fieldset>
+        )}
+
+        {step === "livre" && (
+          <fieldset>
+            <legend className={titleClass}>Le même conte en livre PDF ?</legend>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {EXTRAS.book.pitch} {euros(EXTRAS.book.priceCents)} TTC. L'exemple ci-dessous n'est pas encore votre livre.
+            </p>
+            <div className="mt-4 overflow-hidden rounded-[24px] border border-border bg-card p-4">
+              <p className="font-serif text-2xl">{draft.recipientFirstName || "Votre"} conte</p>
+              <p className="mt-2 text-sm text-muted-foreground">Pages illustrées après l'achat, pas avant.</p>
+            </div>
+            <div className="mt-6 grid gap-2">
+              <button
+                type="button"
+                data-testid="upsell-book-yes"
+                className={draft.extras.book ? CHIP_ON : CHIP}
+                onClick={() => pick({ extras: { ...draft.extras, book: true } })}
+              >
+                Oui — {euros(EXTRAS.book.priceCents)}
+              </button>
+              <button
+                type="button"
+                data-testid="upsell-book-no"
+                className={!draft.extras.book ? CHIP_ON : CHIP}
+                onClick={() => pick({ extras: { ...draft.extras, book: false } })}
+              >
+                Non merci
+              </button>
+            </div>
+          </fieldset>
+        )}
+
+        {step === "email" && (
+          <fieldset className="space-y-4">
+            <legend className={titleClass}>Le conte peut commencer</legend>
+            <p className="text-sm text-muted-foreground">L'affiche arrive à cette adresse. Pas de newsletter.</p>
+            <input
+              data-testid="input-email"
+              type="email"
+              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.email}
+              onChange={(e) => patch({ email: e.target.value })}
+              autoComplete="email"
+              inputMode="email"
+            />
+            <input
+              data-testid="input-email-confirm"
+              type="email"
+              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              value={draft.emailConfirm}
+              onChange={(e) => patch({ emailConfirm: e.target.value })}
+              placeholder="Confirmez l'e-mail"
+              autoComplete="email"
+              inputMode="email"
+            />
+            <label className="flex items-start gap-3 text-sm">
+              <input
+                data-testid="consent-preview-email"
+                className="mt-1 h-5 w-5"
+                type="checkbox"
+                checked={draft.previewOptIn}
+                onChange={(e) => patch({ previewOptIn: e.target.checked })}
+              />
+              <span>{CONSENT_COPY.previewEmail}</span>
+            </label>
+            {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+              <div ref={turnstileBox} className="mt-2" data-testid="turnstile" />
+            ) : null}
+          </fieldset>
+        )}
+      </div>
+
+      {error ? (
+        <p className="mt-4 text-sm text-primary" data-testid="funnel-error">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="mt-6 flex gap-3">
+        {step !== FUNNEL_STEPS[0] ? (
+          <button
+            type="button"
+            data-testid="funnel-back"
+            className="min-h-12 rounded-full border border-border px-4 text-sm"
+            onClick={goBack}
+          >
+            Retour
+          </button>
+        ) : null}
+        {(custom ||
+          ![
+            "destinataire",
+            "occasion",
+            "duree",
+            "lieu",
+            "histoire",
+            "rire",
+            "present",
+            "sentiment",
+            "essentiel",
+            "ambiance",
+            "chanson",
+            "livre",
+          ].includes(step)) ? (
+          <button
+            type="button"
+            data-testid="funnel-next"
+            className="min-h-12 flex-1 rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground disabled:opacity-60"
+            onClick={() => goNext()}
+            disabled={busy}
+          >
+            {busy ? "Création de l'affiche…" : step === "email" ? "Voir l'affiche" : "Continuer"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function CustomToggle({
+  open,
+  setOpen,
+  value,
+  onChange,
+}: {
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="mt-3">
+      <button type="button" className="min-h-12 text-sm underline" onClick={() => setOpen(!open)}>
+        Écrire ma réponse
+      </button>
+      {open ? (
+        <input
+          data-testid="input-custom"
+          className="mt-2 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function AppearanceFields({
+  title,
+  value,
+  onChange,
+}: {
+  title: string;
+  value: Draft["appearance"];
+  onChange: (v: Draft["appearance"]) => void;
+}) {
+  return (
+    <fieldset className="space-y-3">
+      <legend className="font-serif text-[1.85rem] leading-tight">{title}</legend>
+      <input
+        data-testid="input-hair"
+        className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3"
+        placeholder="Cheveux"
+        value={value.hair}
+        onChange={(e) => onChange({ ...value, hair: e.target.value })}
+      />
+      <input
+        className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3"
+        placeholder="Yeux"
+        value={value.eyes}
+        onChange={(e) => onChange({ ...value, eyes: e.target.value })}
+      />
+      <input
+        className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3"
+        placeholder="Lunettes, barbe, silhouette…"
+        value={value.extra}
+        onChange={(e) => onChange({ ...value, extra: e.target.value })}
+      />
+    </fieldset>
+  );
+}
+
