@@ -1,7 +1,7 @@
 import { isAdminRequest } from "@/lib/admin-auth";
 import { statusEmail, sendMail } from "@/lib/email";
 import { readRequestJson, withJson } from "@/lib/http";
-import { assertTransition, getOrder, saveOrder } from "@/lib/orders";
+import { assertTransition, getOrder, invalidOrderIdResponse, saveOrder } from "@/lib/orders";
 
 export const POST = withJson(async (request: Request) => {
   const parsed = await readRequestJson<{ orderId?: string; kind?: string; token?: string }>(request);
@@ -9,6 +9,8 @@ export const POST = withJson(async (request: Request) => {
 
   if (body.kind === "scenario-customer") {
     if (!parsed.ok) return parsed.response;
+    const badId = invalidOrderIdResponse(body.orderId);
+    if (badId) return badId;
     const order = body.orderId ? await getOrder(body.orderId) : null;
     if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
     if (body.token !== order.customerToken) return Response.json({ error: "Lien invalide." }, { status: 403 });
@@ -24,6 +26,8 @@ export const POST = withJson(async (request: Request) => {
   }
 
   if (!parsed.ok) return parsed.response;
+  const badAdminId = invalidOrderIdResponse(body.orderId);
+  if (badAdminId) return badAdminId;
   const order = body.orderId ? await getOrder(body.orderId) : null;
   if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
 

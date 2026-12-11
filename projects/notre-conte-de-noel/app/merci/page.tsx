@@ -81,9 +81,12 @@ export default async function Page({
           </p>
         </>
       )}
-      <p className="mt-6 text-sm">
+      <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <Link className="inline-flex min-h-[44px] items-center underline" href="/">
+          Retour à l'accueil
+        </Link>
         <Link className="inline-flex min-h-[44px] items-center underline" href="/aide">
-          Une question ?
+          Aide
         </Link>
       </p>
     </main>

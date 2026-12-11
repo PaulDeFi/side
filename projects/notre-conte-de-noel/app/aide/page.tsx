@@ -59,7 +59,11 @@ export default function Page() {
         ))}
       </dl>
       <p className="mt-8 text-sm">
-        Contact : <a className="underline" href="mailto:paul@instatech.fr">paul@instatech.fr</a> ·{" "}
+        Contact :{" "}
+        <a className="inline-flex min-h-12 items-center underline" href="mailto:paul@instatech.fr">
+          paul@instatech.fr
+        </a>{" "}
+        ·{" "}
         <Link className="inline-flex min-h-[44px] items-center underline" href="/retractation">
           Rétractation
         </Link>

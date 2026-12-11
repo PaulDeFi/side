@@ -107,6 +107,7 @@ test("P2 : désinscription GET ne mute pas, QR sans jeton client, headers, iPhon
       },
     },
   });
+  expect(preview.ok(), `preview ${preview.status()} ${await preview.text()}`).toBeTruthy();
   const { id } = (await preview.json()) as { id: string };
 
   await page.goto(`/desinscription?token=${id}`);
@@ -115,8 +116,9 @@ test("P2 : désinscription GET ne mute pas, QR sans jeton client, headers, iPhon
   await expect(page.getByTestId("unsub-confirm")).toHaveCount(0);
 
   await page.goto(`/carte-cadeau?id=${id}`);
-  await expect(page.getByTestId("gift-url")).toContainText("/offrir/surprise?code=");
+  await expect(page.getByTestId("gift-url")).toContainText("/offrir/surprise?t=");
   await expect(page.getByTestId("gift-url")).not.toContainText("token=");
+  await expect(page.getByTestId("gift-url")).not.toContainText("code=");
   const giftUrl = await page.getByTestId("gift-url").innerText();
   expect(giftUrl).not.toContain(id);
 

@@ -63,12 +63,24 @@ export function VoucherForm() {
         value={emailConfirm}
         onChange={(e) => setEmailConfirm(e.target.value)}
       />
-      <label className="flex items-start gap-2 text-sm">
-        <input data-testid="consent-immediate" type="checkbox" checked={immediate} onChange={(e) => setImmediate(e.target.checked)} />
+      <label className="flex min-h-12 items-center gap-3 text-sm">
+        <input
+          data-testid="consent-immediate"
+          type="checkbox"
+          className="h-11 w-11 shrink-0 accent-primary"
+          checked={immediate}
+          onChange={(e) => setImmediate(e.target.checked)}
+        />
         <span>Je demande l'envoi immédiat du bon cadeau numérique.</span>
       </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input data-testid="consent-waive" type="checkbox" checked={waive} onChange={(e) => setWaive(e.target.checked)} />
+      <label className="flex min-h-12 items-center gap-3 text-sm">
+        <input
+          data-testid="consent-waive"
+          type="checkbox"
+          className="h-11 w-11 shrink-0 accent-primary"
+          checked={waive}
+          onChange={(e) => setWaive(e.target.checked)}
+        />
         <span>
           Je reconnais que le bon est un contenu numérique fourni immédiatement, et que le droit de rétractation
           légal ne s'applique plus une fois envoyé.

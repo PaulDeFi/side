@@ -1,7 +1,7 @@
 import { isAdminRequest } from "@/lib/admin-auth";
 import { verifyFilmAccess } from "@/lib/film-access";
 import { readRequestJson, withJson } from "@/lib/http";
-import { assertTransition, getOrder, saveOrder } from "@/lib/orders";
+import { assertTransition, getOrder, invalidOrderIdResponse, isOrderId, saveOrder } from "@/lib/orders";
 import { runApprovedToQa, runPaidToScenario } from "@/lib/pipeline";
 import { writableDataDir } from "@/lib/storage";
 import { createReadStream } from "node:fs";
@@ -16,9 +16,14 @@ export const GET = withJson(async (request: Request) => {
   let orderId: string | null = signed?.orderId ?? null;
 
   if (!orderId && fileParam && (await isAdminRequest())) {
+    if (!isOrderId(fileParam)) {
+      return Response.json({ error: "Commande introuvable." }, { status: 400 });
+    }
     orderId = fileParam;
   }
   if (!orderId && fileParam && customer) {
+    const badFile = invalidOrderIdResponse(fileParam);
+    if (badFile) return badFile;
     const order = await getOrder(fileParam);
     if (order && order.customerToken === customer) orderId = order.id;
   }
@@ -43,6 +48,8 @@ export const POST = withJson(async (request: Request) => {
   const parsed = await readRequestJson<{ orderId?: string; action?: string }>(request);
   if (!parsed.ok) return parsed.response;
   const body = parsed.value;
+  const badId = invalidOrderIdResponse(body.orderId);
+  if (badId) return badId;
   const order = body.orderId ? await getOrder(body.orderId) : null;
   if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
 

@@ -62,12 +62,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <p className="font-medium text-foreground">Offrir à</p>
             <ul className="mt-2 space-y-1">
               <li>
-                <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-couple">
+                <Link className="flex min-h-12 items-center" href="/offrir-a-couple">
                   un couple
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-enfants">
+                <Link className="flex min-h-12 items-center" href="/offrir-a-enfants">
                   un enfant
                 </Link>
               </li>
@@ -102,7 +102,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-[44px] items-center" href="/cgv">
+                <Link className="flex min-h-12 items-center" href="/cgv">
                   CGV
                 </Link>
               </li>
@@ -112,7 +112,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-[44px] items-center" href="/cookies">
+                <Link className="flex min-h-12 items-center" href="/cookies">
                   Cookies
                 </Link>
               </li>
