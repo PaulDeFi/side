@@ -25,6 +25,7 @@ import {
   type RecipientId,
 } from "@/lib/funnel";
 import { euros, EXTRAS } from "@/lib/pricing";
+import { readStoredAttribution } from "@/lib/utm";
 
 const CHIP =
   "min-h-12 w-full rounded-full border border-border bg-card px-4 py-3 text-left text-base active:scale-[0.99]";
@@ -202,12 +203,7 @@ export function FunnelWizard({
     setBusy(true);
     setError(null);
     try {
-      let utm = {};
-      try {
-        utm = JSON.parse(window.localStorage.getItem(UTM_STORAGE_KEY) || "{}");
-      } catch {
-        utm = {};
-      }
+      const utm = readStoredAttribution(window.localStorage.getItem(UTM_STORAGE_KEY), document.cookie);
       const res = await fetch("/api/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

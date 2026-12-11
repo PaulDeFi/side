@@ -1,10 +1,62 @@
 "use client";
 
 import { useState } from "react";
-import type { Order } from "@/lib/orders";
+import type { Order, PurchaseRecord } from "@/lib/orders";
 import { euros } from "@/lib/pricing";
+import { salesByAttr } from "@/lib/utm";
 
-export function AdminBoard({ orders }: { orders: Order[] }) {
+function AttrCell({ order }: { order: Order }) {
+  const bits = [
+    order.utm.utm_campaign && `camp ${order.utm.utm_campaign}`,
+    order.utm.asid && `asid ${order.utm.asid}`,
+    order.utm.adid && `ad ${order.utm.adid}`,
+  ].filter(Boolean);
+  return (
+    <p className="text-xs text-muted-foreground" data-testid="order-attr">
+      {bits.join(" · ") || "sans campagne"}
+    </p>
+  );
+}
+
+function SalesTable({
+  title,
+  testId,
+  rows,
+}: {
+  title: string;
+  testId: string;
+  rows: { key: string; count: number; revenueCents: number }[];
+}) {
+  return (
+    <section className="rounded-3xl border border-border p-4" data-testid={testId}>
+      <h2 className="font-serif text-xl">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">Aucun achat.</p>
+      ) : (
+        <table className="mt-2 w-full text-left text-sm">
+          <thead>
+            <tr className="text-muted-foreground">
+              <th className="py-1">Clé</th>
+              <th>Achats</th>
+              <th>CA</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key} className="border-t border-border">
+                <td className="py-1 font-mono text-xs">{row.key}</td>
+                <td>{row.count}</td>
+                <td>{euros(row.revenueCents)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+export function AdminBoard({ orders, purchases }: { orders: Order[]; purchases: PurchaseRecord[] }) {
   const [rows] = useState(orders);
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<string>("");
@@ -66,9 +118,19 @@ export function AdminBoard({ orders }: { orders: Order[] }) {
     );
   }
 
+  const byCampaign = salesByAttr(purchases, "utm_campaign");
+  const byAsid = salesByAttr(purchases, "asid");
+  const byAdid = salesByAttr(purchases, "adid");
+
   return (
     <div className="mt-8">
       {log ? <p className="mb-4 text-sm">{log}</p> : null}
+
+      <div className="mb-8 grid gap-4 md:grid-cols-3">
+        <SalesTable title="Par campagne" testId="sales-campaign" rows={byCampaign} />
+        <SalesTable title="Par ad set" testId="sales-asid" rows={byAsid} />
+        <SalesTable title="Par pub" testId="sales-adid" rows={byAdid} />
+      </div>
 
       <ul className="grid gap-4 md:hidden">
         {rows.map((order) => (
@@ -79,7 +141,7 @@ export function AdminBoard({ orders }: { orders: Order[] }) {
             <p className="mt-2 text-sm">
               {order.status.replaceAll("_", " ")} · {euros(order.amountCents)}
             </p>
-            <p className="text-xs text-muted-foreground">{order.utm.utm_campaign || "sans campagne"}</p>
+            <AttrCell order={order} />
             <div className="mt-3">
               <Actions order={order} />
             </div>
@@ -108,7 +170,9 @@ export function AdminBoard({ orders }: { orders: Order[] }) {
                 </td>
                 <td>{order.status.replaceAll("_", " ")}</td>
                 <td>{euros(order.amountCents)}</td>
-                <td className="text-xs">{order.utm.utm_campaign || "—"}</td>
+                <td>
+                  <AttrCell order={order} />
+                </td>
                 <td className="py-3">
                   <Actions order={order} />
                 </td>

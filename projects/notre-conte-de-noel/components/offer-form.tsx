@@ -12,6 +12,10 @@ import {
 } from "@/lib/pricing";
 import { DELIVERY, EXPRESS_WINDOW, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
 import { isExpressOpen, isStandardOpen } from "@/lib/calendar";
+import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
+import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
+import { pixelInitiateCheckout } from "@/lib/meta-events";
+import { readStoredAttribution } from "@/lib/utm";
 import type { Order } from "@/lib/orders";
 
 export function OfferForm({
@@ -46,10 +50,34 @@ export function OfferForm({
     setBusy(true);
     setError(null);
     try {
+      const utm = readStoredAttribution(
+        window.localStorage.getItem(UTM_STORAGE_KEY),
+        document.cookie,
+      );
+      const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+      if (pixelId && marketingAllowed(parseCookieChoice(window.localStorage.getItem(CONSENT_STORAGE_KEY)))) {
+        const w = window as Window & { fbq?: (...args: unknown[]) => void };
+        if (w.fbq) {
+          const ev = pixelInitiateCheckout({ id: order.id, amountCents: total });
+          w.fbq(
+            "track",
+            "InitiateCheckout",
+            { value: ev.value, currency: ev.currency, order_id: ev.order_id },
+            { eventID: ev.eventID },
+          );
+        }
+      }
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order.id, duration, extras: effectiveExtras, immediate, waive }),
+        body: JSON.stringify({
+          orderId: order.id,
+          duration,
+          extras: effectiveExtras,
+          immediate,
+          waive,
+          utm,
+        }),
       });
       const json = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !json.url) throw new Error(json.error || "Paiement indisponible.");

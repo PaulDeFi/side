@@ -4,7 +4,7 @@ import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
 import { composePreviewPoster, posterPublicUrl } from "@/lib/poster";
 import { buildPosterSvg } from "@/lib/preview";
 import { allowPreviewHit, verifyTurnstile } from "@/lib/rate-limit";
-import { EMPTY_UTM, type Utm } from "@/lib/utm";
+import { EMPTY_UTM, normalizeUtm, type Utm } from "@/lib/utm";
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -45,9 +45,11 @@ export async function POST(request: Request) {
     email: draft.email,
     draft,
     extras: draft.extras,
-    utm: { ...EMPTY_UTM, ...body.utm },
+    utm: normalizeUtm({ ...EMPTY_UTM, ...body.utm }),
     previewSvg,
     previewImageUrl: poster.path ? posterPublicUrl(poster.path) : undefined,
+    clientIp: ip,
+    userAgent: request.headers.get("user-agent") || undefined,
   });
   await saveOrder(order);
   const mail = previewEmail(order);
