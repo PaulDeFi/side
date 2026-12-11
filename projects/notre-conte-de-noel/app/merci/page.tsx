@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PosterFrame } from "@/components/poster-frame";
 import { PurchasePixel } from "@/components/purchase-pixel";
 import { DELIVERY, SCENARIO_VALIDATION } from "@/lib/brand";
-import { getOrder, getOrderBySession, orderIsPaid } from "@/lib/orders";
+import { getOrder, getOrderBySession, giftCardPath, orderIsPaid } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
 import { euros } from "@/lib/pricing";
 import { sessionIsPaid } from "@/lib/stripe";
@@ -28,6 +28,7 @@ export default async function Page({
     : params.id
       ? await getOrder(params.id)
       : null;
+  if (params.id && !params.session_id && !order) notFound();
   const stripePaid = params.session_id ? await sessionIsPaid(params.session_id) : false;
   const paid = Boolean(order && (orderIsPaid(order) || stripePaid));
 
@@ -49,7 +50,7 @@ export default async function Page({
           </p>
           {order.productKind === "voucher" ? (
             <p className="mt-4">
-              <Link className="inline-flex min-h-[44px] items-center underline" href={`/carte-cadeau?id=${order.id}&token=${order.customerToken}`}>
+              <Link className="inline-flex min-h-[44px] items-center underline" href={giftCardPath(order)}>
                 Télécharger la carte cadeau (PDF / impression)
               </Link>
             </p>
@@ -85,7 +86,7 @@ export default async function Page({
         <Link className="inline-flex min-h-[44px] items-center underline" href="/">
           Retour à l'accueil
         </Link>
-        <Link className="inline-flex min-h-[44px] items-center underline" href="/aide">
+        <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href="/aide">
           Aide
         </Link>
       </p>

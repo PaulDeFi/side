@@ -27,11 +27,11 @@ export function CookieBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-3 py-2 shadow-lg">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-3 py-2 shadow-lg" data-testid="cookie-banner">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-foreground sm:text-sm">
           Mesure et pixel Meta seulement si vous acceptez.{" "}
-          <a className="inline-flex min-h-[44px] items-center underline" href="/cookies">
+          <a className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href="/cookies" data-testid="cookie-policy">
             Cookies
           </a>
         </p>

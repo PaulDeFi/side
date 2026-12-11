@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { CLIENT_ERROR } from "./http.ts";
@@ -216,6 +216,19 @@ export async function saveOrder(order: Order): Promise<Order> {
 /** UUID canonique (randomUUID). Un id hors format ne part jamais vers Postgres. */
 export const ORDER_ID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Comparaison en temps constant. Un token absent ou trop court ne matche jamais. */
+export function tokenEquals(given: unknown, expected: string): boolean {
+  if (typeof given !== "string" || !expected) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
+export function giftCardPath(order: Pick<Order, "id" | "customerToken">): string {
+  return `/carte-cadeau?id=${encodeURIComponent(order.id)}&token=${encodeURIComponent(order.customerToken)}`;
+}
 
 export function isOrderId(value: unknown): value is string {
   return typeof value === "string" && ORDER_ID_RE.test(value);
