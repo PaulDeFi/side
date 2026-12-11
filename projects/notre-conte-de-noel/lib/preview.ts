@@ -72,7 +72,9 @@ export function previewCostBudgetUsd(): number {
   return Number(process.env.MAX_PREVIEW_COST_USD || 0.25);
 }
 
-/** Sans clé image, on reste sur l'affiche SVG (0 $). */
+/** Sans clé image (et hors mock), on reste sur l'affiche SVG (0 $). */
 export function shouldCallImageApi(): boolean {
-  return Boolean(process.env.FAL_KEY) && previewCostBudgetUsd() >= 0.03;
+  if (process.env.PREVIEW_IMAGE_PROVIDER === "mock") return false;
+  if (previewCostBudgetUsd() < 0.03) return false;
+  return Boolean(process.env.GEMINI_API_KEY || process.env.FAL_KEY);
 }

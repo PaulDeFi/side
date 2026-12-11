@@ -1,0 +1,104 @@
+/** Appels image payants. En test / mock, passer fetchImpl — jamais de vraies clés. */
+
+export const POSTER_TIMEOUT_MS = 20_000;
+export const POSTER_COST_USD = 0.04;
+
+export type PaidFetch = typeof fetch;
+
+function assertNotMock(fetchImpl: PaidFetch | undefined): PaidFetch {
+  if (process.env.PREVIEW_IMAGE_PROVIDER === "mock" && !fetchImpl) {
+    throw new Error("Appel image payant interdit en mode mock.");
+  }
+  return fetchImpl ?? fetch;
+}
+
+async function timedFetch(
+  fetchImpl: PaidFetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs = POSTER_TIMEOUT_MS,
+): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetchImpl(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function inlineFromGemini(json: unknown): Buffer | null {
+  const root = json as {
+    candidates?: { content?: { parts?: { inlineData?: { data?: string }; inline_data?: { data?: string } }[] } }[];
+  };
+  const parts = root.candidates?.[0]?.content?.parts ?? [];
+  for (const part of parts) {
+    const b64 = part.inlineData?.data || part.inline_data?.data;
+    if (b64) return Buffer.from(b64, "base64");
+  }
+  return null;
+}
+
+export async function callGemini(params: {
+  apiKey: string;
+  prompt: string;
+  photo?: Buffer;
+  model?: string;
+  fetchImpl?: PaidFetch;
+}): Promise<Buffer> {
+  const fetchImpl = assertNotMock(params.fetchImpl);
+  const model = params.model || process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
+  const parts: unknown[] = [{ text: params.prompt }];
+  if (params.photo?.length) {
+    parts.push({
+      inline_data: { mime_type: "image/jpeg", data: params.photo.toString("base64") },
+    });
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${params.apiKey}`;
+  const res = await timedFetch(fetchImpl, url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+    }),
+  });
+  if (!res.ok) throw new Error(`Gemini image ${res.status}`);
+  const buf = inlineFromGemini(await res.json());
+  if (!buf) throw new Error("Gemini n'a pas renvoyé d'image.");
+  return buf;
+}
+
+export async function callFal(params: {
+  apiKey: string;
+  prompt: string;
+  photo?: Buffer;
+  model?: string;
+  fetchImpl?: PaidFetch;
+}): Promise<Buffer> {
+  const fetchImpl = assertNotMock(params.fetchImpl);
+  const model = params.model || process.env.IMAGE_MODEL || "fal-ai/nano-banana";
+  const body: Record<string, unknown> = {
+    prompt: params.prompt,
+    aspect_ratio: "3:4",
+    image_size: { width: 768, height: 1024 },
+  };
+  if (params.photo?.length) {
+    body.image_urls = [`data:image/jpeg;base64,${params.photo.toString("base64")}`];
+  }
+  const res = await timedFetch(fetchImpl, `https://fal.run/${model}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Key ${params.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`fal image ${res.status}`);
+  const json = (await res.json()) as { images?: { url?: string }[]; image?: { url?: string } };
+  const imageUrl = json.images?.[0]?.url || json.image?.url;
+  if (!imageUrl) throw new Error("fal n'a pas renvoyé d'image.");
+  const img = await timedFetch(fetchImpl, imageUrl, { method: "GET" });
+  if (!img.ok) throw new Error(`fal image download ${img.status}`);
+  return Buffer.from(await img.arrayBuffer());
+}

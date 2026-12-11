@@ -26,6 +26,8 @@ jobs:
       ADMIN_PASSWORD: test-admin
       ADMIN_SESSION_SECRET: ci-admin-session-secret-not-production
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      PREVIEW_IMAGE_PROVIDER: mock
+      PREVIEW_AI_MAX_PER_IP: "50"
     steps:
       - uses: actions/checkout@v4
 

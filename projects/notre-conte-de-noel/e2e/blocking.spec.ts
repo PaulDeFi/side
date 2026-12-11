@@ -83,6 +83,7 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await page.getByTestId("consent-preview-email").check();
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("page-apercu")).toBeVisible();
+  await expect(page.getByTestId("poster-watermark")).toHaveText("Aperçu");
   await page.getByTestId("cta-primary").click();
   await expect(page.getByTestId("offer-calendar")).toContainText("21 décembre");
   await expect(page.getByTestId("extra-express")).toBeDisabled();

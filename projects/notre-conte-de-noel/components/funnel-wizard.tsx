@@ -704,6 +704,13 @@ export function FunnelWizard({
             {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
               <div ref={turnstileBox} className="mt-2" data-testid="turnstile" />
             ) : null}
+            {busy ? (
+              <p className="mt-4 text-sm text-muted-foreground" data-testid="preview-loading">
+                Nous dessinons votre affiche
+                {draft.hasPhoto ? " à partir de votre photo" : " à partir de vos réponses"}. Quelques secondes, sans
+                barre inventée.
+              </p>
+            ) : null}
           </fieldset>
         )}
       </div>
@@ -747,7 +754,7 @@ export function FunnelWizard({
             onClick={() => goNext()}
             disabled={busy}
           >
-            {busy ? "Création de l'affiche…" : step === "email" ? "Voir l'affiche" : "Continuer"}
+            {busy ? "Dessin de l'affiche…" : step === "email" ? "Voir l'affiche" : "Continuer"}
           </button>
         ) : null}
       </div>

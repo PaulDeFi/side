@@ -1,6 +1,7 @@
 import { createOrderInput, saveOrder } from "@/lib/orders";
 import { previewEmail, sendMail } from "@/lib/email";
 import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
+import { composePreviewPoster, posterPublicUrl } from "@/lib/poster";
 import { buildPosterSvg } from "@/lib/preview";
 import { allowPreviewHit, verifyTurnstile } from "@/lib/rate-limit";
 import { EMPTY_UTM, type Utm } from "@/lib/utm";
@@ -37,15 +38,23 @@ export async function POST(request: Request) {
     return Response.json({ error: "Consentement photo manquant." }, { status: 400 });
   }
 
+  const previewSvg = buildPosterSvg(draft);
+  const poster = await composePreviewPoster({ draft, svg: previewSvg, ip });
+
   const order = createOrderInput({
     email: draft.email,
     draft,
     extras: draft.extras,
     utm: { ...EMPTY_UTM, ...body.utm },
-    previewSvg: buildPosterSvg(draft),
+    previewSvg,
+    previewImageUrl: poster.path ? posterPublicUrl(poster.path) : undefined,
   });
   await saveOrder(order);
   const mail = previewEmail(order);
   await sendMail({ to: order.email, ...mail });
-  return Response.json({ id: order.id });
+  return Response.json({
+    id: order.id,
+    poster: poster.kind,
+    detail: poster.detail,
+  });
 }

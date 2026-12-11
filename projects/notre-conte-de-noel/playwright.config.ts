@@ -16,6 +16,8 @@ const localEnv = {
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "test-admin",
   ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET || "test-secret-please-change",
   NEXT_PUBLIC_SITE_URL: baseURL,
+  PREVIEW_IMAGE_PROVIDER: "mock",
+  PREVIEW_AI_MAX_PER_IP: "50",
 };
 
 export default defineConfig({

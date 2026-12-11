@@ -98,7 +98,10 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await page.getByTestId("consent-preview-email").check();
   await next(page);
 
-  await expect(page.getByTestId("page-apercu")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("page-apercu")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("poster-image")).toBeVisible();
+  await expect(page.getByTestId("poster-watermark")).toHaveText("Aperçu");
+  await expect(page.getByTestId("poster-image")).toHaveAttribute("src", /\/api\/photos/);
   await page.screenshot({ path: path.join(shotDir, `${tag}-apercu.png`), fullPage: true });
   await page.getByTestId("cta-primary").click();
 

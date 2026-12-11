@@ -86,6 +86,7 @@ export function createOrderInput(params: {
   extras?: Partial<Record<ExtraId, boolean>>;
   utm?: Utm;
   previewSvg: string;
+  previewImageUrl?: string;
   now?: string;
 }): Order {
   const now = params.now ?? new Date().toISOString();
@@ -103,6 +104,7 @@ export function createOrderInput(params: {
     utm: params.utm ?? EMPTY_UTM,
     eventId: randomUUID(),
     previewSvg: params.previewSvg,
+    previewImageUrl: params.previewImageUrl,
     photoPath: params.draft.photoPath || undefined,
     customerToken: randomUUID(),
     photosDeleteAfter: addDays(now, PHOTO_DAYS),
