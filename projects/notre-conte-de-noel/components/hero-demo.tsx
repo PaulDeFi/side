@@ -23,7 +23,7 @@ export function HeroDemo() {
   }
 
   return (
-    <div className="mb-6">
+    <div>
       <div className="relative overflow-hidden rounded-[28px] bg-night">
         <video
           ref={videoRef}

@@ -59,10 +59,29 @@ export async function allowAiPosterHit(ip: string): Promise<boolean> {
   return allowHit(`ai:${ip}`, aiPosterMax());
 }
 
-export async function verifyTurnstile(token: string | undefined, ip: string): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return process.env.NODE_ENV !== "production";
+let warnedTurnstile = false;
+
+/** Les deux clés sont requises pour activer le widget. Une seule ne suffit pas. */
+export function turnstileEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env.TURNSTILE_SECRET_KEY && env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+}
+
+export async function verifyTurnstile(
+  token: string | undefined,
+  ip: string,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<boolean> {
+  if (!turnstileEnabled(env)) {
+    if (!warnedTurnstile) {
+      warnedTurnstile = true;
+      console.warn(
+        "[ncdn] Turnstile désactivé : NEXT_PUBLIC_TURNSTILE_SITE_KEY ou TURNSTILE_SECRET_KEY manquante. Rate-limit IP seul.",
+      );
+    }
+    return true;
+  }
   if (!token) return false;
+  const secret = env.TURNSTILE_SECRET_KEY as string;
   const body = new URLSearchParams({ secret, response: token, remoteip: ip });
   const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
@@ -70,4 +89,8 @@ export async function verifyTurnstile(token: string | undefined, ip: string): Pr
   });
   const json = (await res.json()) as { success?: boolean };
   return Boolean(json.success);
+}
+
+export function resetTurnstileWarning(): void {
+  warnedTurnstile = false;
 }

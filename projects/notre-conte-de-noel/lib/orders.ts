@@ -60,6 +60,7 @@ export type Order = {
   filmPath?: string;
   photoPath?: string;
   customerToken: string;
+  voucherCode: string;
   photosDeleteAfter: string;
   filmDeleteAfter: string;
   createdAt: string;
@@ -122,6 +123,7 @@ export function createOrderInput(params: {
         : computeTotalCents(duration, extras, params.draft.extraKids || 0),
     storyPreview: params.storyPreview,
     unsubToken: randomUUID(),
+    voucherCode: randomUUID().replaceAll("-", "").slice(0, 12),
     remindersSent: [],
     currency: "eur",
     utm: params.utm ?? EMPTY_UTM,
@@ -216,6 +218,17 @@ export async function getOrder(id: string): Promise<Order | null> {
   }
   const store = await readStore();
   return store.orders.find((o) => o.id === id) ?? null;
+}
+
+export async function getOrderByVoucherCode(code: string): Promise<Order | null> {
+  if (!code) return null;
+  const needle = code.trim().toLowerCase();
+  if (supabaseEnabled()) {
+    const orders = await listOrders();
+    return orders.find((o) => (o.voucherCode || "").toLowerCase() === needle) ?? null;
+  }
+  const store = await readStore();
+  return store.orders.find((o) => (o.voucherCode || "").toLowerCase() === needle) ?? null;
 }
 
 export async function getOrderByUnsubToken(token: string): Promise<Order | null> {
@@ -361,6 +374,7 @@ function fromRow(row: Record<string, unknown>): Order {
     ...payload,
     productKind: payload.productKind || "film",
     unsubToken: payload.unsubToken || payload.customerToken,
+    voucherCode: payload.voucherCode || payload.customerToken.replaceAll("-", "").slice(0, 12),
     remindersSent: payload.remindersSent || [],
   };
 }

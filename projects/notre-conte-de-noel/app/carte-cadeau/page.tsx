@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { OrderMissing } from "@/components/order-missing";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { getOrder, orderIsPaid } from "@/lib/orders";
 import { qrSvg } from "@/lib/qr";
@@ -16,10 +16,10 @@ export default async function Page({
   searchParams: Promise<{ id?: string; token?: string }>;
 }) {
   const { id, token } = await searchParams;
-  if (!id) notFound();
+  if (!id) return <OrderMissing />;
   const order = await getOrder(id);
-  if (!order || (token && token !== order.customerToken)) notFound();
-  const url = `${SITE_URL}/offrir/surprise?id=${order.id}&token=${order.customerToken}`;
+  if (!order || (token && token !== order.customerToken)) return <OrderMissing />;
+  const url = `${SITE_URL}/offrir/surprise?code=${encodeURIComponent(order.voucherCode)}`;
   const svg = qrSvg(url);
   return (
     <main className="mx-auto max-w-md px-4 py-10 print:max-w-none" data-testid="page-gift-card">
@@ -35,6 +35,9 @@ export default async function Page({
       />
       <p className="mt-4 break-all text-center text-sm" data-testid="gift-url">
         {url}
+      </p>
+      <p className="mt-2 break-all text-center text-xs text-muted-foreground" data-testid="gift-code">
+        Code du bon : {order.voucherCode}
       </p>
       <p className="mt-8 text-sm text-muted-foreground">Imprimez cette page (PDF du navigateur). Le QR ouvre la page surprise.</p>
     </main>

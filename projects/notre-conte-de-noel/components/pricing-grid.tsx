@@ -42,7 +42,7 @@ export function PricingGrid() {
           ))}
       </div>
       <p className="md:col-span-3 text-sm text-muted-foreground">
-        <Link className="underline" href="/bon-cadeau">
+        <Link className="inline-flex min-h-[44px] items-center underline" href="/bon-cadeau">
           Bon cadeau {euros(VOUCHER.priceCents)}
         </Link>
         , utilisable après le 21 décembre.

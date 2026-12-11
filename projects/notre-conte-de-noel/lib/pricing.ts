@@ -106,6 +106,19 @@ export const EMPTY_EXTRAS: Record<ExtraId, boolean> = {
   express: false,
 };
 
+/** Pré-coche chanson / livre seulement si le questionnaire a un oui explicite. */
+export function extrasFromQuestionnaire(
+  extras: Partial<Record<ExtraId, boolean>> | undefined,
+  opts?: { expressPreselect?: boolean },
+): Record<ExtraId, boolean> {
+  return {
+    ...EMPTY_EXTRAS,
+    song: extras?.song === true,
+    book: extras?.book === true,
+    express: Boolean(opts?.expressPreselect),
+  };
+}
+
 export function euros(cents: number): string {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",

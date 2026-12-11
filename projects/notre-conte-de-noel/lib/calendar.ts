@@ -49,3 +49,36 @@ export function canAcceptOrder(at = new Date(), express: boolean): { ok: true } 
 }
 
 export const EXPRESS_HELP = EXPRESS_WINDOW.pitch;
+
+/** Le supplément Express n'entre dans le total que les 22 et 23 décembre. */
+export function expressIsChargeable(at = new Date()): boolean {
+  return isExpressOpen(at);
+}
+
+/** Standard close : Express est la seule voie, donc pré-coché. */
+export function expressShouldPreselect(at = new Date()): boolean {
+  return !isStandardOpen(at) && isExpressOpen(at);
+}
+
+export function expressOfferCopy(at = new Date()): { banner: string | null; hint: string; chargeable: boolean } {
+  if (expressShouldPreselect(at)) {
+    return {
+      banner:
+        "La commande standard est close. L'Express (3 h, 9,90 €) est pré-coché : c'est la seule option jusqu'au 23 décembre.",
+      hint: `Seul l'Express reste possible les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel}.`,
+      chargeable: true,
+    };
+  }
+  if (isExpressOpen(at)) {
+    return {
+      banner: null,
+      hint: `Livraison en 3 h, ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel} seulement, selon la capacité.`,
+      chargeable: true,
+    };
+  }
+  return {
+    banner: null,
+    hint: `L'Express n'est ouvert que les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel} (9,90 €). Avant ces dates, l'option n'est pas active et n'entre pas dans le total.`,
+    chargeable: false,
+  };
+}

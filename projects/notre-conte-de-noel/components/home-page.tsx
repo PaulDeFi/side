@@ -33,7 +33,6 @@ export function HomePage() {
     <main>
       <section className="hero-sky text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:pb-12">
-          <HeroDemo />
           <p className="text-sm uppercase tracking-[0.2em] text-gold">{ORDER_DEADLINE.longLabel}</p>
           <h1 className="mt-3 font-serif text-4xl leading-[1.05] sm:text-6xl">{BRAND.tagline}</h1>
           <p className="mt-4 max-w-xl text-lg text-primary-foreground/85">
@@ -42,6 +41,9 @@ export function HomePage() {
           </p>
           <div className="mt-6">
             <CtaButton light />
+          </div>
+          <div className="mt-8">
+            <HeroDemo />
           </div>
           <p className="mt-4 text-sm text-primary-foreground/75">
             Les premiers films partiront pour le réveillon 2026. Aucun avis n'est affiché tant qu'aucun
@@ -117,7 +119,7 @@ export function HomePage() {
             garantie commerciale, elle, reste.
           </p>
           <p className="mt-4 text-sm">
-            <Link className="inline-flex min-h-11 items-center underline" href="/cgv">
+            <Link className="inline-flex min-h-[44px] items-center underline" href="/cgv">
               Lire les CGV
             </Link>
           </p>

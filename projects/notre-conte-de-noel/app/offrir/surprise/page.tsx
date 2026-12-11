@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getOrder, orderIsPaid } from "@/lib/orders";
+import { OrderMissing } from "@/components/order-missing";
+import { getOrder, getOrderByVoucherCode, orderIsPaid } from "@/lib/orders";
 import { SITE_URL } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -12,12 +12,16 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; token?: string }>;
+  searchParams: Promise<{ id?: string; token?: string; code?: string }>;
 }) {
-  const { id, token } = await searchParams;
-  if (!id) notFound();
-  const order = await getOrder(id);
-  if (!order || (token && token !== order.customerToken)) notFound();
+  const { id, token, code } = await searchParams;
+  const order = code
+    ? await getOrderByVoucherCode(code)
+    : id
+      ? await getOrder(id)
+      : null;
+  if (!order) return <OrderMissing />;
+  if (token && token !== order.customerToken && token !== order.voucherCode) return <OrderMissing />;
   const ready = orderIsPaid(order) && order.status === "delivered" && order.filmPath;
   const watch = ready ? `${SITE_URL}/film/${order.id}?token=${order.customerToken}` : null;
   return (
