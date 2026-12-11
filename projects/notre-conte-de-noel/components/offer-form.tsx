@@ -53,7 +53,7 @@ export function OfferForm({
       });
       const json = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !json.url) throw new Error(json.error || "Paiement indisponible.");
-      window.location.href = json.url;
+      window.location.assign(json.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur");
     } finally {
