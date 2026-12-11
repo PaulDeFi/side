@@ -13,6 +13,7 @@ import {
   type ExtraId,
 } from "@/lib/pricing";
 import { DELIVERY, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
+import { COMPANY } from "@/lib/legal";
 import { expressOfferCopy, expressShouldPreselect, isExpressOpen, isStandardOpen } from "@/lib/calendar";
 import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
 import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
@@ -186,6 +187,7 @@ export function OfferForm({
       </fieldset>
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
+      <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>
       <p className="text-sm text-muted-foreground">
         Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte ou Klarna sur la page Stripe (PayPal dès qu’il est activé sur le compte).
       </p>

@@ -1,18 +1,30 @@
-export const COMPANY_PLACEHOLDERS = {
-  denomination: "[À COMPLÉTER : dénomination sociale / nom du micro-entrepreneur]",
-  forme: "[À COMPLÉTER : forme juridique — micro-entreprise, SASU, …]",
-  capital: "[À COMPLÉTER : capital social, si société]",
-  adresse: "[À COMPLÉTER : adresse du siège]",
-  siret: "[À COMPLÉTER : SIRET]",
-  rcs: "[À COMPLÉTER : RCS / ville]",
-  tva: "[À COMPLÉTER : n° TVA, ou « TVA non applicable, art. 293 B du CGI »]",
+/**
+ * Identité de l'éditeur — à changer ici seulement.
+ * Reste à compléter : médiateur de la consommation.
+ */
+export const COMPANY = {
+  legalName: "Paul Laulan",
+  tradeName: "Notre Conte de Noël",
+  forme: "entrepreneur individuel (micro-entrepreneur)",
+  adresse: "6 Villa Haussmann, 92130 Issy-les-Moulineaux, France",
+  siret: "921 062 188 00013",
+  vatNumber: "FR53921062188",
+  vatRegime: "Assujetti à la TVA, TVA 20 %, n° FR53921062188",
+  vatIncluded: "TVA 20 % incluse",
   publication: "Paul Laulan",
   email: "paul@instatech.fr",
-  phone: "[À COMPLÉTER : téléphone]",
-  mediateur: "[À COMPLÉTER : nom et site du médiateur de la consommation, adhésion obligatoire]",
-  host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
-  dpo: "[À COMPLÉTER : contact RGPD, si différent de l'e-mail ci-dessus]",
+  /** Pas de faux médiateur : coller nom + site après adhésion. */
+  mediateur: "[À COMPLÉTER : nom et site du médiateur de la consommation, après adhésion]",
+  host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA",
+  dpo: "paul@instatech.fr",
 } as const;
+
+/** @deprecated utiliser COMPANY */
+export const COMPANY_PLACEHOLDERS = COMPANY;
+
+export function companyLine(): string {
+  return `${COMPANY.legalName}, ${COMPANY.forme}, nom commercial « ${COMPANY.tradeName} »`;
+}
 
 export const LEGAL_REQUIRED_PHRASES = [
   "droit de rétractation",

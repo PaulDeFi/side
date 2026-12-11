@@ -115,6 +115,23 @@ test("cadeau, bon et pages légales", async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
   }
+
+  await page.goto("/mentions-legales");
+  await expect(page.getByText("Paul Laulan").first()).toBeVisible();
+  await expect(page.getByText("921 062 188 00013")).toBeVisible();
+  await expect(page.getByText("FR53921062188")).toBeVisible();
+  await expect(page.getByText(/Assujetti à la TVA/)).toBeVisible();
+  await expect(page.getByText(/TVA 20 %/)).toBeVisible();
+  await expect(page.locator("mark.placeholder-legal")).toHaveCount(0);
+
+  await page.goto("/cgv");
+  await expect(page.getByText("921 062 188 00013")).toBeVisible();
+  await expect(page.getByText("TVA 20 % incluse")).toBeVisible();
+  await expect(page.locator("mark.placeholder-legal")).toHaveCount(1);
+
+  await page.goto("/retractation");
+  await expect(page.getByText("Issy-les-Moulineaux")).toBeVisible();
+  await expect(page.locator("mark.placeholder-legal")).toContainText("médiateur");
 });
 
 test("/merci sans id redirige, id inconnu reste neutre", async ({ page }) => {

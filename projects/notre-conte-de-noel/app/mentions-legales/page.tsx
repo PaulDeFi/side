@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "@/components/legal-page";
-import { COMPANY_PLACEHOLDERS as C } from "@/lib/legal";
+import { LegalPage } from "@/components/legal-page";
+import { COMPANY as C, companyLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
@@ -8,13 +8,14 @@ export default function Page() {
   return (
     <LegalPage title="Mentions légales">
       <p>
-        Éditeur : <Ph>{C.denomination}</Ph>, <Ph>{C.forme}</Ph>, <Ph>{C.capital}</Ph>.
+        Éditeur et vendeur : {companyLine()}.
       </p>
       <p>
-        Siège : <Ph>{C.adresse}</Ph>. SIRET : <Ph>{C.siret}</Ph> ({`[À COMPLÉTER : SIRET]`}). RCS <Ph>{C.rcs}</Ph>. TVA : <Ph>{C.tva}</Ph>.
+        Adresse : {C.adresse}. SIRET : {C.siret}. TVA intracommunautaire : {C.vatNumber}. Régime de TVA :{" "}
+        {C.vatRegime}. Prix TTC, {C.vatIncluded}.
       </p>
       <p>
-        Directeur de la publication : {C.publication}. Contact : {C.email} · <Ph>{C.phone}</Ph>.
+        Directeur de la publication : {C.publication}. Contact : {C.email}.
       </p>
       <p>Hébergeur : {C.host}.</p>
       <p>
