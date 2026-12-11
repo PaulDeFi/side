@@ -1,0 +1,81 @@
+import { Resend } from "resend";
+import { BRAND, SITE_URL } from "./brand.ts";
+import type { Order } from "./orders.ts";
+import { euros } from "./pricing.ts";
+
+function fromAddress(): string {
+  return process.env.EMAIL_FROM || BRAND.email;
+}
+
+function client(): Resend | null {
+  if (!process.env.RESEND_API_KEY) return null;
+  return new Resend(process.env.RESEND_API_KEY);
+}
+
+export async function sendMail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<{ ok: boolean; detail: string }> {
+  const resend = client();
+  if (!resend) {
+    console.info("[email:dry-run]", params.subject, params.to);
+    return { ok: true, detail: "RESEND_API_KEY absente : e-mail non envoyé (dry-run)." };
+  }
+  const { error } = await resend.emails.send({
+    from: `${BRAND.name} <${fromAddress()}>`,
+    to: params.to,
+    replyTo: process.env.EMAIL_REPLY_TO || BRAND.email,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  });
+  if (error) return { ok: false, detail: error.message };
+  return { ok: true, detail: "envoyé" };
+}
+
+export function confirmationEmail(order: Order): { subject: string; html: string; text: string } {
+  const subject = `Commande confirmée — ${BRAND.name}`;
+  const text = `Bonjour ${order.draft.buyerFirstName || ""},
+
+Nous avons bien reçu votre commande (${euros(order.amountCents)} TTC).
+Numéro : ${order.id}
+
+Prochaine étape : un scénario à relire. Le film part après votre validation, puis une relecture humaine de notre côté, pour le ${order.extras.express ? "créneau express" : "réveillon"}.
+
+Satisfait ou refait, sinon remboursé sous 14 jours après livraison.
+
+${BRAND.name}
+${BRAND.email}`;
+  const html = `<p>Bonjour ${order.draft.buyerFirstName || ""},</p>
+<p>Nous avons bien reçu votre commande (<strong>${euros(order.amountCents)} TTC</strong>).</p>
+<p>Numéro : <code>${order.id}</code></p>
+<p>Prochaine étape : un scénario à relire. Le film part après votre validation, puis une relecture humaine de notre côté.</p>
+<p><a href="${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}">Voir le scénario</a></p>
+<p>Satisfait ou refait, sinon remboursé sous 14 jours après livraison.</p>`;
+  return { subject, html, text };
+}
+
+export function statusEmail(order: Order, message: string): { subject: string; html: string; text: string } {
+  const subject = `Votre conte — ${order.status.replaceAll("_", " ")}`;
+  const text = `${message}\n\nCommande ${order.id}\n${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}`;
+  const html = `<p>${message}</p><p>Commande <code>${order.id}</code></p>`;
+  return { subject, html, text };
+}
+
+export function deliveryEmail(order: Order): { subject: string; html: string; text: string } {
+  const url = `${SITE_URL}/film/${order.id}?token=${order.customerToken}`;
+  const subject = `Votre conte est prêt — ${BRAND.name}`;
+  const text = `Il est temps de baisser la lumière.\n\nRegarder le film : ${url}\n\nFilm généré par IA, usage privé. Conservé ${process.env.FILM_RETENTION_DAYS || 365} jours.`;
+  const html = `<p>Il est temps de baisser la lumière.</p><p><a href="${url}">Ouvrir le film</a></p><p>Film généré par IA, usage privé.</p>`;
+  return { subject, html, text };
+}
+
+export function previewEmail(order: Order): { subject: string; html: string; text: string } {
+  const url = `${SITE_URL}/apercu?id=${order.id}`;
+  const subject = `Votre affiche — ${BRAND.name}`;
+  const text = `Voici le lien vers votre affiche : ${url}\nElle n'engage pas de paiement.`;
+  const html = `<p>Voici <a href="${url}">votre affiche</a>. Elle n'engage pas de paiement.</p>`;
+  return { subject, html, text };
+}

@@ -26,4 +26,5 @@ D'après la newsletter de Tibo, « How to find a $1M SaaS idea » : on réussit 
 
 ## Projets
 
-- `projects/geo-instatech/` : visibilité dans les réponses des IA (ChatGPT, Claude, Google), site instatech.fr. L'appli Next.js se lance depuis ce dossier (`npm run dev`).
+- `projects/notre-conte-de-noel/` : contes de Noël animés personnalisés, site instatech.fr. L'appli Next.js se lance depuis ce dossier (`npm run dev`). En cours.
+- `projects/geo-instatech/` : visibilité dans les réponses des IA. **Tué le 11 décembre 2026.** Dossier conservé. L'appli n'est plus celle de instatech.fr.

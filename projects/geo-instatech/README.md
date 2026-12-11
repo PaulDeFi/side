@@ -46,8 +46,11 @@ Des indépendants locaux (paysagistes, micro-crèches, rénovation) veulent savo
 
 ## Verdict
 
-À décider à la date limite.
+**Tué le 11 décembre 2026.** Les quatre questions de validation ne sont pas passées : pas d'inscriptions spontanées, pas de retours hors refus, personne n'a payé. Le site instatech.fr passe à `projects/notre-conte-de-noel/`. Ce dossier reste pour l'historique (audits, outreach, checker).
 
 ## Enseignements
 
-- (À reporter aussi dans `ideas/learnings.md`.)
+- Mail à froid depuis Gmail perso : 39 envois, 0 réponse (5 et 7 décembre 2026).
+- Appels rénovation : « on gère en interne » ou pas intéressés (Paul, 10 décembre 2026).
+- Paysagistes déjà bien cités par ChatGPT : l'argument « vous êtes invisible » est faible ; il faut un manque précis (11 décembre 2026).
+- Reporter aussi dans `ideas/learnings.md`.

@@ -1,0 +1,267 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { Draft } from "./funnel.ts";
+import { computeTotalCents, type DurationId, type ExtraId } from "./pricing.ts";
+import type { Utm } from "./utm.ts";
+import { EMPTY_UTM } from "./utm.ts";
+
+export const ORDER_STATUSES = [
+  "preview",
+  "pending_payment",
+  "paid",
+  "scenario_ready",
+  "scenario_approved",
+  "rendering",
+  "qa_pending",
+  "qa_approved",
+  "delivered",
+  "refunded",
+  "cancelled",
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export type Scenario = {
+  title: string;
+  synopsis: string;
+  chapters: { heading: string; narration: string; visual: string }[];
+  phoneticNames: string[];
+  generatedAt: string;
+  model: string;
+};
+
+export type Order = {
+  id: string;
+  status: OrderStatus;
+  email: string;
+  draft: Draft;
+  duration: DurationId;
+  extras: Partial<Record<ExtraId, boolean>>;
+  amountCents: number;
+  currency: "eur";
+  utm: Utm;
+  eventId: string;
+  stripeSessionId?: string;
+  stripePaymentIntent?: string;
+  previewSvg: string;
+  previewImageUrl?: string;
+  scenario?: Scenario;
+  filmPath?: string;
+  customerToken: string;
+  photosDeleteAfter: string;
+  filmDeleteAfter: string;
+  createdAt: string;
+  updatedAt: string;
+  paidAt?: string;
+  deliveredAt?: string;
+  qaNote?: string;
+};
+
+const PHOTO_DAYS = Number(process.env.PHOTO_RETENTION_DAYS || 30);
+const FILM_DAYS = Number(process.env.FILM_RETENTION_DAYS || 365);
+
+function addDays(iso: string, days: number): string {
+  const d = new Date(iso);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
+export function newOrderId(): string {
+  return randomUUID();
+}
+
+export function createOrderInput(params: {
+  email: string;
+  draft: Draft;
+  duration?: DurationId;
+  extras?: Partial<Record<ExtraId, boolean>>;
+  utm?: Utm;
+  previewSvg: string;
+  now?: string;
+}): Order {
+  const now = params.now ?? new Date().toISOString();
+  const extras = params.extras ?? params.draft.extras;
+  const duration = params.duration ?? "180";
+  return {
+    id: newOrderId(),
+    status: "preview",
+    email: params.email.trim().toLowerCase(),
+    draft: params.draft,
+    duration,
+    extras,
+    amountCents: computeTotalCents(duration, extras),
+    currency: "eur",
+    utm: params.utm ?? EMPTY_UTM,
+    eventId: randomUUID(),
+    previewSvg: params.previewSvg,
+    customerToken: randomUUID(),
+    photosDeleteAfter: addDays(now, PHOTO_DAYS),
+    filmDeleteAfter: addDays(now, FILM_DAYS),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+const DATA_DIR = path.join(process.cwd(), ".data");
+const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+
+type Store = { orders: Order[]; purchases: { orderId: string; amountCents: number; utm: Utm; at: string }[] };
+
+async function readStore(): Promise<Store> {
+  try {
+    const raw = await readFile(ORDERS_FILE, "utf8");
+    return JSON.parse(raw) as Store;
+  } catch {
+    return { orders: [], purchases: [] };
+  }
+}
+
+async function writeStore(store: Store): Promise<void> {
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(ORDERS_FILE, JSON.stringify(store, null, 2), "utf8");
+}
+
+function supabaseEnabled(): boolean {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+export async function saveOrder(order: Order): Promise<Order> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { error } = await sb.from("orders").upsert(toRow(order));
+    if (error) throw new Error(error.message);
+    return order;
+  }
+  const store = await readStore();
+  const i = store.orders.findIndex((o) => o.id === order.id);
+  if (i >= 0) store.orders[i] = order;
+  else store.orders.unshift(order);
+  await writeStore(store);
+  return order;
+}
+
+export async function getOrder(id: string): Promise<Order | null> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { data, error } = await sb.from("orders").select("*").eq("id", id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? fromRow(data as Record<string, unknown>) : null;
+  }
+  const store = await readStore();
+  return store.orders.find((o) => o.id === id) ?? null;
+}
+
+export async function getOrderBySession(sessionId: string): Promise<Order | null> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from("orders")
+      .select("*")
+      .eq("stripe_session_id", sessionId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? fromRow(data as Record<string, unknown>) : null;
+  }
+  const store = await readStore();
+  return store.orders.find((o) => o.stripeSessionId === sessionId) ?? null;
+}
+
+export async function listOrders(): Promise<Order[]> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { data, error } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((row) => fromRow(row as Record<string, unknown>));
+  }
+  const store = await readStore();
+  return store.orders;
+}
+
+export async function recordPurchase(order: Order): Promise<void> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { error } = await sb.from("purchases").insert({
+      order_id: order.id,
+      amount_cents: order.amountCents,
+      utm: order.utm,
+      event_id: order.eventId,
+    });
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const store = await readStore();
+  if (store.purchases.some((p) => p.orderId === order.id)) return;
+  store.purchases.unshift({
+    orderId: order.id,
+    amountCents: order.amountCents,
+    utm: order.utm,
+    at: new Date().toISOString(),
+  });
+  const i = store.orders.findIndex((o) => o.id === order.id);
+  if (i >= 0) store.orders[i] = order;
+  await writeStore(store);
+}
+
+export async function purchaseCount(): Promise<number> {
+  if (supabaseEnabled()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { count, error } = await sb.from("purchases").select("*", { count: "exact", head: true });
+    if (error) throw new Error(error.message);
+    return count ?? 0;
+  }
+  const store = await readStore();
+  return store.purchases.length;
+}
+
+export function assertTransition(from: OrderStatus, to: OrderStatus): void {
+  const allowed: Record<OrderStatus, OrderStatus[]> = {
+    preview: ["pending_payment", "cancelled"],
+    pending_payment: ["paid", "preview", "cancelled"],
+    paid: ["scenario_ready", "refunded"],
+    scenario_ready: ["scenario_approved", "paid", "refunded"],
+    scenario_approved: ["rendering", "refunded"],
+    rendering: ["qa_pending", "scenario_approved"],
+    qa_pending: ["qa_approved", "rendering"],
+    qa_approved: ["delivered"],
+    delivered: ["refunded"],
+    refunded: [],
+    cancelled: [],
+  };
+  if (!allowed[from].includes(to)) {
+    throw new Error(`Transition interdite : ${from} → ${to}`);
+  }
+}
+
+export function canDeliver(order: Order): boolean {
+  return order.status === "qa_approved";
+}
+
+function toRow(order: Order): Record<string, unknown> {
+  return {
+    id: order.id,
+    status: order.status,
+    email: order.email,
+    payload: order,
+    amount_cents: order.amountCents,
+    stripe_session_id: order.stripeSessionId ?? null,
+    stripe_payment_intent: order.stripePaymentIntent ?? null,
+    utm: order.utm,
+    event_id: order.eventId,
+    photos_delete_after: order.photosDeleteAfter,
+    film_delete_after: order.filmDeleteAfter,
+    created_at: order.createdAt,
+    updated_at: order.updatedAt,
+  };
+}
+
+function fromRow(row: Record<string, unknown>): Order {
+  const payload = row.payload as Order;
+  return payload;
+}

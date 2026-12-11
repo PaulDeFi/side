@@ -1,0 +1,29 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { COMPANY_PLACEHOLDERS, LEGAL_REQUIRED_PHRASES } from "./legal.ts";
+
+const pages = [
+  "app/mentions-legales/page.tsx",
+  "app/cgv/page.tsx",
+  "app/confidentialite/page.tsx",
+  "app/cookies/page.tsx",
+  "app/retractation/page.tsx",
+];
+
+test("les pages légales existent et portent les mentions obligatoires", () => {
+  const blob = pages
+    .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
+    .join("\n")
+    .toLowerCase();
+  for (const phrase of LEGAL_REQUIRED_PHRASES) {
+    assert.ok(blob.includes(phrase.toLowerCase()), `manque « ${phrase} »`);
+  }
+  assert.ok(blob.includes("[à compléter : siret]"));
+});
+
+test("pas de faux prix barré dans les pages légales", () => {
+  const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
+  assert.doesNotMatch(cgv, /89,90/);
+});

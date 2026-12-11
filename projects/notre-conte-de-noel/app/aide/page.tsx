@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Aide" };
+
+const FAQ = [
+  {
+    q: "Combien de temps avant le film ?",
+    a: "Le scénario part après le paiement. Vous le validez. Un humain relit le film. Commande avant le 21 décembre : livraison pour le réveillon.",
+  },
+  {
+    q: "Mon film n'est pas arrivé",
+    a: "Écrivez à paul@instatech.fr avec le numéro de commande. On regarde la file avant de répondre autre chose.",
+  },
+  {
+    q: "Je me suis trompé d'e-mail",
+    a: "Même adresse, on déplace le lien. Sans le numéro de commande, c'est plus long.",
+  },
+  {
+    q: "Commande après le 21 décembre",
+    a: "La date du 24 n'est plus garantie. Express selon la file, sinon remboursement ou avoir.",
+  },
+  {
+    q: "Les figures ne me plaisent pas",
+    a: "Vous le dites avant le tournage. Retouche du scénario et des figures sans frais à cette étape.",
+  },
+  {
+    q: "Livraison",
+    a: "Lien + téléchargement. Télé ou navigateur. Pas de DVD.",
+  },
+  {
+    q: "Comment offrir sans spoiler",
+    a: "Gardez le lien. Quiconque le possède peut regarder.",
+  },
+  {
+    q: "Paiement",
+    a: "Une fois, pas d'abonnement. Stripe (carte, Apple Pay, Google Pay selon le compte). Facture sur demande.",
+  },
+  {
+    q: "Rétractation",
+    a: "Film personnalisé : le droit légal cède si vous cochez les cases. Garantie commerciale 14 jours après livraison. Page Rétractation.",
+  },
+  {
+    q: "Photos",
+    a: "Uniquement pour produire. Effacées 30 jours après livraison, ou sur demande. Enfant : autorité parentale.",
+  },
+];
+
+export default function Page() {
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-10">
+      <h1 className="font-serif text-4xl">Questions</h1>
+      <dl className="mt-8 space-y-4">
+        {FAQ.map((item) => (
+          <div key={item.q} className="rounded-3xl border border-border bg-card p-4">
+            <dt className="font-medium">{item.q}</dt>
+            <dd className="mt-2 text-sm text-muted-foreground">{item.a}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-8 text-sm">
+        Contact : <a className="underline" href="mailto:paul@instatech.fr">paul@instatech.fr</a> ·{" "}
+        <Link className="underline" href="/retractation">
+          Rétractation
+        </Link>
+      </p>
+    </main>
+  );
+}

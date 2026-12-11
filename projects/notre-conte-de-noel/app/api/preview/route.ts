@@ -1,0 +1,53 @@
+import { createOrderInput, saveOrder } from "@/lib/orders";
+import { previewEmail, sendMail } from "@/lib/email";
+import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
+import { buildPosterSvg } from "@/lib/preview";
+import { EMPTY_UTM, type Utm } from "@/lib/utm";
+
+const hits = new Map<string, { n: number; day: string }>();
+
+function rateLimit(ip: string): boolean {
+  const day = new Date().toISOString().slice(0, 10);
+  const prev = hits.get(ip);
+  if (!prev || prev.day !== day) {
+    hits.set(ip, { n: 1, day });
+    return true;
+  }
+  if (prev.n >= 50) return false;
+  prev.n += 1;
+  return true;
+}
+
+export async function POST(request: Request) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!rateLimit(ip)) {
+    return Response.json({ error: "Trop d'aperçus aujourd'hui depuis cette adresse." }, { status: 429 });
+  }
+
+  let body: { draft?: Draft; utm?: Utm };
+  try {
+    body = (await request.json()) as { draft?: Draft; utm?: Utm };
+  } catch {
+    return Response.json({ error: "Requête illisible." }, { status: 400 });
+  }
+
+  const draft = { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras }, ...body.draft };
+  if (!isValidEmail(draft.email) || !draft.previewOptIn) {
+    return Response.json({ error: "E-mail et consentement d'affiche requis." }, { status: 400 });
+  }
+  if (draft.hasPhoto && !draft.photoConsent) {
+    return Response.json({ error: "Consentement photo manquant." }, { status: 400 });
+  }
+
+  const order = createOrderInput({
+    email: draft.email,
+    draft,
+    extras: draft.extras,
+    utm: { ...EMPTY_UTM, ...body.utm },
+    previewSvg: buildPosterSvg(draft),
+  });
+  await saveOrder(order);
+  const mail = previewEmail(order);
+  await sendMail({ to: order.email, ...mail });
+  return Response.json({ id: order.id });
+}
