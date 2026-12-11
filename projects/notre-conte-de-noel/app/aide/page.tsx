@@ -6,27 +6,27 @@ export const metadata: Metadata = { title: "Aide" };
 const FAQ = [
   {
     q: "Combien de temps avant le film ?",
-    a: "Le scénario part après le paiement. Vous avez 24 h pour le valider (1 retouche gratuite). Un humain relit le film. Commande standard avant le 21 décembre 23 h 59 : livraison avant midi le 24.",
+    a: "Nous envoyons le scénario après votre paiement. Vous avez 24 h pour le valider (1 retouche gratuite). Un humain relit le film. Vous commandez en standard avant le 21 décembre 23 h 59 : nous livrons avant midi le 24.",
   },
   {
     q: "Mon film n'est pas arrivé",
-    a: "Écrivez à paul@instatech.fr avec le numéro de commande. On regarde la file avant de répondre autre chose.",
+    a: "Écrivez à paul@instatech.fr avec le numéro de commande. Nous regardons la file avant de répondre autre chose.",
   },
   {
     q: "Je me suis trompé d'e-mail",
-    a: "Même adresse, on déplace le lien. Sans le numéro de commande, c'est plus long.",
+    a: "Écrivez à la même adresse, nous déplaçons le lien. Sans le numéro de commande, c'est plus long.",
   },
   {
     q: "Commande après le 21 décembre",
-    a: "L'Express (3 h après validation) n'est ouvert que les 22 et 23 décembre, selon la capacité. Sinon remboursement ou avoir. La livraison garantie avant midi le 24 vaut pour les commandes standard closes le 21 à 23 h 59.",
+    a: "Nous n'ouvrons l'Express (3 h après validation) que les 22 et 23 décembre, selon la capacité. Sinon nous remboursons ou nous envoyons un avoir. Nous garantissons midi le 24 pour les commandes standard closes le 21 à 23 h 59.",
   },
   {
-    q: "Les figures ne me plaisent pas",
-    a: "1 retouche gratuite du scénario, avant le tournage. Si un trait de figure cloche, dites-le à ce moment-là : on le reprend dans la même retouche.",
+    q: "Les personnages ne me plaisent pas",
+    a: "1 retouche gratuite du scénario, avant le tournage. Si un trait de personnage cloche, dites-le à ce moment-là : nous le reprenons dans la même retouche.",
   },
   {
     q: "Livraison",
-    a: "Lien + téléchargement. Télé ou navigateur. Pas de DVD.",
+    a: "Nous envoyons un lien. Vous regardez sur la télé ou le navigateur. Pas de DVD.",
   },
   {
     q: "Comment offrir sans spoiler",
@@ -34,15 +34,15 @@ const FAQ = [
   },
   {
     q: "Paiement",
-    a: "Une fois, pas d'abonnement. Stripe (carte, Apple Pay, Google Pay selon le compte). Facture sur demande.",
+    a: "Vous payez une fois, pas d'abonnement. Stripe (carte, Apple Pay, Google Pay selon le compte). Facture sur demande.",
   },
   {
     q: "Rétractation",
-    a: "Film personnalisé : le droit légal cède si vous cochez les cases. Garantie commerciale 14 jours après livraison. Page Rétractation.",
+    a: "Vous personnalisez le film : vous perdez le droit légal si vous cochez les cases. Garantie commerciale 14 jours après livraison. Page Rétractation.",
   },
   {
     q: "Photos",
-    a: "Uniquement pour produire. Effacées 30 jours après livraison, ou sur demande. Enfant : autorité parentale.",
+    a: "Nous les utilisons uniquement pour créer les personnages. Nous les effaçons 30 jours après livraison, ou plus tôt si vous le demandez. Enfant : vous confirmez l'autorité parentale.",
   },
 ];
 

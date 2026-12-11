@@ -88,6 +88,34 @@ test("désinscription : le GET ne mute plus l'état", () => {
   assert.match(api, /export const POST/);
 });
 
+test("la home ne parle plus de figures de papier ni de sosie", () => {
+  const home = readFileSync(path.join(process.cwd(), "components/home-page.tsx"), "utf8");
+  assert.doesNotMatch(home, /figures de papier/i);
+  assert.doesNotMatch(home, /sosie/i);
+  assert.doesNotMatch(home, /livre ouvert/i);
+  assert.match(home, /Créer mon film/);
+  assert.match(home, /vous en êtes les héros/i);
+});
+
+test("la LP et /offre parlent à la voix active", () => {
+  const blob = [
+    "components/home-page.tsx",
+    "app/offre/page.tsx",
+    "components/offer-form.tsx",
+    "app/aide/page.tsx",
+  ]
+    .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
+    .join("\n");
+  assert.match(blob, /Vous envoyez des photos, nous créons les personnages/);
+  assert.match(blob, /Vous commandez le film, une fois/);
+  assert.match(blob, /TVA 20 % incluse/);
+  assert.doesNotMatch(blob, /Le film est créé/);
+  assert.doesNotMatch(blob, /est mis en scène/);
+  assert.doesNotMatch(blob, /n'est affiché/);
+  assert.doesNotMatch(blob, /Les options sont décochées/);
+  assert.doesNotMatch(blob, /elle est effacée/);
+});
+
 test("CGV : 24 h pour le scénario, pas 12 h, clôture 21 à 23 h 59, midi le 24", () => {
   const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
   assert.doesNotMatch(cgv, /validé sous 12/);

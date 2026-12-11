@@ -2,7 +2,7 @@ export const BRAND = {
   name: "Notre Conte de Noël",
   domain: "instatech.fr",
   email: "paul@instatech.fr",
-  tagline: "Votre histoire, en conte animé de Noël.",
+  tagline: "Votre film de Noël. Vous, à l'écran.",
   promise: "Prêt pour le réveillon.",
   owner: "Paul Laulan",
 } as const;

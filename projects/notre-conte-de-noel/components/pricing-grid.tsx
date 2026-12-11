@@ -18,7 +18,7 @@ export function PricingGrid() {
             <h3 className="mt-2 font-serif text-3xl">{offer.minutesLabel}</h3>
             <p className="mt-1 text-2xl font-semibold">{euros(offer.priceCents)}</p>
             <p className="mt-2 text-sm text-muted-foreground">{offer.pitch}</p>
-            <p className="mt-3 text-xs text-muted-foreground">Prix TTC, un paiement, pas d'abonnement.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Vous payez TTC, une fois, pas d'abonnement.</p>
           </article>
         );
       })}
@@ -28,7 +28,7 @@ export function PricingGrid() {
         <p className="mt-2 text-sm text-muted-foreground">{DURATIONS.pack.pitch}</p>
       </article>
       <div className="md:col-span-3">
-        <CtaButton href="/creer">Choisir après l'affiche</CtaButton>
+        <CtaButton href="/creer">Créer mon film</CtaButton>
       </div>
       <div className="grid gap-3 md:col-span-3 md:grid-cols-3">
         {Object.values(EXTRAS)

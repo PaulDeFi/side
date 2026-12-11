@@ -2,7 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function HeroDemo() {
+export function HeroDemo({
+  large = false,
+  onDark = false,
+  autoPlay = true,
+  testId = "hero-video",
+  soundTestId = "hero-sound",
+}: {
+  large?: boolean;
+  onDark?: boolean;
+  autoPlay?: boolean;
+  testId?: string;
+  soundTestId?: string;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
 
@@ -10,8 +22,8 @@ export function HeroDemo() {
     const el = videoRef.current;
     if (!el) return;
     el.muted = true;
-    void el.play().catch(() => undefined);
-  }, []);
+    if (autoPlay) void el.play().catch(() => undefined);
+  }, [autoPlay]);
 
   function toggleSound() {
     const el = videoRef.current;
@@ -27,27 +39,34 @@ export function HeroDemo() {
       <div className="relative overflow-hidden rounded-[28px] bg-night">
         <video
           ref={videoRef}
-          data-testid="hero-video"
-          className="max-h-56 w-full object-cover sm:max-h-80"
+          data-testid={testId}
+          className={
+            large
+              ? "h-[min(38vh,220px)] w-full object-cover sm:h-[min(56vh,520px)]"
+              : "max-h-56 w-full object-cover sm:max-h-80"
+          }
           poster="/hero-poster.jpg"
           muted={muted}
-          autoPlay
+          autoPlay={autoPlay}
           playsInline
           loop
           preload="metadata"
         >
+          <source src="/demo-master.mp4" type="video/mp4" />
           <source src="/demo.mp4" type="video/mp4" />
         </video>
         <button
           type="button"
-          data-testid="hero-sound"
-          className="absolute bottom-3 right-3 inline-flex min-h-11 items-center rounded-full bg-card px-4 text-sm font-semibold text-primary"
+          data-testid={soundTestId}
+          className="absolute bottom-3 right-3 inline-flex min-h-[44px] items-center rounded-full bg-card px-4 text-sm font-semibold text-primary"
           onClick={toggleSound}
         >
           {muted ? "Activer le son" : "Couper le son"}
         </button>
       </div>
-      <p className="mt-2 text-xs text-primary-foreground/70">Extrait de démonstration généré par IA</p>
+      <p className={`mt-2 text-xs ${onDark ? "text-primary-foreground/75" : "text-muted-foreground"}`}>
+        Nous avons généré cet extrait de démonstration par IA
+      </p>
     </div>
   );
 }

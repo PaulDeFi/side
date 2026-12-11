@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { BRAND, ORDER_DEADLINE } from "@/lib/brand";
 
 const NAV = [
-  { href: "/#exemple", label: "Un exemple de style" },
-  { href: "/#etapes", label: "Comment ça se passe" },
+  { href: "/#personnages", label: "Les personnages" },
+  { href: "/#etapes", label: "Vous racontez, nous créons" },
   { href: "/#prix", label: "Prix" },
 ];
 
@@ -18,10 +18,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <p className="bg-pine px-4 py-2 text-center text-sm text-primary-foreground">{ORDER_DEADLINE.banner}</p>
+      <p className="bg-primary px-4 py-2 text-center text-sm text-primary-foreground">{ORDER_DEADLINE.banner}</p>
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="min-h-11 font-serif text-xl font-semibold tracking-tight text-pine">
+          <Link href="/" className="min-h-[44px] font-serif text-xl font-extrabold tracking-tight text-primary">
             {BRAND.name}
           </Link>
           <nav className="hidden items-center gap-5 text-sm text-muted-foreground sm:flex">
@@ -36,9 +36,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           ) : (
             <Link
               href="/creer"
-              className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-extrabold text-primary-foreground"
             >
-              Créer mon conte
+              Créer mon film
             </Link>
           )}
         </div>

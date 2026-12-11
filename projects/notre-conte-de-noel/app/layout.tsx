@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Nunito } from "next/font/google";
+import { Figtree, Gabarito } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import { CookieBanner } from "@/components/cookie-banner";
 import { MetaPixel } from "@/components/meta-pixel";
@@ -7,20 +7,19 @@ import { SiteChrome } from "@/components/site-chrome";
 import { UtmCapture } from "@/components/utm-capture";
 import "./globals.css";
 
-const nunito = Nunito({
+const figtree = Figtree({
   subsets: ["latin"],
-  variable: "--font-nunito",
+  variable: "--font-figtree",
 });
 
-const cormorant = Cormorant_Garamond({
+const gabarito = Gabarito({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cormorant",
+  variable: "--font-gabarito",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.instatech.fr";
 const description =
-  "Un conte de Noël animé, avec vos prénoms et vos souvenirs. Commandez avant le 21 décembre 23 h 59, livré avant midi le 24.";
+  "Vous envoyez vos photos, nous créons votre film d'animation de Noël en 3D. Commandez avant le 21 décembre 23 h 59, nous livrons avant midi le 24.";
 
 export const metadata: Metadata = {
   title: {
@@ -50,7 +49,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth">
-      <body className={`${nunito.variable} ${cormorant.variable} font-sans antialiased`}>
+      <body className={`${figtree.variable} ${gabarito.variable} font-sans antialiased`}>
         <UtmCapture />
         <SiteChrome>{children}</SiteChrome>
         <CookieBanner />

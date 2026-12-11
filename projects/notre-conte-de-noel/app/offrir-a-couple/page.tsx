@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RecipientPage } from "@/components/recipient-page";
 
 export const metadata: Metadata = {
-  title: "Un conte pour deux",
+  title: "Un film pour deux",
 };
 
 export default function Page() {
@@ -12,7 +12,7 @@ export default function Page() {
       copy={{
         title: "Cette année, votre histoire à l'écran",
         eyebrow: "Cadeau pour un couple",
-        lead: "Pas un bijou qu'on range. Un conte animé avec vos prénoms, le jour où vous vous êtes rencontrés, et ce qui vous fait encore rire. Scénario à relire sous 24 h, film livré avant midi le 24 décembre.",
+        lead: "Pas un bijou qu'on range. Un film d'animation avec vos prénoms, le jour où vous vous êtes rencontrés, et ce qui vous fait encore rire. Scénario à relire sous 24 h, film livré avant midi le 24 décembre.",
         onlyYou:
           "Personne d'autre n'a le souvenir du train manqué, de la cuisine trop petite, du chien au milieu du lit. C'est ça, le scénario.",
         questions: [
