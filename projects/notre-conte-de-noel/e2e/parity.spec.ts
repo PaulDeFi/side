@@ -134,11 +134,13 @@ test("cadeau, bon et pages légales", async ({ page }) => {
   await expect(page.locator("mark.placeholder-legal")).toContainText("médiateur");
 });
 
-test("/merci sans id redirige, id inconnu reste neutre", async ({ page }) => {
+test("/merci sans id redirige, id inconnu répond 404", async ({ page }) => {
   await page.goto("/merci");
   await expect(page).toHaveURL(/\/$/);
-  await page.goto("/merci?id=pas-un-vrai-id");
-  await expect(page.getByTestId("page-merci-unpaid")).toBeVisible();
+  const missing = await page.goto("/merci?id=pas-un-vrai-id");
+  expect(missing?.status() ?? 0).toBe(404);
+  await expect(page.getByTestId("order-missing")).toBeVisible();
+  await expect(page.getByTestId("page-merci")).toHaveCount(0);
   await expect(page.getByText("commande est confirmée")).toHaveCount(0);
   await expect(page.getByText("Commande introuvable")).toBeVisible();
 });
