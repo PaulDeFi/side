@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { writableDataDir } from "../storage.ts";
 import { spawn } from "node:child_process";
 
 export type AssembleInput = {
@@ -33,7 +34,7 @@ export async function assembleFilm(input: AssembleInput): Promise<{
   detail: string;
   file?: string;
 }> {
-  const dir = path.join(process.cwd(), ".data", "films", input.orderId);
+  const dir = path.join(writableDataDir(), "films", input.orderId);
   await mkdir(dir, { recursive: true });
   const out = path.join(dir, "final.mp4");
 

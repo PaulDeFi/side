@@ -10,6 +10,17 @@ export function getStripe(): Stripe {
   return new Stripe(key);
 }
 
+export async function sessionIsPaid(sessionId: string): Promise<boolean> {
+  if (!process.env.STRIPE_SECRET_KEY || !sessionId) return false;
+  try {
+    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    return session.payment_status === "paid";
+  } catch (error) {
+    console.error("[stripe] session", error);
+    return false;
+  }
+}
+
 export async function createCheckoutSession(order: Order): Promise<Stripe.Checkout.Session> {
   const stripe = getStripe();
   const items = lineItems(order.duration, order.extras);

@@ -42,7 +42,7 @@ export default async function Page({
         À partir de {euros(3990)} TTC pour 1 min 30. Nous vous avons envoyé le lien à {order.email}.
       </p>
       <p className="mt-6 text-sm">
-        <Link className="underline" href="/creer">
+        <Link className="inline-flex min-h-[44px] items-center underline" href="/creer">
           Corriger les réponses
         </Link>
       </p>

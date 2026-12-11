@@ -1,10 +1,11 @@
 import { confirmationEmail, sendMail } from "@/lib/email";
+import { withJson } from "@/lib/http";
 import { sendPurchaseCapi } from "@/lib/meta";
 import { getOrder, getOrderBySession, recordPurchase, saveOrder } from "@/lib/orders";
 import { getStripe } from "@/lib/stripe";
 import { runPaidToScenario } from "@/lib/pipeline";
 
-export async function POST(request: Request) {
+export const POST = withJson(async (request: Request) => {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret || !process.env.STRIPE_SECRET_KEY) {
     return Response.json({ error: "Webhook Stripe non configuré." }, { status: 501 });
@@ -17,8 +18,8 @@ export async function POST(request: Request) {
   let event;
   try {
     event = stripe.webhooks.constructEvent(raw, sig, secret);
-  } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : "Signature" }, { status: 400 });
+  } catch {
+    return Response.json({ error: "Signature invalide." }, { status: 400 });
   }
 
   if (event.type === "checkout.session.completed") {
@@ -48,4 +49,4 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ received: true });
-}
+});

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Order } from "./orders.ts";
+import { orderIsPaid, type Order } from "./orders.ts";
 import { SITE_URL } from "./brand.ts";
 import { purchaseEventId } from "./meta-events.ts";
 
@@ -84,6 +84,9 @@ export async function sendPurchaseCapi(
   order: Order,
   opts?: { testEventCode?: string; fetchImpl?: typeof fetch },
 ): Promise<{ ok: boolean; detail: string; skipped?: boolean; event_id?: string }> {
+  if (!orderIsPaid(order)) {
+    return { ok: true, skipped: true, detail: "Purchase CAPI ignoré : commande non payée." };
+  }
   return sendCapiEvent(order, "Purchase", opts);
 }
 

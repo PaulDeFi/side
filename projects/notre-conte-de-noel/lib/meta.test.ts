@@ -42,17 +42,37 @@ test("CAPI Purchase embarque fbp/fbc/ip/ua et e-mail haché", () => {
   assert.equal(user.client_user_agent, "Playwright");
 });
 
+test("Purchase CAPI ignoré si la commande n'est pas payée", async () => {
+  const result = await sendPurchaseCapi(sampleOrder(), {
+    fetchImpl: async () => {
+      throw new Error("réseau interdit");
+    },
+  });
+  assert.equal(result.skipped, true);
+  assert.match(result.detail, /non payée/);
+});
+
 test("sans clés Meta, CAPI ne part pas", async () => {
   const prev = { pix: process.env.NEXT_PUBLIC_META_PIXEL_ID, tok: process.env.META_CAPI_TOKEN };
   delete process.env.NEXT_PUBLIC_META_PIXEL_ID;
   delete process.env.META_CAPI_TOKEN;
   try {
-    const result = await sendPurchaseCapi(sampleOrder(), {
+    const unpaidSkip = await sendPurchaseCapi(sampleOrder(), {
+      fetchImpl: async () => {
+        throw new Error("réseau interdit");
+      },
+    });
+    assert.equal(unpaidSkip.skipped, true);
+    const paid = sampleOrder();
+    paid.status = "paid";
+    paid.paidAt = new Date().toISOString();
+    const result = await sendPurchaseCapi(paid, {
       fetchImpl: async () => {
         throw new Error("réseau interdit");
       },
     });
     assert.equal(result.skipped, true);
+    assert.match(result.detail, /non configuré/);
   } finally {
     if (prev.pix) process.env.NEXT_PUBLIC_META_PIXEL_ID = prev.pix;
     else delete process.env.NEXT_PUBLIC_META_PIXEL_ID;
@@ -68,6 +88,8 @@ test("CAPI mocké : même event_id que le pixel, pas d'appel réel", async () =>
   const order = sampleOrder();
   let body = "";
   try {
+    order.status = "paid";
+    order.paidAt = new Date().toISOString();
     const purchase = await sendCapiEvent(order, "Purchase", {
       fetchImpl: async (_url, init) => {
         body = String(init?.body ?? "");

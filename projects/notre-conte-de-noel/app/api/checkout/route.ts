@@ -6,17 +6,20 @@ import { SITE_URL } from "@/lib/brand";
 import { canAcceptOrder } from "@/lib/calendar";
 import { checkoutMode } from "@/lib/checkout-policy";
 import { createCheckoutSession } from "@/lib/stripe";
+import { readRequestJson, withJson } from "@/lib/http";
 import { mergeUtm, normalizeUtm, type Utm } from "@/lib/utm";
 
-export async function POST(request: Request) {
-  const body = (await request.json()) as {
+export const POST = withJson(async (request: Request) => {
+  const parsed = await readRequestJson<{
     orderId?: string;
     duration?: DurationId;
     extras?: Partial<Record<ExtraId, boolean>>;
     immediate?: boolean;
     waive?: boolean;
     utm?: Utm;
-  };
+  }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
   if (!body.orderId) return Response.json({ error: "Commande manquante." }, { status: 400 });
   if (!body.immediate || !body.waive) {
     return Response.json(
@@ -64,4 +67,4 @@ export async function POST(request: Request) {
   order.stripeSessionId = session.id;
   await saveOrder(order);
   return Response.json({ url: session.url });
-}
+});

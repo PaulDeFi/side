@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 
 export function RetractForm() {
   const [sent, setSent] = useState<string | null>(null);
@@ -34,8 +35,8 @@ export function RetractForm() {
               message: String(data.get("message") || ""),
             }),
           });
-          const json = (await res.json()) as { receivedAt?: string; error?: string };
-          if (!res.ok || !json.receivedAt) throw new Error(json.error || "Envoi impossible.");
+          const json = await readResponseJson<{ receivedAt?: string; error?: string }>(res);
+          if (!res.ok || !json.receivedAt) throw new Error(json.error || CLIENT_ERROR);
           setSent(json.receivedAt);
         } catch (err) {
           setError(err instanceof Error ? err.message : "Envoi impossible.");

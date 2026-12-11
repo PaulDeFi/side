@@ -1,7 +1,10 @@
 import { ADMIN_COOKIE, passwordOk, signAdminToken } from "@/lib/admin-auth";
+import { readRequestJson, withJson } from "@/lib/http";
 
-export async function POST(request: Request) {
-  const body = (await request.json()) as { password?: string };
+export const POST = withJson(async (request: Request) => {
+  const parsed = await readRequestJson<{ password?: string }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
   if (!body.password || !passwordOk(body.password)) {
     return Response.json({ error: "Refusé." }, { status: 401 });
   }
@@ -12,4 +15,4 @@ export async function POST(request: Request) {
       "Set-Cookie": `${ADMIN_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200`,
     },
   });
-}
+});

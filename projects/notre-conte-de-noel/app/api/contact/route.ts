@@ -1,18 +1,16 @@
 import { BRAND } from "@/lib/brand";
 import { isValidEmail } from "@/lib/funnel";
 import { sendMail } from "@/lib/email";
+import { CLIENT_ERROR, readRequestJson, withJson } from "@/lib/http";
 
 function escapeText(value: string): string {
   return value.replace(/[<>&]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[ch] ?? ch);
 }
 
-export async function POST(request: Request) {
-  let body: { email?: string; orderId?: string; message?: string };
-  try {
-    body = (await request.json()) as { email?: string; orderId?: string; message?: string };
-  } catch {
-    return Response.json({ error: "Requête illisible." }, { status: 400 });
-  }
+export const POST = withJson(async (request: Request) => {
+  const parsed = await readRequestJson<{ email?: string; orderId?: string; message?: string }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
   const email = (body.email ?? "").trim().toLowerCase();
   const orderId = (body.orderId ?? "").trim();
   const message = (body.message ?? "").trim();
@@ -34,6 +32,6 @@ export async function POST(request: Request) {
     text: `Bonjour,\n\nNous avons reçu votre demande le ${receivedAt}. Nous répondons à ${email}.\nCommande : ${orderId || "non indiqué"}.\n\n${BRAND.name}\n${BRAND.email}`,
     html: `<p>Bonjour,</p><p>Nous avons reçu votre demande le <strong>${escapeText(receivedAt)}</strong>. Nous répondons à ${escapeText(email)}.</p><p>Commande : ${safeOrder}.</p>`,
   });
-  if (!toPaul.ok) return Response.json({ error: toPaul.detail }, { status: 502 });
+  if (!toPaul.ok) return Response.json({ error: CLIENT_ERROR }, { status: 502 });
   return Response.json({ ok: true, receivedAt, ack: toClient.ok });
-}
+});

@@ -1,23 +1,21 @@
 import { createOrderInput, saveOrder } from "@/lib/orders";
 import { previewEmail, sendMail } from "@/lib/email";
 import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
+import { readRequestJson, withJson } from "@/lib/http";
 import { composePreviewPoster, posterPublicUrl } from "@/lib/poster";
 import { buildPosterSvg } from "@/lib/preview";
 import { allowPreviewHit, verifyTurnstile } from "@/lib/rate-limit";
 import { EMPTY_UTM, normalizeUtm, type Utm } from "@/lib/utm";
 
-export async function POST(request: Request) {
+export const POST = withJson(async (request: Request) => {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (!(await allowPreviewHit(ip))) {
     return Response.json({ error: "Trop d'aperçus aujourd'hui depuis cette adresse." }, { status: 429 });
   }
 
-  let body: { draft?: Draft; utm?: Utm; turnstileToken?: string };
-  try {
-    body = (await request.json()) as { draft?: Draft; utm?: Utm; turnstileToken?: string };
-  } catch {
-    return Response.json({ error: "Requête illisible." }, { status: 400 });
-  }
+  const parsed = await readRequestJson<{ draft?: Draft; utm?: Utm; turnstileToken?: string }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
   if (!(await verifyTurnstile(body.turnstileToken, ip))) {
     return Response.json({ error: "Vérification anti-robot refusée." }, { status: 403 });
@@ -59,4 +57,4 @@ export async function POST(request: Request) {
     poster: poster.kind,
     detail: poster.detail,
   });
-}
+});

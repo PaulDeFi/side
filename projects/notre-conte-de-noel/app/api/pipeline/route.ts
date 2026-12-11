@@ -1,15 +1,17 @@
 import { isAdminRequest } from "@/lib/admin-auth";
+import { readRequestJson, withJson } from "@/lib/http";
 import { assertTransition, getOrder, saveOrder } from "@/lib/orders";
 import { runApprovedToQa, runPaidToScenario } from "@/lib/pipeline";
+import { writableDataDir } from "@/lib/storage";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 
-export async function GET(request: Request) {
+export const GET = withJson(async (request: Request) => {
   const url = new URL(request.url);
   const id = url.searchParams.get("file");
   if (!id) return Response.json({ error: "Fichier manquant." }, { status: 400 });
-  const file = path.join(process.cwd(), ".data", "films", id, "final.mp4");
+  const file = path.join(writableDataDir(), "films", id, "final.mp4");
   try {
     await stat(file);
   } catch {
@@ -19,11 +21,13 @@ export async function GET(request: Request) {
   return new Response(stream as unknown as ReadableStream, {
     headers: { "Content-Type": "video/mp4" },
   });
-}
+});
 
-export async function POST(request: Request) {
+export const POST = withJson(async (request: Request) => {
   if (!(await isAdminRequest())) return Response.json({ error: "Non autorisé." }, { status: 401 });
-  const body = (await request.json()) as { orderId?: string; action?: string };
+  const parsed = await readRequestJson<{ orderId?: string; action?: string }>(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
   const order = body.orderId ? await getOrder(body.orderId) : null;
   if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
 
@@ -52,4 +56,4 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ error: "Action inconnue." }, { status: 400 });
-}
+});

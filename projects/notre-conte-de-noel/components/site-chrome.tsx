@@ -53,7 +53,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             </p>
             <p className="mt-2">
               Contact :{" "}
-              <a className="underline" href={`mailto:${BRAND.email}`}>
+              <a className="inline-flex min-h-[44px] items-center underline" href={`mailto:${BRAND.email}`}>
                 {BRAND.email}
               </a>
             </p>
@@ -62,22 +62,22 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <p className="font-medium text-foreground">Offrir à</p>
             <ul className="mt-2 space-y-1">
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/offrir-a-couple">
+                <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-couple">
                   un couple
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/offrir-a-enfants">
+                <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-enfants">
                   un enfant
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/offrir-a-maman">
+                <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-maman">
                   maman
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/offrir-a-grands-parents">
+                <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-grands-parents">
                   les grands-parents
                 </Link>
               </li>
@@ -87,32 +87,32 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <p className="font-medium text-foreground">À lire</p>
             <ul className="mt-2 space-y-1">
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/aide">
+                <Link className="inline-flex min-h-[44px] items-center" href="/aide">
                   Questions
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/mentions-legales">
+                <Link className="inline-flex min-h-[44px] items-center" href="/mentions-legales">
                   Mentions légales
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/cgv">
+                <Link className="inline-flex min-h-[44px] items-center" href="/cgv">
                   CGV
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/confidentialite">
+                <Link className="inline-flex min-h-[44px] items-center" href="/confidentialite">
                   Confidentialité
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/cookies">
+                <Link className="inline-flex min-h-[44px] items-center" href="/cookies">
                   Cookies
                 </Link>
               </li>
               <li>
-                <Link className="inline-flex min-h-11 items-center" href="/retractation">
+                <Link className="inline-flex min-h-[44px] items-center" href="/retractation">
                   Rétractation / réclamation
                 </Link>
               </li>
