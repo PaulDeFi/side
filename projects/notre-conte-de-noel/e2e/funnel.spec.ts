@@ -8,9 +8,10 @@ const PNG = Buffer.from(
 );
 
 async function dismissCookies(page: Page) {
-  const reject = page.getByTestId("cookies-reject");
-  if (await reject.isVisible({ timeout: 4000 }).catch(() => false)) {
-    await reject.click();
+  try {
+    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
+  } catch {
+    // déjà choisi, ou bannière absente
   }
 }
 
@@ -23,11 +24,15 @@ async function next(page: Page) {
   await page.getByTestId("funnel-next").click();
 }
 
-async function maybeAppearance(page: Page) {
-  if (await page.getByTestId("step-apparence-1").isVisible().catch(() => false)) {
+async function maybeAppearance(page: Page, step: "apparence-1" | "apparence-2", then: string) {
+  const appearance = page.getByTestId(`step-${step}`);
+  const after = page.getByTestId(`step-${then}`);
+  await expect(appearance.or(after)).toBeVisible();
+  if (await appearance.isVisible()) {
     await page.getByTestId("input-hair").fill("bruns");
     await page.getByPlaceholder("Yeux").fill("verts");
     await next(page);
+    await expect(after).toBeVisible();
   }
 }
 
@@ -73,11 +78,11 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await expect(page.getByTestId("step-prenom-destinataire")).toBeVisible();
   await page.getByTestId("input-recipient-name").fill("Léa");
   await next(page);
-  await maybeAppearance(page);
+  await maybeAppearance(page, "apparence-1", "prenom-acheteur");
   await expect(page.getByTestId("step-prenom-acheteur")).toBeVisible();
   await page.getByTestId("input-buyer-name").fill("Paul");
   await next(page);
-  await maybeAppearance(page);
+  await maybeAppearance(page, "apparence-2", "autres");
   if (await page.getByTestId("step-autres").isVisible().catch(() => false)) {
     await next(page);
   }

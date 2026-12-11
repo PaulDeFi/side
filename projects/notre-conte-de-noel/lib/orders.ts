@@ -61,10 +61,17 @@ export type Order = {
 const PHOTO_DAYS = Number(process.env.PHOTO_RETENTION_DAYS || 30);
 const FILM_DAYS = Number(process.env.FILM_RETENTION_DAYS || 365);
 
-function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): string {
   const d = new Date(iso);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString();
+}
+
+/** Horloge photos / film : 30 jours après la livraison, pas après la création. */
+export function applyDeliveryRetention(order: Order, now: string): void {
+  order.deliveredAt = now;
+  order.photosDeleteAfter = addDays(now, PHOTO_DAYS);
+  order.filmDeleteAfter = addDays(now, FILM_DAYS);
 }
 
 export function newOrderId(): string {

@@ -79,6 +79,7 @@ export function FunnelWizard({
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("");
   const [custom, setCustom] = useState(false);
@@ -90,11 +91,13 @@ export function FunnelWizard({
     const loaded = loadDraft();
     if (initialRecipient) loaded.recipient = initialRecipient;
     setDraft(loaded);
+    setHydrated(true);
   }, [initialRecipient]);
 
   useEffect(() => {
+    if (!hydrated) return;
     window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-  }, [draft]);
+  }, [draft, hydrated]);
 
   useEffect(() => {
     setCustom(false);
@@ -121,8 +124,16 @@ export function FunnelWizard({
 
   const progress = useMemo(() => stepIndex(step, draft), [step, draft]);
 
+  function persist(next: Draft) {
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+  }
+
   function patch(partial: Partial<Draft>) {
-    setDraft((d) => ({ ...d, ...partial }));
+    setDraft((d) => {
+      const next = { ...d, ...partial };
+      persist(next);
+      return next;
+    });
     setError(null);
   }
 
@@ -137,6 +148,7 @@ export function FunnelWizard({
 
   function goNext(override?: Draft) {
     const current = override ?? draft;
+    persist(current);
     const message = validateStep(step, current);
     if (message) {
       setError(message);
@@ -147,6 +159,7 @@ export function FunnelWizard({
 
   function pick(partial: Partial<Draft>) {
     const nextDraft = { ...draft, ...partial };
+    persist(nextDraft);
     setDraft(nextDraft);
     setError(null);
     window.setTimeout(() => goNext(nextDraft), 80);

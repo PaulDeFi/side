@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EMPTY_DRAFT } from "./funnel.ts";
-import { assertTransition, canDeliver, createOrderInput } from "./orders.ts";
+import { applyDeliveryRetention, assertTransition, canDeliver, createOrderInput } from "./orders.ts";
 import { deliverOrThrow, runPaidToScenario } from "./pipeline/index.ts";
 
 function sampleOrder() {
@@ -42,10 +42,17 @@ test("sans clés IA, le scénario de secours reste français", async () => {
   assert.ok((result.totalCostUsd ?? 0) === 0);
 });
 
-test("rétention photos 30 jours après la date de création", () => {
+test("rétention photos 30 jours après la livraison", () => {
   const order = sampleOrder();
-  const created = Date.parse(order.createdAt);
-  const photos = Date.parse(order.photosDeleteAfter);
-  const days = (photos - created) / 86400000;
+  applyDeliveryRetention(order, "2026-12-23T12:00:00.000Z");
+  const days =
+    (Date.parse(order.photosDeleteAfter) - Date.parse(order.deliveredAt ?? "")) / 86400000;
   assert.equal(days, 30);
+  assert.notEqual(order.photosDeleteAfter, addDaysFromCreate(order));
 });
+
+function addDaysFromCreate(order: { createdAt: string }): string {
+  const d = new Date(order.createdAt);
+  d.setUTCDate(d.getUTCDate() + 30);
+  return d.toISOString();
+}
