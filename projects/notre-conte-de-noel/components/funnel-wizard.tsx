@@ -40,6 +40,7 @@ import { euros, EXTRAS } from "@/lib/pricing";
 import { applyPortrait } from "@/lib/portraits";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
+import { FunnelIllustration } from "@/components/funnel-illustration";
 
 const CHIP =
   "min-h-12 w-full rounded-full border border-border bg-card px-4 py-3 text-left text-base active:scale-[0.99]";
@@ -304,6 +305,7 @@ export function FunnelWizard({
       </div>
 
       <div className="mt-6 flex-1">
+        <FunnelIllustration step={step} />
         {step === "destinataire" && (
           <fieldset>
             <legend className={titleClass}>À qui offrez-vous ce conte ?</legend>

@@ -53,6 +53,23 @@ create table if not exists preview_hits (
 
 alter table preview_hits enable row level security;
 
+create table if not exists testimonials (
+  id uuid primary key default gen_random_uuid(),
+  first_name text not null,
+  city text,
+  rating integer not null check (rating >= 1 and rating <= 5),
+  body text not null,
+  photo_path text,
+  consent boolean not null default false,
+  published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists testimonials_published on testimonials (published, created_at desc);
+
+alter table testimonials enable row level security;
+
 insert into storage.buckets (id, name, public)
   values ('photos', 'photos', false)
   on conflict (id) do nothing;

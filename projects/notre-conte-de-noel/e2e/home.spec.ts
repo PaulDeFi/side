@@ -10,11 +10,20 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   await expect(page.getByTestId("hero-video")).toHaveJSProperty("muted", true);
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   const cta = page.getByTestId("cta-primary").first();
-  await expect(cta).toHaveText("Créer mon film");
+  await expect(cta).toContainText("Créer mon film");
   await expect(cta).toBeInViewport();
+  await expect(page.getByTestId("hero-video")).toBeInViewport();
 
   await expect(page.getByText("sosie")).toHaveCount(0);
   await expect(page.getByText("figures de papier")).toHaveCount(0);
+  await expect(page.getByText(/1800/)).toHaveCount(0);
+  await expect(page.getByText(/films livrés/i)).toHaveCount(0);
+
+  await expect(page.getByTestId("delivered-label")).toHaveText("Aperçu gratuit · Satisfait ou on refait le film");
+  await expect(page.getByTestId("review-summary")).toHaveCount(0);
+  await expect(page.getByTestId("tester-avatars")).toHaveCount(0);
+  await expect(page.getByTestId("tester-reviews-empty")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Avis de nos premiers testeurs" })).toBeVisible();
 
   await expect(page.getByTestId("home-recipients")).toBeVisible();
   for (const id of RECIPIENT_CHOICES) {
@@ -22,6 +31,25 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   }
 
   await expect(page.getByTestId("photo-to-3d")).toBeVisible();
+  await expect(page.getByTestId("still-carousel")).toBeVisible();
+  await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/stills\//);
   await expect(page.getByRole("heading", { name: "Nous livrons pour le 24", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vos questions" })).toBeVisible();
+});
+
+test("funnel : pas d'illustration cassée tant que la branche assets n'est pas là", async ({ page }) => {
+  await page.goto("/creer");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await expect(page.getByTestId("step-destinataire")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("funnel-illustration")).toHaveCount(0);
+});
+
+test("admin : le formulaire d'avis testeurs est là", async ({ page }) => {
+  await page.goto("/admin");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await page.getByTestId("admin-password").fill("test-admin");
+  await page.getByRole("button", { name: "Entrer" }).click();
+  await expect(page.getByTestId("admin-testimonials")).toBeVisible();
+  await expect(page.getByTestId("testimonial-form")).toBeVisible();
 });

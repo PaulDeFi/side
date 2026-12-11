@@ -103,7 +103,7 @@ test("hero : démo IA, autoplay muet, bouton pour le son", async ({ page }) => {
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
   const video = page.getByTestId("hero-video");
   await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute("poster", "/hero-poster.jpg");
+  await expect(video).toHaveAttribute("poster", "/stills/hero-living-room.jpg");
   await expect(video).toHaveJSProperty("muted", true);
   await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA").first()).toBeVisible();
   await expect(page.getByTestId("hero-sound")).toHaveText("Activer le son");

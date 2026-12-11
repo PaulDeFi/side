@@ -10,7 +10,7 @@ export function PricingGrid() {
         return (
           <article
             key={offer.id}
-            className={`rounded-3xl border bg-card p-5 ${offer.featured ? "border-primary" : "border-border"}`}
+            className={`rounded-[32px] border bg-muted p-5 ${offer.featured ? "border-primary" : "border-border"}`}
           >
             {offer.featured ? (
               <p className="text-xs font-semibold uppercase tracking-wide text-primary">Le plus confortable</p>

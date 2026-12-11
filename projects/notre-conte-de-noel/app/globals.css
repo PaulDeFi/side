@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fff7f2;
-  --foreground: #16110f;
+  /* Flavor Monzoo (https://flavors.design/f/monzoo) — tokens light.
+     Primary remapped #ff4f40 → #c8102e (rouge Noël, cadre + CTA comme Joshua). */
+  --background: #ffffff;
+  --foreground: #091723;
   --primary: #c8102e;
-  --primary-foreground: #fffdfb;
-  --muted: #f6e4da;
-  --muted-foreground: #5c4540;
-  --border: #edd4c6;
+  --primary-foreground: #ffffff;
+  --muted: #f2f8f3;
+  --muted-foreground: #6b747b;
+  --border: #e4e4e7;
   --card: #ffffff;
   --ring: #c8102e;
   --gold: #c9a227;
-  --pine: #9b0d24;
-  --night: #1a0c10;
+  --pine: #091723;
+  --night: #091723;
+  --frame: #c8102e;
+  --radius: 32px;
 }
 
 @theme inline {
@@ -28,17 +32,18 @@
   --color-gold: var(--gold);
   --color-pine: var(--pine);
   --color-night: var(--night);
-  --font-sans: var(--font-figtree), Helvetica, Arial, sans-serif;
-  --font-serif: var(--font-gabarito), Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --radius-lg: 32px;
 }
 
 html {
   scroll-behavior: smooth;
-  background: #c8102e;
+  background: var(--frame);
 }
 
 body {
-  background: var(--background);
+  background: var(--frame);
   color: var(--foreground);
 }
 
@@ -50,13 +55,32 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.hero-sky {
-  background: #1a0c10;
+.page-frame {
+  background: var(--frame);
+}
+
+.sheet {
+  background: var(--background);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(9, 23, 35, 0.08);
+}
+
+@keyframes still-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.still-track {
+  animation: still-marquee 42s linear infinite;
 }
 
 .legal-prose h2 {
-  font-family: var(--font-serif), sans-serif;
   font-size: 1.5rem;
+  font-weight: 800;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }

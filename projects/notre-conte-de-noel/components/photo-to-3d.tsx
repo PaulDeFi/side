@@ -15,7 +15,7 @@ export function PhotoTo3d() {
   return (
     <div className="grid gap-6 sm:grid-cols-2" data-testid="photo-to-3d">
       {PAIRS.map((pair) => (
-        <article key={pair.name} className="rounded-[28px] border border-border bg-card p-3">
+        <article key={pair.name} className="rounded-[32px] border border-border bg-muted p-3">
           <p className="px-1 text-sm font-semibold">{pair.name}</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <figure>

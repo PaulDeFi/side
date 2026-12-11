@@ -365,6 +365,29 @@ export async function listPurchases(): Promise<PurchaseRecord[]> {
   return store.purchases.map((p) => ({ ...p, utm: normalizeUtm(p.utm) }));
 }
 
+export async function countDeliveredFilms(): Promise<number> {
+  try {
+    if (supabaseEnabled()) {
+      const { getSupabase } = await import("./supabase.ts");
+      const sb = getSupabase();
+      const { count, error } = await sb
+        .from("orders")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "delivered");
+      if (error) {
+        console.error("[orders] delivered", error.message);
+        return 0;
+      }
+      return count ?? 0;
+    }
+    const store = await readStore();
+    return store.orders.filter((order) => order.status === "delivered").length;
+  } catch (error) {
+    console.error("[orders] delivered", error);
+    return 0;
+  }
+}
+
 export async function purchaseCount(): Promise<number> {
   if (supabaseEnabled()) {
     const { getSupabase } = await import("./supabase.ts");
