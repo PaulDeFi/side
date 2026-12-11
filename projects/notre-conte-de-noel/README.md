@@ -24,7 +24,7 @@ npm test
 npm run dev
 ```
 
-Sans `STRIPE_SECRET_KEY`, le checkout **simule** un paiement **seulement hors production** (`NODE_ENV !== "production"`) et envoie vers `/merci`. En production sans clé : **503**. Sans `RESEND_API_KEY`, les e-mails sont en dry-run dans les logs. Sans Supabase, les commandes sont dans `.data/orders.json`. L'extrait du hero lit `public/demo.mp4` (à fournir) avec `public/hero-poster.svg`.
+Sans `STRIPE_SECRET_KEY`, le checkout **simule** un paiement **seulement hors production** (`NODE_ENV !== "production"`) et envoie vers `/merci`. En production sans clé : **503**. Sans `RESEND_API_KEY`, les e-mails sont en dry-run dans les logs. Sans Supabase, les commandes sont dans `.data/orders.json`. L'extrait du hero lit `public/demo.mp4` (autoplay muet, 33 s, 540p) avec `public/hero-poster.jpg`.
 
 ## Ce que Paul doit faire ce soir pour aller en ligne sur instatech.fr
 

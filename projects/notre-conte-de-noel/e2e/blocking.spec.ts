@@ -88,3 +88,17 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await expect(page.getByTestId("extra-express")).toBeDisabled();
   await expect(page.getByText(/Express uniquement les 22 décembre et 23 décembre/)).toBeVisible();
 });
+
+test("hero : démo IA, autoplay muet, bouton pour le son", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  const video = page.getByTestId("hero-video");
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute("poster", "/hero-poster.jpg");
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect(page.getByText("Extrait de démonstration généré par IA")).toBeVisible();
+  await expect(page.getByTestId("hero-sound")).toHaveText("Activer le son");
+  await page.getByTestId("hero-sound").click();
+  await expect(page.getByTestId("hero-sound")).toHaveText("Couper le son");
+  await expect(video).toHaveJSProperty("muted", false);
+});

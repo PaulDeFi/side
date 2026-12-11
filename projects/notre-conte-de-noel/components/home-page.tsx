@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookSpread, PhotoToFigure } from "@/components/art";
 import { CtaButton } from "@/components/cta-button";
+import { HeroDemo } from "@/components/hero-demo";
 import { PricingGrid } from "@/components/pricing-grid";
 import { BRAND, ORDER_DEADLINE } from "@/lib/brand";
 
@@ -32,22 +33,7 @@ export function HomePage() {
     <main>
       <section className="hero-sky text-primary-foreground">
         <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:pb-12">
-          <div className="mb-6">
-            <video
-              data-testid="hero-video"
-              className="max-h-40 w-full overflow-hidden rounded-[28px] bg-night object-cover sm:max-h-72"
-              poster="/hero-poster.svg"
-              controls
-              playsInline
-              preload="metadata"
-            >
-              <source src="/demo.mp4" type="video/mp4" />
-            </video>
-            <p className="mt-2 text-xs text-primary-foreground/70">
-              Extrait en français, généré avec l'aide d'une intelligence artificielle, puis relu par un humain. Le
-              fichier définitif sera fourni (demo.mp4).
-            </p>
-          </div>
+          <HeroDemo />
           <p className="text-sm uppercase tracking-[0.2em] text-gold">{ORDER_DEADLINE.longLabel}</p>
           <h1 className="mt-3 font-serif text-4xl leading-[1.05] sm:text-6xl">{BRAND.tagline}</h1>
           <p className="mt-4 max-w-xl text-lg text-primary-foreground/85">
