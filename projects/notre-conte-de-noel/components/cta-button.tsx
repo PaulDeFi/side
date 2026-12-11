@@ -15,8 +15,8 @@ export function CtaButton({
       data-testid="cta-primary"
       className={
         light
-          ? "inline-flex w-full items-center justify-center rounded-full bg-card px-5 py-3 text-center text-base font-semibold text-primary sm:w-auto"
-          : "inline-flex w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-center text-base font-semibold text-primary-foreground sm:w-auto"
+          ? "inline-flex min-h-11 w-full items-center justify-center rounded-full bg-card px-5 py-3 text-center text-base font-semibold text-primary sm:w-auto"
+          : "inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-5 py-3 text-center text-base font-semibold text-primary-foreground sm:w-auto"
       }
     >
       {children}

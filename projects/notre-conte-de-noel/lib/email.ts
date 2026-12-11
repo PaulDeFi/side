@@ -3,6 +3,14 @@ import { BRAND, SITE_URL } from "./brand.ts";
 import type { Order } from "./orders.ts";
 import { euros } from "./pricing.ts";
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function fromAddress(): string {
   return process.env.EMAIL_FROM || BRAND.email;
 }
@@ -48,7 +56,7 @@ Satisfait ou refait, sinon remboursé sous 14 jours après livraison.
 
 ${BRAND.name}
 ${BRAND.email}`;
-  const html = `<p>Bonjour ${order.draft.buyerFirstName || ""},</p>
+  const html = `<p>Bonjour ${escapeHtml(order.draft.buyerFirstName || "")},</p>
 <p>Nous avons bien reçu votre commande (<strong>${euros(order.amountCents)} TTC</strong>).</p>
 <p>Numéro : <code>${order.id}</code></p>
 <p>Prochaine étape : un scénario à relire sous 24 h (1 retouche gratuite). Le film part après votre validation, puis une relecture humaine. Livraison garantie avant le 24 décembre à 12 h pour une commande standard.</p>
@@ -60,7 +68,7 @@ ${BRAND.email}`;
 export function statusEmail(order: Order, message: string): { subject: string; html: string; text: string } {
   const subject = `Votre conte — ${order.status.replaceAll("_", " ")}`;
   const text = `${message}\n\nCommande ${order.id}\n${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}`;
-  const html = `<p>${message}</p><p>Commande <code>${order.id}</code></p>`;
+  const html = `<p>${escapeHtml(message)}</p><p>Commande <code>${escapeHtml(order.id)}</code></p>`;
   return { subject, html, text };
 }
 

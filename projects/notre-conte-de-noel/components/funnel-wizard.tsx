@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CONSENT_COPY } from "@/lib/consent";
 import {
@@ -88,6 +88,7 @@ export function FunnelWizard({
   const [photoName, setPhotoName] = useState("");
   const [custom, setCustom] = useState(false);
   const [busy, setBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const loaded = loadDraft();
@@ -407,12 +408,21 @@ export function FunnelWizard({
             <legend className={titleClass}>Une photo, si vous voulez</legend>
             <p className="mt-3 text-sm text-muted-foreground">{CONSENT_COPY.photo}</p>
             <input
+              ref={photoInput}
               data-testid="input-photo"
-              className="mt-6 block w-full text-sm"
+              className="sr-only"
               type="file"
               accept="image/*"
               onChange={(e) => void onPhoto(e.target.files?.[0])}
             />
+            <button
+              type="button"
+              data-testid="choose-photo"
+              className="mt-6 min-h-11 w-full rounded-full border border-border bg-card px-4 text-base font-medium"
+              onClick={() => photoInput.current?.click()}
+            >
+              Choisir une photo
+            </button>
             {photoName ? (
               <p className="mt-2 text-sm" data-testid="photo-stored">
                 Fichier : {photoName}

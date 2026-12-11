@@ -13,7 +13,7 @@ const STEPS = [
   {
     n: "2",
     title: "Une photo, si vous voulez",
-    text: "Elle sert à dessiner les figures. Elle n'est pas publiée. Vous pouvez aussi décrire les traits.",
+    text: "Elle sert à dessiner les figures. Vous pouvez aussi décrire les traits.",
   },
   {
     n: "3",
@@ -31,11 +31,11 @@ export function HomePage() {
   return (
     <main>
       <section className="hero-sky text-primary-foreground">
-        <div className="mx-auto max-w-5xl px-4 pb-12 pt-8">
+        <div className="mx-auto max-w-5xl px-4 pb-28 pt-8 sm:pb-12">
           <div className="mb-6">
             <video
               data-testid="hero-video"
-              className="w-full overflow-hidden rounded-[28px] bg-night"
+              className="max-h-40 w-full overflow-hidden rounded-[28px] bg-night object-cover sm:max-h-72"
               poster="/hero-poster.svg"
               controls
               playsInline
@@ -131,7 +131,7 @@ export function HomePage() {
             garantie commerciale, elle, reste.
           </p>
           <p className="mt-4 text-sm">
-            <Link className="underline" href="/cgv">
+            <Link className="inline-flex min-h-11 items-center underline" href="/cgv">
               Lire les CGV
             </Link>
           </p>
@@ -147,7 +147,7 @@ export function HomePage() {
             ["/offrir-a-maman", "Pour maman"],
             ["/offrir-a-grands-parents", "Pour les grands-parents"],
           ].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-3xl border border-border bg-card px-5 py-6 font-serif text-2xl">
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-3xl border border-border bg-card px-5 py-6 font-serif text-2xl">
               {label}
             </Link>
           ))}
@@ -156,7 +156,7 @@ export function HomePage() {
           <CtaButton />
         </div>
       </section>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-3 sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 p-2 sm:hidden">
         <CtaButton />
       </div>
     </main>

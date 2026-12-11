@@ -70,19 +70,19 @@ export function RecipientPage({ copy, destinataire }: { copy: RecipientCopy; des
 
       <p className="mt-10 text-sm">
         Autres destinataires :{" "}
-        <Link className="underline" href="/offrir-a-couple">
+        <Link className="inline-flex min-h-11 items-center underline" href="/offrir-a-couple">
           couple
         </Link>
         ,{" "}
-        <Link className="underline" href="/offrir-a-enfants">
+        <Link className="inline-flex min-h-11 items-center underline" href="/offrir-a-enfants">
           enfant
         </Link>
         ,{" "}
-        <Link className="underline" href="/offrir-a-maman">
+        <Link className="inline-flex min-h-11 items-center underline" href="/offrir-a-maman">
           maman
         </Link>
         ,{" "}
-        <Link className="underline" href="/offrir-a-grands-parents">
+        <Link className="inline-flex min-h-11 items-center underline" href="/offrir-a-grands-parents">
           grands-parents
         </Link>
         .

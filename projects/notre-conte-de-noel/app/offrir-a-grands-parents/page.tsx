@@ -35,7 +35,7 @@ export default function Page() {
           },
           {
             q: "Et s'ils n'aiment pas leurs figures ?",
-            a: "Vous corrigez avant le tournage. On ne livre pas un portrait qui blesse.",
+            a: "1 retouche gratuite du scénario avant le tournage : un trait qui cloche se reprend à ce moment-là. On ne livre pas un portrait qui blesse.",
           },
           {
             q: "Je ne connais pas toute leur histoire",

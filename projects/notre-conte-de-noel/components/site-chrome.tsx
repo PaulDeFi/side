@@ -26,7 +26,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </Link>
           <nav className="hidden items-center gap-5 text-sm text-muted-foreground sm:flex">
             {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-foreground">
+              <Link key={item.href} href={item.href} className="inline-flex min-h-11 items-center hover:text-foreground">
                 {item.label}
               </Link>
             ))}

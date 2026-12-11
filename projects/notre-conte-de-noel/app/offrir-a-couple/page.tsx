@@ -39,7 +39,7 @@ export default function Page() {
           },
           {
             q: "Les figures vont-elles nous ressembler ?",
-            a: "Elles s'inspirent de la photo ou de vos descriptions. Ce n'est pas un portrait photo. Si le trait cloche, vous le dites avant le tournage.",
+            a: "Elles s'inspirent de la photo ou de vos descriptions. Ce n'est pas un portrait photo. Si le trait cloche, dites-le dans la retouche gratuite du scénario, avant le tournage.",
           },
           {
             q: "On peut y mettre le chien ?",

@@ -22,7 +22,7 @@ const FAQ = [
   },
   {
     q: "Les figures ne me plaisent pas",
-    a: "1 retouche gratuite du scénario. Vous le dites avant le tournage. Les figures aussi se corrigent à cette étape.",
+    a: "1 retouche gratuite du scénario, avant le tournage. Si un trait de figure cloche, dites-le à ce moment-là : on le reprend dans la même retouche.",
   },
   {
     q: "Livraison",

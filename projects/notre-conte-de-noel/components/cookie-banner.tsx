@@ -27,20 +27,18 @@ export function CookieBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card p-4 shadow-lg">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-foreground">
-          Des cookies de mesure et le pixel Meta ne partent que si vous acceptez.
-          Le site fonctionne sans eux. Détails dans{" "}
-          <a className="underline" href="/cookies">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-3 py-2 shadow-lg">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-foreground sm:text-sm">
+          Mesure et pixel Meta seulement si vous acceptez.{" "}
+          <a className="inline-flex min-h-11 items-center underline" href="/cookies">
             Cookies
           </a>
-          .
         </p>
         <div className="flex gap-2">
           <button
             type="button"
-            className="flex-1 rounded-full border border-border px-4 py-2 text-sm sm:flex-none"
+            className="min-h-11 flex-1 rounded-full border border-border px-4 text-sm sm:flex-none"
             data-testid="cookies-reject"
             onClick={() => save("essential")}
           >
@@ -48,7 +46,7 @@ export function CookieBanner() {
           </button>
           <button
             type="button"
-            className="flex-1 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground sm:flex-none"
+            className="min-h-11 flex-1 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground sm:flex-none"
             data-testid="cookies-accept"
             onClick={() => save("all")}
           >

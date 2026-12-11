@@ -43,7 +43,7 @@ export default function Page() {
           },
           {
             q: "Et s'il ne se reconnaît pas ?",
-            a: "Vous relisez le scénario et les figures avant le tournage. On corrige.",
+            a: "Vous relisez le scénario avant le tournage. 1 retouche gratuite : un trait de figure qui cloche se reprend à ce moment-là.",
           },
           {
             q: "Je n'ai pas de belle photo",
