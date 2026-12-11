@@ -12,7 +12,7 @@ export default function Page() {
       copy={{
         title: "Cette année, votre histoire à l'écran",
         eyebrow: "Cadeau pour un couple",
-        lead: "Pas un bijou qu'on range. Un film de six minutes ou moins, avec vos prénoms, le jour où vous vous êtes rencontrés, et ce qui vous fait encore rire.",
+        lead: "Pas un bijou qu'on range. Un conte animé avec vos prénoms, le jour où vous vous êtes rencontrés, et ce qui vous fait encore rire. Scénario à relire sous 24 h, film livré avant midi le 24 décembre.",
         onlyYou:
           "Personne d'autre n'a le souvenir du train manqué, de la cuisine trop petite, du chien au milieu du lit. C'est ça, le scénario.",
         questions: [

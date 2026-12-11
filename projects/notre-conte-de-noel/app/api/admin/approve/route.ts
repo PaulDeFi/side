@@ -1,13 +1,16 @@
 import { isAdminRequest } from "@/lib/admin-auth";
 import { statusEmail, sendMail } from "@/lib/email";
+import { readRequestJson, withJson } from "@/lib/http";
 import { assertTransition, getOrder, saveOrder } from "@/lib/orders";
 
-export async function POST(request: Request) {
-  const body = (await request.json()) as { orderId?: string; kind?: string; token?: string };
-  const order = body.orderId ? await getOrder(body.orderId) : null;
-  if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
+export const POST = withJson(async (request: Request) => {
+  const parsed = await readRequestJson<{ orderId?: string; kind?: string; token?: string }>(request);
+  const body = parsed.ok ? parsed.value : {};
 
   if (body.kind === "scenario-customer") {
+    if (!parsed.ok) return parsed.response;
+    const order = body.orderId ? await getOrder(body.orderId) : null;
+    if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
     if (body.token !== order.customerToken) return Response.json({ error: "Lien invalide." }, { status: 403 });
     assertTransition(order.status, "scenario_approved");
     order.status = "scenario_approved";
@@ -16,12 +19,15 @@ export async function POST(request: Request) {
     return Response.json({ ok: true });
   }
 
-  if (!(await isAdminRequest())) return Response.json({ error: "Non autorisé." }, { status: 401 });
+  if (!(await isAdminRequest())) {
+    return Response.json({ error: "Non autorisé." }, { status: 401 });
+  }
+
+  if (!parsed.ok) return parsed.response;
+  const order = body.orderId ? await getOrder(body.orderId) : null;
+  if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
 
   if (body.kind === "scenario") {
-    if (order.status === "paid") {
-      /* allow admin to mark ready then approve */
-    }
     if (order.status === "paid") {
       order.status = "scenario_ready";
     }
@@ -39,4 +45,4 @@ export async function POST(request: Request) {
   const mail = statusEmail(order, `Statut : ${order.status.replaceAll("_", " ")}.`);
   await sendMail({ to: order.email, ...mail });
   return Response.json({ ok: true, detail: order.status });
-}
+});

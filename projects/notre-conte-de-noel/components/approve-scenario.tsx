@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 
 export function ApproveScenario({
   orderId,
@@ -26,8 +27,8 @@ export function ApproveScenario({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId, token, kind: "scenario-customer" }),
       });
-      const json = (await res.json()) as { error?: string; ok?: boolean };
-      if (!res.ok) throw new Error(json.error || "Erreur");
+      const json = await readResponseJson<{ error?: string; ok?: boolean }>(res);
+      if (!res.ok) throw new Error(json.error || CLIENT_ERROR);
       setMessage("Merci. Le tournage peut commencer. Un humain relira le film avant l'envoi.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Erreur");

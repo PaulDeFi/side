@@ -1,13 +1,17 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { ensureDataDir, supabaseConfigured, warnIfNoSupabase } from "./storage.ts";
 
-const FILE = path.join(process.cwd(), ".data", "preview-hits.json");
+async function hitsFile(): Promise<string> {
+  const dir = await ensureDataDir();
+  return path.join(dir, "preview-hits.json");
+}
 
 type Hits = Record<string, { n: number; day: string }>;
 
 async function load(): Promise<Hits> {
   try {
-    return JSON.parse(await readFile(FILE, "utf8")) as Hits;
+    return JSON.parse(await readFile(await hitsFile(), "utf8")) as Hits;
   } catch {
     return {};
   }
@@ -24,7 +28,7 @@ export function aiPosterMax(): number {
 
 async function allowHit(key: string, max: number): Promise<boolean> {
   const day = new Date().toISOString().slice(0, 10);
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (supabaseConfigured()) {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { data } = await sb.from("preview_hits").select("n, day").eq("ip", key).maybeSingle();
@@ -41,8 +45,9 @@ async function allowHit(key: string, max: number): Promise<boolean> {
   if (!prev || prev.day !== day) hits[key] = { n: 1, day };
   else if (prev.n >= max) return false;
   else prev.n += 1;
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify(hits));
+  warnIfNoSupabase("preview_hits");
+  const file = await hitsFile();
+  await writeFile(file, JSON.stringify(hits));
   return true;
 }
 

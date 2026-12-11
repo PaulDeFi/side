@@ -25,6 +25,7 @@ import {
   type RecipientId,
 } from "@/lib/funnel";
 import { euros, EXTRAS } from "@/lib/pricing";
+import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 
 const CHIP =
@@ -209,11 +210,11 @@ export function FunnelWizard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ draft, utm, turnstileToken }),
       });
-      const json = (await res.json()) as { id?: string; error?: string };
-      if (!res.ok || !json.id) throw new Error(json.error || "Impossible de créer l'affiche.");
+      const json = await readResponseJson<{ id?: string; error?: string }>(res);
+      if (!res.ok || !json.id) throw new Error(json.error || CLIENT_ERROR);
       router.push(`/apercu?id=${json.id}`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur");
+      setError(e instanceof Error ? e.message : CLIENT_ERROR);
     } finally {
       setBusy(false);
     }
@@ -235,8 +236,8 @@ export function FunnelWizard({
       const body = new FormData();
       body.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body });
-      const json = (await res.json()) as { path?: string; error?: string };
-      if (!res.ok || !json.path) throw new Error(json.error || "Envoi de la photo impossible.");
+      const json = await readResponseJson<{ path?: string; error?: string }>(res);
+      if (!res.ok || !json.path) throw new Error(json.error || CLIENT_ERROR);
       setPhotoName(file.name);
       patch({ hasPhoto: true, photoPath: json.path });
     } catch (e) {

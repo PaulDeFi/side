@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import type { Order, PurchaseRecord } from "@/lib/orders";
 import { euros } from "@/lib/pricing";
 import { salesByAttr } from "@/lib/utm";
@@ -68,8 +69,8 @@ export function AdminBoard({ orders, purchases }: { orders: Order[]; purchases: 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const json = (await res.json()) as { error?: string; detail?: string; ok?: boolean };
-    setLog(json.error || json.detail || (json.ok ? "ok" : JSON.stringify(json)));
+    const json = await readResponseJson<{ error?: string; detail?: string; ok?: boolean }>(res);
+    setLog(json.error || json.detail || (json.ok ? "ok" : CLIENT_ERROR));
     setBusy(null);
     window.location.reload();
   }

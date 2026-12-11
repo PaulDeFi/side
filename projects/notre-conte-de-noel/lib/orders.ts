@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { CLIENT_ERROR } from "./http.ts";
+import { ensureDataDir, supabaseConfigured, warnIfNoSupabase } from "./storage.ts";
 import type { Draft } from "./funnel.ts";
 import { computeTotalCents, type DurationId, type ExtraId } from "./pricing.ts";
 import type { Utm } from "./utm.ts";
@@ -121,8 +123,10 @@ export function createOrderInput(params: {
   };
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+async function ordersFile(): Promise<string> {
+  const dir = await ensureDataDir();
+  return path.join(dir, "orders.json");
+}
 
 export type PurchaseRecord = { orderId: string; amountCents: number; utm: Utm; at: string };
 
@@ -130,7 +134,7 @@ type Store = { orders: Order[]; purchases: PurchaseRecord[] };
 
 async function readStore(): Promise<Store> {
   try {
-    const raw = await readFile(ORDERS_FILE, "utf8");
+    const raw = await readFile(await ordersFile(), "utf8");
     return JSON.parse(raw) as Store;
   } catch {
     return { orders: [], purchases: [] };
@@ -138,15 +142,39 @@ async function readStore(): Promise<Store> {
 }
 
 async function writeStore(store: Store): Promise<void> {
-  await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(ORDERS_FILE, JSON.stringify(store, null, 2), "utf8");
+  try {
+    const file = await ordersFile();
+    await writeFile(file, JSON.stringify(store, null, 2), "utf8");
+  } catch (error) {
+    console.error("[orders] fallback local", error);
+    throw new Error(CLIENT_ERROR);
+  }
 }
 
 function supabaseEnabled(): boolean {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return supabaseConfigured();
+}
+
+export const PAID_STATUSES: OrderStatus[] = [
+  "paid",
+  "scenario_ready",
+  "scenario_approved",
+  "rendering",
+  "qa_pending",
+  "qa_approved",
+  "delivered",
+];
+
+export function orderIsPaid(order: Pick<Order, "status" | "paidAt">): boolean {
+  if (order.status === "preview" || order.status === "pending_payment" || order.status === "cancelled") {
+    return false;
+  }
+  if (order.status === "refunded") return false;
+  return Boolean(order.paidAt) || PAID_STATUSES.includes(order.status);
 }
 
 export async function saveOrder(order: Order): Promise<Order> {
+  if (!supabaseEnabled()) warnIfNoSupabase("orders.save");
   if (supabaseEnabled()) {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();

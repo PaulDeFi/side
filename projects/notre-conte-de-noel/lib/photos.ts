@@ -1,12 +1,17 @@
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { PHOTO_RETENTION } from "./brand.ts";
+import { CLIENT_ERROR } from "./http.ts";
+import { ensureDataDir, supabaseConfigured, warnIfNoSupabase } from "./storage.ts";
 
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_BYTES = 5_000_000;
-const LOCAL_DIR = path.join(process.cwd(), ".data", "photos");
 export const PHOTO_BUCKET = "photos";
+
+async function localPhotoDir(): Promise<string> {
+  return ensureDataDir("photos");
+}
 
 export function assertImageFile(type: string, size: number): string | null {
   if (!ALLOWED.has(type)) return "Format accepté : JPEG, PNG, WebP ou GIF.";
@@ -26,25 +31,33 @@ export async function storePhoto(params: {
   filename: string;
 }): Promise<{ path: string; backend: "supabase" | "local" }> {
   const key = storageKey(params.filename);
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (supabaseConfigured()) {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { error } = await sb.storage.from(PHOTO_BUCKET).upload(key, params.buffer, {
       contentType: params.contentType,
       upsert: false,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(CLIENT_ERROR);
     return { path: key, backend: "supabase" };
   }
-  const full = path.join(LOCAL_DIR, key);
-  await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, params.buffer);
-  return { path: key, backend: "local" };
+  warnIfNoSupabase("photos.upload");
+  try {
+    const dir = await localPhotoDir();
+    const full = path.join(dir, key);
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, params.buffer);
+    return { path: key, backend: "local" };
+  } catch (error) {
+    console.error("[photos] fallback local", error);
+    throw new Error(CLIENT_ERROR);
+  }
 }
 
 export async function readPhoto(storagePath: string): Promise<Buffer | null> {
   if (!storagePath || storagePath.includes("..") || storagePath.startsWith("/")) return null;
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (supabaseConfigured()) {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     const { data, error } = await sb.storage.from(PHOTO_BUCKET).download(storagePath);
@@ -53,7 +66,7 @@ export async function readPhoto(storagePath: string): Promise<Buffer | null> {
   }
   try {
     const { readFile } = await import("node:fs/promises");
-    return await readFile(path.join(LOCAL_DIR, storagePath));
+    return await readFile(path.join(await localPhotoDir(), storagePath));
   } catch {
     return null;
   }
@@ -61,14 +74,14 @@ export async function readPhoto(storagePath: string): Promise<Buffer | null> {
 
 export async function deletePhoto(storagePath: string): Promise<void> {
   if (!storagePath) return;
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (supabaseConfigured()) {
     const { getSupabase } = await import("./supabase.ts");
     const sb = getSupabase();
     await sb.storage.from(PHOTO_BUCKET).remove([storagePath]);
     return;
   }
   try {
-    await unlink(path.join(LOCAL_DIR, storagePath));
+    await unlink(path.join(await localPhotoDir(), storagePath));
   } catch {
     // déjà absent
   }

@@ -15,6 +15,7 @@ import { isExpressOpen, isStandardOpen } from "@/lib/calendar";
 import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
 import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
 import { pixelInitiateCheckout } from "@/lib/meta-events";
+import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 import type { Order } from "@/lib/orders";
 
@@ -79,8 +80,8 @@ export function OfferForm({
           utm,
         }),
       });
-      const json = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !json.url) throw new Error(json.error || "Paiement indisponible.");
+      const json = await readResponseJson<{ url?: string; error?: string }>(res);
+      if (!res.ok || !json.url) throw new Error(json.error || CLIENT_ERROR);
       window.location.assign(json.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur");
