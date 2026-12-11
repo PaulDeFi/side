@@ -56,3 +56,5 @@ alter table preview_hits enable row level security;
 insert into storage.buckets (id, name, public)
   values ('photos', 'photos', false)
   on conflict (id) do nothing;
+-- Les affiches d'aperçu IA sont stockées dans le même bucket privé (préfixe date/uuid.jpg),
+-- liées à orders.payload.previewImageUrl.

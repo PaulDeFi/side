@@ -1,0 +1,227 @@
+import sharp from "sharp";
+import type { Draft } from "./funnel.ts";
+import { titleFromDraft } from "./funnel.ts";
+import { storePhoto, readPhoto } from "./photos.ts";
+import { previewCostBudgetUsd } from "./preview.ts";
+import { allowAiPosterHit } from "./rate-limit.ts";
+import { callFal, callGemini, POSTER_COST_USD, type PaidFetch } from "./poster-providers.ts";
+
+export const POSTER_WIDTH = 768;
+export const POSTER_HEIGHT = 1024;
+
+export type PosterKind = "ai" | "template";
+export type PosterProvider = "gemini" | "fal" | "mock";
+
+export type PosterResult = {
+  kind: PosterKind;
+  svg: string;
+  path?: string;
+  provider?: PosterProvider;
+  costUsd: number;
+  detail: string;
+};
+
+function esc(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+export function filmPosterTitle(draft: Draft): string {
+  const who = titleFromDraft(draft);
+  if (!who || who === "Votre conte") return "La magie de Noël";
+  return `${who} et la magie de Noël`;
+}
+
+export function wrapPosterTitle(title: string, max = 26): string[] {
+  if (title.length <= max) return [title];
+  const cut = title.lastIndexOf(" ", max);
+  if (cut < 8) return [title.slice(0, max), title.slice(max).trim()];
+  return [title.slice(0, cut), title.slice(cut + 1)];
+}
+
+export function imagePrompt(draft: Draft): string {
+  const mood =
+    draft.mood === "drole"
+      ? "ton drôle et chaleureux"
+      : draft.mood === "aventure"
+        ? "petite aventure hivernale"
+        : "ton tendre, conte de Noël";
+  return [
+    "Affiche verticale de film d'animation de Noël, format 3:4, style conte aquarelle.",
+    "Neige, sapins, lumière dorée, ciel de réveillon. Personnage de papier inspiré de la photo jointe (traits, cheveux, âge approximatif), pas de photoréalisme, aucune marque déposée.",
+    `Ambiance : ${mood}.`,
+    "Aucun texte, aucun titre, aucun sous-titre, aucun générique dans l'image.",
+  ].join(" ");
+}
+
+export function posterProviderMode(): "mock" | "gemini" | "fal" | "auto" | "off" {
+  const raw = (process.env.PREVIEW_IMAGE_PROVIDER || "auto").toLowerCase();
+  if (raw === "mock" || raw === "gemini" || raw === "fal" || raw === "off") return raw;
+  return "auto";
+}
+
+/** Clés payantes uniquement — le mode mock ne compte pas. */
+export function shouldCallPaidImageApi(): boolean {
+  const mode = posterProviderMode();
+  if (mode === "mock" || mode === "off") return false;
+  if (previewCostBudgetUsd() < POSTER_COST_USD) return false;
+  if (mode === "gemini") return Boolean(process.env.GEMINI_API_KEY);
+  if (mode === "fal") return Boolean(process.env.FAL_KEY);
+  return Boolean(process.env.GEMINI_API_KEY || process.env.FAL_KEY);
+}
+
+export async function mockSceneBuffer(): Promise<Buffer> {
+  return sharp({
+    create: {
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
+      channels: 3,
+      background: { r: 28, g: 39, b: 64 },
+    },
+  })
+    .jpeg({ quality: 80 })
+    .toBuffer();
+}
+
+export async function overlayPoster(scene: Buffer, title: string): Promise<Buffer> {
+  const lines = wrapPosterTitle(title);
+  const startY = POSTER_HEIGHT - 150 - (lines.length - 1) * 50;
+  const texts = lines
+    .map(
+      (line, i) =>
+        `<text x="${POSTER_WIDTH / 2}" y="${startY + i * 50}" text-anchor="middle" fill="#F6EBD8" font-size="40" font-family="Georgia, 'Liberation Serif', serif">${esc(line)}</text>`,
+    )
+    .join("");
+  const svg = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${POSTER_WIDTH}" height="${POSTER_HEIGHT}">
+      <defs>
+        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1C2740" stop-opacity="0"/>
+          <stop offset="35%" stop-color="#1C2740" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#1C2740" stop-opacity="0.94"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="${POSTER_HEIGHT - 240}" width="${POSTER_WIDTH}" height="240" fill="url(#fade)"/>
+      ${texts}
+      <text x="${POSTER_WIDTH / 2}" y="${POSTER_HEIGHT - 40}" text-anchor="middle" fill="#C4A35A" font-size="18" font-family="Georgia, 'Liberation Serif', serif">Notre Conte de Noël</text>
+      <text x="${POSTER_WIDTH - 24}" y="42" text-anchor="end" fill="#F6EBD8" fill-opacity="0.62" font-size="22" font-family="Georgia, 'Liberation Serif', serif">Aperçu</text>
+    </svg>`,
+  );
+  return sharp(scene)
+    .rotate()
+    .resize(POSTER_WIDTH, POSTER_HEIGHT, { fit: "cover" })
+    .composite([{ input: svg, top: 0, left: 0 }])
+    .jpeg({ quality: 86 })
+    .toBuffer();
+}
+
+export async function composePreviewPoster(params: {
+  draft: Draft;
+  svg: string;
+  ip: string;
+  fetchImpl?: PaidFetch;
+}): Promise<PosterResult> {
+  const { draft, svg, ip } = params;
+  const mode = posterProviderMode();
+  if (mode === "off") {
+    return { kind: "template", svg, costUsd: 0, detail: "aperçu template (désactivé)" };
+  }
+
+  const wantMock = mode === "mock";
+  const wantPaid = !wantMock && shouldCallPaidImageApi();
+  if (!wantMock && !wantPaid) {
+    return { kind: "template", svg, costUsd: 0, detail: "pas de clé image : template" };
+  }
+
+  if (wantPaid && !(await allowAiPosterHit(ip))) {
+    return { kind: "template", svg, costUsd: 0, detail: "quota aperçu IA atteint : template" };
+  }
+
+  try {
+    let raw: Buffer | null = null;
+    let provider: PosterProvider | undefined;
+    let costUsd = 0;
+    let photo: Buffer | undefined;
+    if (draft.photoPath) {
+      const raw = await readPhoto(draft.photoPath);
+      if (raw) {
+        try {
+          photo = await sharp(raw).jpeg({ quality: 85 }).toBuffer();
+        } catch {
+          photo = undefined;
+        }
+      }
+    }
+    const prompt = imagePrompt(draft);
+
+    if (wantMock) {
+      raw = await mockSceneBuffer();
+      provider = "mock";
+    } else {
+      const geminiOk = Boolean(process.env.GEMINI_API_KEY) && mode !== "fal";
+      const falOk = Boolean(process.env.FAL_KEY) && mode !== "gemini";
+      if (geminiOk) {
+        try {
+          raw = await callGemini({
+            apiKey: process.env.GEMINI_API_KEY as string,
+            prompt,
+            photo,
+            fetchImpl: params.fetchImpl,
+          });
+          provider = "gemini";
+          costUsd = POSTER_COST_USD;
+        } catch (error) {
+          console.error("[poster] Gemini a échoué, fallback fal/template", error);
+        }
+      }
+      if (!raw && falOk) {
+        try {
+          raw = await callFal({
+            apiKey: process.env.FAL_KEY as string,
+            prompt,
+            photo,
+            fetchImpl: params.fetchImpl,
+          });
+          provider = "fal";
+          costUsd = POSTER_COST_USD;
+        } catch (error) {
+          console.error("[poster] fal a échoué, fallback template", error);
+        }
+      }
+    }
+
+    if (!raw || !provider) {
+      return { kind: "template", svg, costUsd: 0, detail: "génération IA indisponible : template" };
+    }
+
+    const titled = await overlayPoster(raw, filmPosterTitle(draft));
+    const stored = await storePhoto({
+      buffer: titled,
+      contentType: "image/jpeg",
+      filename: "poster.jpg",
+    });
+    return {
+      kind: "ai",
+      svg,
+      path: stored.path,
+      provider,
+      costUsd,
+      detail: `affiche ${provider}`,
+    };
+  } catch (error) {
+    console.error("[poster] repli template", error);
+    return {
+      kind: "template",
+      svg,
+      costUsd: 0,
+      detail: error instanceof Error ? error.message : "erreur affiche",
+    };
+  }
+}
+
+export function posterPublicUrl(storagePath: string): string {
+  return `/api/photos?path=${encodeURIComponent(storagePath)}`;
+}

@@ -54,6 +54,10 @@ Ne pas merger à l'aveugle : relire, remplir les `[À COMPLÉTER]` des pages lé
 8. Relire CGV / mentions / confidentialité (médiateur, SIRET, adresse).
 9. `/admin` : mot de passe. QA humaine obligatoire avant « Livrer ».
 
+## Coût IA par aperçu (avant paiement)
+
+Une affiche 3:4 (Gemini 2.5 Flash Image / Nano Banana) : **≈ 0,04 USD** (environ 0,04 €), hors overlay titre (sharp, 0 $). Budget coupe-circuit `MAX_PREVIEW_COST_USD=0,25`. Plafond **3 aperçus IA / IP / jour** (`PREVIEW_AI_MAX_PER_IP`). Sans `GEMINI_API_KEY` ni `FAL_KEY`, l'affiche reste le template SVG (0 $). En CI : `PREVIEW_IMAGE_PROVIDER=mock` (aucun appel payant).
+
 ## Coût IA par film (ordre de grandeur, models.md 11/12)
 
 1:30 ≈ 14–16 € · 2:00 ≈ 18 € · 3:00 ≈ 26 € (HappyWan 720p 0,10 $/s, 1,5 essai). Marge avant pub ≈ 18 € sur 39,90 € TTC. CPA max ≈ 25 €. ROAS seuil ≈ 2,2.

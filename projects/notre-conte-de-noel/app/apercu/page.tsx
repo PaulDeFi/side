@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CtaButton } from "@/components/cta-button";
+import { PosterFrame } from "@/components/poster-frame";
 import { getOrder } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
 import { euros } from "@/lib/pricing";
@@ -27,17 +28,9 @@ export default async function Page({
       <p className="mt-3 text-muted-foreground">
         Rien n'est payé. Le film ne se tourne qu'après la commande et votre feu vert sur le scénario.
       </p>
-      {order.photoPath ? (
-        <img
-          src={`/api/photos?path=${encodeURIComponent(order.photoPath)}`}
-          alt=""
-          className="mt-6 w-full rounded-[28px] border border-border object-cover"
-        />
-      ) : null}
-      <img
+      <PosterFrame
         src={order.previewImageUrl || dataUrl(order.previewSvg)}
         alt={`Affiche du conte ${order.draft.recipientFirstName}`}
-        className="mt-4 w-full rounded-[28px] border border-border"
       />
       <p className="mt-3 text-xs text-muted-foreground">
         Affiche de travail. Le film sera dessiné avec une intelligence artificielle, puis relu par un humain.

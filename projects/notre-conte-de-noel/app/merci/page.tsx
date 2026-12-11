@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PosterFrame } from "@/components/poster-frame";
 import { DELIVERY, SCENARIO_VALIDATION } from "@/lib/brand";
 import { getOrder, getOrderBySession } from "@/lib/orders";
+import { dataUrl } from "@/lib/preview";
 import { euros } from "@/lib/pricing";
 
 export const metadata: Metadata = {
@@ -29,6 +31,10 @@ export default async function Page({
           <p className="mt-4 text-muted-foreground">
             Commande <code data-testid="order-id">{order.id}</code> — {euros(order.amountCents)} TTC.
           </p>
+          <PosterFrame
+            src={order.previewImageUrl || dataUrl(order.previewSvg)}
+            alt={`Affiche de la commande ${order.id}`}
+          />
           <p className="mt-4">
             Nous vous avons envoyé le lien à {order.email}. Vérifiez vos spams si rien n'arrive.
           </p>

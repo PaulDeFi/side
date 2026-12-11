@@ -42,6 +42,23 @@ export async function storePhoto(params: {
   return { path: key, backend: "local" };
 }
 
+export async function readPhoto(storagePath: string): Promise<Buffer | null> {
+  if (!storagePath || storagePath.includes("..") || storagePath.startsWith("/")) return null;
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const { data, error } = await sb.storage.from(PHOTO_BUCKET).download(storagePath);
+    if (error || !data) return null;
+    return Buffer.from(await data.arrayBuffer());
+  }
+  try {
+    const { readFile } = await import("node:fs/promises");
+    return await readFile(path.join(LOCAL_DIR, storagePath));
+  } catch {
+    return null;
+  }
+}
+
 export async function deletePhoto(storagePath: string): Promise<void> {
   if (!storagePath) return;
   if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {

@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import sharp from "sharp";
+import { EMPTY_DRAFT } from "./funnel.ts";
+import {
+  composePreviewPoster,
+  filmPosterTitle,
+  imagePrompt,
+  overlayPoster,
+  posterProviderMode,
+  shouldCallPaidImageApi,
+  wrapPosterTitle,
+} from "./poster.ts";
+import { callFal, callGemini } from "./poster-providers.ts";
+import { aiPosterMax, allowAiPosterHit } from "./rate-limit.ts";
+
+function jpegResponse(buf: Buffer): Response {
+  return new Response(buf, { status: 200, headers: { "Content-Type": "image/jpeg" } });
+}
+
+test("titre d'affiche : Prénom et la magie de Noël", () => {
+  const draft = { ...EMPTY_DRAFT, recipientFirstName: "Léa" };
+  assert.equal(filmPosterTitle(draft), "Léa et la magie de Noël");
+  assert.deepEqual(wrapPosterTitle("Léa et la magie de Noël"), ["Léa et la magie de Noël"]);
+  assert.ok(wrapPosterTitle("Jean-Baptiste-Marie et la magie de Noël", 20).length >= 2);
+  assert.match(imagePrompt(draft), /Aucun texte/);
+});
+
+test("overlay : JPEG 3:4 et pas d'appel réseau", async () => {
+  const scene = await sharp({
+    create: { width: 100, height: 80, channels: 3, background: { r: 10, g: 20, b: 30 } },
+  })
+    .jpeg()
+    .toBuffer();
+  const out = await overlayPoster(scene, "Léa et la magie de Noël");
+  const meta = await sharp(out).metadata();
+  assert.equal(meta.format, "jpeg");
+  assert.equal(meta.width, 768);
+  assert.equal(meta.height, 1024);
+});
+
+test("Gemini parse une image mockée, sans réseau réel", async () => {
+  const pixel = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: { r: 1, g: 2, b: 3 } },
+  })
+    .jpeg()
+    .toBuffer();
+  const buf = await callGemini({
+    apiKey: "not-a-real-key",
+    prompt: "test",
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ inlineData: { data: pixel.toString("base64") } }] } }],
+        }),
+      ),
+  });
+  assert.ok(buf.equals(pixel));
+});
+
+test("fal parse une URL mockée, sans réseau réel", async () => {
+  const pixel = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: { r: 4, g: 5, b: 6 } },
+  })
+    .jpeg()
+    .toBuffer();
+  const buf = await callFal({
+    apiKey: "not-a-real-key",
+    prompt: "test",
+    fetchImpl: async (url) => {
+      if (String(url).includes("fal.run")) {
+        return new Response(JSON.stringify({ images: [{ url: "https://example.test/p.jpg" }] }));
+      }
+      return jpegResponse(pixel);
+    },
+  });
+  assert.ok(buf.equals(pixel));
+});
+
+test("sans clé et hors mock : template, fetch jamais appelé", async () => {
+  const prev = {
+    provider: process.env.PREVIEW_IMAGE_PROVIDER,
+    gemini: process.env.GEMINI_API_KEY,
+    fal: process.env.FAL_KEY,
+  };
+  process.env.PREVIEW_IMAGE_PROVIDER = "auto";
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.FAL_KEY;
+  try {
+    assert.equal(shouldCallPaidImageApi(), false);
+    const result = await composePreviewPoster({
+      draft: { ...EMPTY_DRAFT, recipientFirstName: "Léa" },
+      svg: "<svg />",
+      ip: "test-no-key",
+      fetchImpl: async () => {
+        throw new Error("réseau interdit");
+      },
+    });
+    assert.equal(result.kind, "template");
+    assert.equal(result.path, undefined);
+  } finally {
+    if (prev.provider) process.env.PREVIEW_IMAGE_PROVIDER = prev.provider;
+    else delete process.env.PREVIEW_IMAGE_PROVIDER;
+    if (prev.gemini) process.env.GEMINI_API_KEY = prev.gemini;
+    else delete process.env.GEMINI_API_KEY;
+    if (prev.fal) process.env.FAL_KEY = prev.fal;
+    else delete process.env.FAL_KEY;
+  }
+});
+
+test("mode mock : JPEG stocké, fetch payant interdit", async () => {
+  const prev = process.env.PREVIEW_IMAGE_PROVIDER;
+  process.env.PREVIEW_IMAGE_PROVIDER = "mock";
+  try {
+    assert.equal(posterProviderMode(), "mock");
+    assert.equal(shouldCallPaidImageApi(), false);
+    const result = await composePreviewPoster({
+      draft: { ...EMPTY_DRAFT, recipientFirstName: "Léa" },
+      svg: "<svg />",
+      ip: "test-mock",
+      fetchImpl: async () => {
+        throw new Error("réseau interdit en mock");
+      },
+    });
+    assert.equal(result.kind, "ai");
+    assert.equal(result.provider, "mock");
+    assert.ok(result.path);
+    assert.equal(result.costUsd, 0);
+  } finally {
+    if (prev) process.env.PREVIEW_IMAGE_PROVIDER = prev;
+    else delete process.env.PREVIEW_IMAGE_PROVIDER;
+  }
+});
+
+test("Gemini en erreur : repli template si fal absent", async () => {
+  const prev = {
+    provider: process.env.PREVIEW_IMAGE_PROVIDER,
+    gemini: process.env.GEMINI_API_KEY,
+    fal: process.env.FAL_KEY,
+  };
+  process.env.PREVIEW_IMAGE_PROVIDER = "gemini";
+  process.env.GEMINI_API_KEY = "fake-key";
+  delete process.env.FAL_KEY;
+  try {
+    const result = await composePreviewPoster({
+      draft: { ...EMPTY_DRAFT, recipientFirstName: "Léa" },
+      svg: "<svg />",
+      ip: `fail-${Date.now()}`,
+      fetchImpl: async () => new Response("nope", { status: 500 }),
+    });
+    assert.equal(result.kind, "template");
+  } finally {
+    if (prev.provider) process.env.PREVIEW_IMAGE_PROVIDER = prev.provider;
+    else delete process.env.PREVIEW_IMAGE_PROVIDER;
+    if (prev.gemini) process.env.GEMINI_API_KEY = prev.gemini;
+    else delete process.env.GEMINI_API_KEY;
+    if (prev.fal) process.env.FAL_KEY = prev.fal;
+    else delete process.env.FAL_KEY;
+  }
+});
+
+test("quota IA : 3 appels puis refus (limite par défaut)", () => {
+  assert.equal(aiPosterMax(), Number(process.env.PREVIEW_AI_MAX_PER_IP || 3));
+});
+
+test("allowAiPosterHit refuse après le plafond", async () => {
+  const prev = process.env.PREVIEW_AI_MAX_PER_IP;
+  process.env.PREVIEW_AI_MAX_PER_IP = "2";
+  const ip = `quota-${Date.now()}`;
+  try {
+    assert.equal(await allowAiPosterHit(ip), true);
+    assert.equal(await allowAiPosterHit(ip), true);
+    assert.equal(await allowAiPosterHit(ip), false);
+  } finally {
+    if (prev) process.env.PREVIEW_AI_MAX_PER_IP = prev;
+    else delete process.env.PREVIEW_AI_MAX_PER_IP;
+  }
+});
