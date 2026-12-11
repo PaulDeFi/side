@@ -1,27 +1,40 @@
-export const RECIPIENTS = [
-  "partenaire",
+export const RECIPIENT_CHOICES = [
+  "mari",
+  "femme",
   "enfants",
-  "ami",
+  "petit-enfant",
+  "meilleure-amie",
+  "meilleur-ami",
+  "parents",
+  "couple-amis",
+  "grands-parents",
   "maman",
   "papa",
-  "parents",
-  "grands-parents",
-  "couple-amis",
   "autre",
 ] as const;
+
+/** Alias d'URL conservés (landing couple / ami). */
+export const RECIPIENT_ALIASES = ["partenaire", "ami"] as const;
+
+export const RECIPIENTS = [...RECIPIENT_CHOICES, ...RECIPIENT_ALIASES] as const;
 
 export type RecipientId = (typeof RECIPIENTS)[number];
 
 export const RECIPIENT_LABELS: Record<RecipientId, string> = {
-  partenaire: "Mon / ma partenaire",
+  mari: "Mon mari",
+  femme: "Ma femme",
   enfants: "Un enfant",
-  ami: "Un(e) ami(e)",
+  "petit-enfant": "Un petit-enfant",
+  "meilleure-amie": "Ma meilleure amie",
+  "meilleur-ami": "Mon meilleur ami",
+  parents: "Mes parents",
+  "couple-amis": "Un couple d'amis",
+  "grands-parents": "Les grands-parents",
   maman: "Maman",
   papa: "Papa",
-  parents: "Mes parents",
-  "grands-parents": "Les grands-parents",
-  "couple-amis": "Un couple d'amis",
   autre: "Quelqu'un d'autre",
+  partenaire: "Mon / ma partenaire",
+  ami: "Un(e) ami(e)",
 };
 
 export const OCCASIONS = [
@@ -33,7 +46,9 @@ export const OCCASIONS = [
   "Comme-ca",
 ] as const;
 
-export const OCCASION_LABELS: Record<(typeof OCCASIONS)[number], string> = {
+export type OccasionId = (typeof OCCASIONS)[number];
+
+export const OCCASION_LABELS: Record<OccasionId, string> = {
   Noel: "Noël",
   Amour: "Pour le dire",
   Anniversaire: "Un anniversaire",
@@ -42,20 +57,60 @@ export const OCCASION_LABELS: Record<(typeof OCCASIONS)[number], string> = {
   "Comme-ca": "Juste comme ça",
 };
 
-export const MOODS = ["romantique", "drole", "aventure"] as const;
+const COUPLE_ONLY_OCCASIONS: OccasionId[] = ["Amour", "Couple", "Mariage"];
+
+export const MOODS = ["romantique", "drole", "aventure", "douce"] as const;
 export type MoodId = (typeof MOODS)[number];
 
 export const MOOD_LABELS: Record<MoodId, string> = {
   romantique: "Tendre",
   drole: "Drôle",
   aventure: "Aventure",
+  douce: "Douce pour s'endormir",
 };
+
+export const HAIR_CHIPS = [
+  "Blonds",
+  "Bruns",
+  "Châtains",
+  "Roux",
+  "Gris",
+  "Blancs",
+  "Noirs",
+  "Bouclés",
+  "Raides",
+  "Courts",
+  "Longs",
+  "Rasés",
+];
+
+export const EYES_CHIPS = ["Marron", "Verts", "Bleus", "Noisette", "Gris"];
+
+export const EXTRA_TRAIT_CHIPS = ["Lunettes", "Barbe", "Moustache", "Freckles", "Grande silhouette", "Petite silhouette"];
+
+export const PET_KIND_CHIPS = ["Chien", "Chat", "Lapin", "Cheval", "Oiseau", "Autre"];
+
+export const PET_BREED_CHIPS = [
+  "Labrador",
+  "Golden",
+  "Berger",
+  "Caniche",
+  "Bouledogue",
+  "Européen",
+  "Siamois",
+  "Roux",
+  "Je ne sais plus",
+];
+
+export const PET_COAT_CHIPS = ["Noir", "Blanc", "Brun", "Roux", "Gris", "Tacheté", "Tricolore", "Long poil", "Poil ras"];
 
 /** Ordre calqué sur le concurrent (funnel.md), slugs à nous. */
 export const FUNNEL_STEPS = [
   "destinataire",
   "occasion",
   "duree",
+  "univers",
+  "doudou",
   "lieu",
   "lieu-detail",
   "histoire",
@@ -76,6 +131,7 @@ export const FUNNEL_STEPS = [
   "chanson",
   "figures",
   "livre",
+  "portraits",
   "email",
 ] as const;
 
@@ -87,10 +143,14 @@ export type Appearance = {
   extra: string;
 };
 
+export type PortraitRole = "recipient" | "buyer" | "pet";
+
 export type Draft = {
   recipient: RecipientId | null;
   occasion: string;
   durationLabel: string;
+  universe: string;
+  companion: string;
   place: string;
   placeDetail: string;
   originStory: string;
@@ -109,7 +169,10 @@ export type Draft = {
   mood: MoodId | null;
   petKind: string;
   petName: string;
+  petBreed: string;
+  petCoat: string;
   extraCast: string;
+  extraKids: number;
   appearance: Appearance;
   appearanceBuyer: Appearance;
   skipAppearance: boolean;
@@ -124,9 +187,11 @@ export type Draft = {
     extraPerson: boolean;
     express: boolean;
   };
+  portraits: Partial<Record<PortraitRole, string>>;
   email: string;
   emailConfirm: string;
   previewOptIn: boolean;
+  reminderOptIn: boolean;
   letterText: string;
   short: boolean;
 };
@@ -137,6 +202,8 @@ export const EMPTY_DRAFT: Draft = {
   recipient: null,
   occasion: "",
   durationLabel: "",
+  universe: "",
+  companion: "",
   place: "",
   placeDetail: "",
   originStory: "",
@@ -155,7 +222,10 @@ export const EMPTY_DRAFT: Draft = {
   mood: null,
   petKind: "",
   petName: "",
+  petBreed: "",
+  petCoat: "",
   extraCast: "",
+  extraKids: 0,
   appearance: { ...EMPTY_APPEARANCE },
   appearanceBuyer: { ...EMPTY_APPEARANCE },
   skipAppearance: false,
@@ -170,19 +240,26 @@ export const EMPTY_DRAFT: Draft = {
     extraPerson: false,
     express: false,
   },
+  portraits: {},
   email: "",
   emailConfirm: "",
   previewOptIn: false,
+  reminderOptIn: false,
   letterText: "",
   short: false,
 };
 
 export function isChildRecipient(recipient: RecipientId | null): boolean {
-  return recipient === "enfants";
+  return recipient === "enfants" || recipient === "petit-enfant";
 }
 
 export function isCoupleLike(recipient: RecipientId | null): boolean {
-  return recipient === "partenaire" || recipient === "couple-amis";
+  return (
+    recipient === "partenaire" ||
+    recipient === "couple-amis" ||
+    recipient === "mari" ||
+    recipient === "femme"
+  );
 }
 
 export function isFamilyElder(recipient: RecipientId | null): boolean {
@@ -193,6 +270,21 @@ export function isParentRecipient(recipient: RecipientId | null): boolean {
   return recipient === "maman" || recipient === "papa" || recipient === "parents";
 }
 
+export function isFriendRecipient(recipient: RecipientId | null): boolean {
+  return recipient === "ami" || recipient === "meilleure-amie" || recipient === "meilleur-ami";
+}
+
+export function needsSecondName(recipient: RecipientId | null): boolean {
+  return (
+    recipient === "partenaire" ||
+    recipient === "grands-parents" ||
+    recipient === "parents" ||
+    recipient === "couple-amis" ||
+    recipient === "mari" ||
+    recipient === "femme"
+  );
+}
+
 export type FunnelTone = "couple" | "enfant" | "grands-parents" | "parent" | "ami" | "autre";
 
 export function funnelTone(recipient: RecipientId | null): FunnelTone {
@@ -200,12 +292,19 @@ export function funnelTone(recipient: RecipientId | null): FunnelTone {
   if (isFamilyElder(recipient)) return "grands-parents";
   if (isParentRecipient(recipient)) return "parent";
   if (isCoupleLike(recipient)) return "couple";
-  if (recipient === "ami") return "ami";
+  if (isFriendRecipient(recipient)) return "ami";
   return "autre";
+}
+
+export function occasionsFor(recipient: RecipientId | null): OccasionId[] {
+  if (isCoupleLike(recipient) || recipient === "autre") return [...OCCASIONS];
+  return OCCASIONS.filter((id) => !COUPLE_ONLY_OCCASIONS.includes(id));
 }
 
 const SHORT_SKIP = new Set<FunnelStep>([
   "duree",
+  "univers",
+  "doudou",
   "lieu",
   "lieu-detail",
   "histoire-detail",
@@ -219,11 +318,16 @@ const SHORT_SKIP = new Set<FunnelStep>([
   "chanson",
   "figures",
   "livre",
+  "portraits",
 ]);
 
 function shouldSkip(step: FunnelStep, draft: Draft): boolean {
   if (step === "figures") return true;
   if (draft.short && SHORT_SKIP.has(step)) return true;
+  if ((step === "univers" || step === "doudou") && !isChildRecipient(draft.recipient)) return true;
+  if ((step === "prenom-acheteur" || step === "apparence-2") && isChildRecipient(draft.recipient)) {
+    return true;
+  }
   if ((step === "apparence-1" || step === "apparence-2") && (draft.skipAppearance || draft.hasPhoto)) {
     return true;
   }
@@ -274,13 +378,18 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
   return before ?? null;
 }
 
+/** Compteur sur les seules étapes visibles : 14, 15, 16… sans saut. */
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
-  const pool = draft.short
-    ? SHORT_STEPS
-    : FUNNEL_STEPS.filter((s) => s !== "figures");
-  const total = pool.length;
+  const pool = visibleSteps(draft);
+  const total = Math.max(1, pool.length);
   const idx = pool.indexOf(current);
-  return { current: Math.max(1, idx + 1), total };
+  if (idx < 0) {
+    const all = stepPool(draft);
+    const at = all.indexOf(current);
+    const before = all.slice(0, Math.max(0, at)).filter((s) => pool.includes(s)).length;
+    return { current: Math.min(total, before + 1), total };
+  }
+  return { current: idx + 1, total };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -291,6 +400,10 @@ export function isValidEmail(email: string): boolean {
 
 function need(value: string, message: string): string | null {
   return value.trim() ? null : message;
+}
+
+function appearanceFilled(value: Appearance): boolean {
+  return Boolean(value.hair.trim() || value.eyes.trim());
 }
 
 export function validateStep(step: FunnelStep, draft: Draft): string | null {
@@ -304,6 +417,10 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
         draft.durationLabel,
         funnelTone(draft.recipient) === "enfant" ? "Indiquez l'âge de l'enfant." : "Choisissez une durée, même vague.",
       );
+    case "univers":
+      return need(draft.universe, "Choisissez un univers, ou « surprise ».");
+    case "doudou":
+      return need(draft.companion, "Un doudou, un compagnon, ou « aucun ».");
     case "lieu":
       return need(draft.place, "Un lieu, même vague, suffit.");
     case "lieu-detail":
@@ -333,15 +450,11 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "prenom-destinataire":
       return need(draft.recipientFirstName, "Indiquez le prénom à l'écran.");
     case "apparence-1":
-      return draft.appearance.hair.trim() || draft.appearance.eyes.trim()
-        ? null
-        : "Un trait, ou revenez à la photo.";
+      return appearanceFilled(draft.appearance) ? null : "Un trait, ou revenez à la photo.";
     case "prenom-acheteur":
       return need(draft.buyerFirstName, "Indiquez votre prénom.");
     case "apparence-2":
-      return draft.appearanceBuyer.hair.trim() || draft.appearanceBuyer.eyes.trim()
-        ? null
-        : "Un trait, ou passez.";
+      return appearanceFilled(draft.appearanceBuyer) ? null : "Un trait, ou passez.";
     case "autres":
       return null;
     case "ambiance":
@@ -353,6 +466,8 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "figures":
       return null;
     case "livre":
+      return null;
+    case "portraits":
       return null;
     case "email":
       if (!isValidEmail(draft.email)) return "Indiquez un e-mail valide.";
@@ -379,6 +494,20 @@ export function titleFromDraft(draft: Draft): string {
   return "Votre conte";
 }
 
+export function funnelCharacters(draft: Draft): { role: PortraitRole; name: string }[] {
+  const list: { role: PortraitRole; name: string }[] = [];
+  const recipient = draft.recipientFirstName.trim() || "Le héros";
+  list.push({ role: "recipient", name: recipient });
+  if (!isChildRecipient(draft.recipient)) {
+    const buyer = draft.buyerFirstName.trim();
+    if (buyer) list.push({ role: "buyer", name: buyer });
+  } else if (draft.recipientSecondName.trim()) {
+    list.push({ role: "buyer", name: draft.recipientSecondName.trim() });
+  }
+  if (draft.petName.trim()) list.push({ role: "pet", name: draft.petName.trim() });
+  return list;
+}
+
 export const DRAFT_STORAGE_KEY = "ncdn-draft";
 export const UTM_STORAGE_KEY = "ncdn-utm";
 export const CONSENT_STORAGE_KEY = "ncdn-consent";
@@ -391,6 +520,8 @@ const DEFAULT_CHIPS: Partial<Record<FunnelStep, string[]>> = {
   present: ["On se soutient", "On se taquine", "On construit", "On se retrouve"],
   sentiment: ["Aimé(e)", "Fier / fière", "Ému(e)", "En sécurité"],
   essentiel: ["Un lieu", "Un objet", "Un animal", "Une phrase", "Surprise"],
+  univers: ["Forêt", "Maison magique", "Étoiles", "Animaux", "Neige", "Surprise"],
+  doudou: ["Doudou", "Chien", "Chat", "Peluche", "Aucun"],
 };
 
 const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
@@ -398,6 +529,7 @@ const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
   ami: {
     lieu: ["En soirée", "À l'école", "En voyage", "Dans le quartier", "En ligne"],
     histoire: ["Une blague", "Un voyage", "Une aide inattendue", "Une fête"],
+    present: ["On se taquine", "On se soutient", "On se retrouve", "On part ensemble"],
   },
   parent: {
     duree: ["Toujours", "Depuis l'enfance", "Quelques années", "Cette année"],
@@ -413,6 +545,8 @@ const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
     present: ["Les pyjamas", "Le doudou", "On se retrouve", "On se taquine"],
     sentiment: ["Aimé", "Fier", "En sécurité", "Émerveillé"],
     essentiel: ["Le doudou", "Une phrase", "Un animal", "Un objet", "Surprise"],
+    univers: ["Forêt sous la neige", "Chambre aux lumières", "Animaux de Noël", "Étoiles", "Surprise"],
+    doudou: ["Doudou", "Peluche", "Chien", "Chat", "Aucun"],
   },
   "grands-parents": {
     duree: ["Le premier Noël", "Quelques Noëls", "Beaucoup de Noëls", "Toujours"],
@@ -430,8 +564,22 @@ export function chipsFor(step: FunnelStep, recipient: RecipientId | null): strin
   return TONE_CHIPS[tone][step] ?? DEFAULT_CHIPS[step] ?? [];
 }
 
+export function moodsFor(recipient: RecipientId | null): MoodId[] {
+  if (isChildRecipient(recipient)) return [...MOODS];
+  return MOODS.filter((id) => id !== "douce");
+}
+
 /** @deprecated utiliser chipsFor — conservé pour les imports existants */
 export const CHIPS = DEFAULT_CHIPS;
+
+export function placeDetailPlaceholder(recipient: RecipientId | null): string {
+  const tone = funnelTone(recipient);
+  if (tone === "enfant") return "La cuisine, la chambre, sous le sapin…";
+  if (tone === "grands-parents") return "Le fauteuil, le jardin, la table du 24…";
+  if (tone === "parent") return "La cuisine, le salon, le marché du 24…";
+  if (tone === "ami") return "Un café, une fête, l'école…";
+  return "Un open space, un train, un mariage…";
+}
 
 export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): string {
   const tone = funnelTone(recipient);
@@ -448,11 +596,29 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       parent: "Où se passe le geste que vous reconnaîtriez les yeux fermés ?",
       couple: "Où vous êtes-vous croisés la première fois ?",
     },
+    "lieu-detail": {
+      enfant: "Où, plus précisément ?",
+      "grands-parents": "Quel coin de la maison ?",
+      parent: "Où, exactement ?",
+      ami: "Où, exactement ?",
+      couple: "Comment, exactement ?",
+      autre: "Comment, exactement ?",
+    },
     histoire: {
       enfant: "Comment l'enfant appelle-t-il le 24 décembre ?",
       "grands-parents": "Quel objet de la maison doit apparaître ?",
       parent: "Quel geste d'elle ou de lui reconnaîtriez-vous les yeux fermés ?",
       couple: "Comment ça commence ?",
+    },
+    univers: {
+      enfant: "Dans quel univers se passe le conte ?",
+    },
+    doudou: {
+      enfant: "Un doudou ou un compagnon ?",
+    },
+    portraits: {
+      couple: "Voici vos personnages",
+      enfant: "Voici le personnage",
     },
   };
   return (
@@ -462,6 +628,8 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       destinataire: "À qui offrez-vous ce conte ?",
       occasion: "Pour quelle occasion ?",
       duree: "Depuis combien de temps ?",
+      univers: "Dans quel univers se passe le conte ?",
+      doudou: "Un doudou ou un compagnon ?",
       lieu: "Où l'histoire a-t-elle commencé ?",
       "lieu-detail": "Comment, exactement ?",
       histoire: "Comment ça commence ?",
@@ -482,6 +650,7 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       chanson: "Une chanson ?",
       figures: "Les figures",
       livre: "Un livre ?",
+      portraits: "Voici vos personnages",
       email: "Votre e-mail",
     }[step] ||
     ""

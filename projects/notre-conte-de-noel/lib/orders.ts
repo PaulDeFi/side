@@ -4,7 +4,8 @@ import path from "node:path";
 import { CLIENT_ERROR } from "./http.ts";
 import { ensureDataDir, supabaseConfigured, warnIfNoSupabase } from "./storage.ts";
 import type { Draft } from "./funnel.ts";
-import { computeTotalCents, type DurationId, type ExtraId } from "./pricing.ts";
+import { computeTotalCents, VOUCHER, type DurationId, type ExtraId, type ProductKind } from "./pricing.ts";
+import type { StoryPreview } from "./chapters.ts";
 import type { Utm } from "./utm.ts";
 import { EMPTY_UTM, normalizeUtm } from "./utm.ts";
 
@@ -40,7 +41,12 @@ export type Order = {
   draft: Draft;
   duration: DurationId;
   extras: Partial<Record<ExtraId, boolean>>;
+  productKind: ProductKind;
   amountCents: number;
+  storyPreview?: StoryPreview;
+  unsubToken: string;
+  remindersSent?: string[];
+  unsubscribedAt?: string;
   currency: "eur";
   utm: Utm;
   eventId: string;
@@ -88,6 +94,8 @@ export function createOrderInput(params: {
   draft: Draft;
   duration?: DurationId;
   extras?: Partial<Record<ExtraId, boolean>>;
+  productKind?: ProductKind;
+  storyPreview?: StoryPreview;
   utm?: Utm;
   previewSvg: string;
   previewImageUrl?: string;
@@ -98,6 +106,7 @@ export function createOrderInput(params: {
   const now = params.now ?? new Date().toISOString();
   const extras = params.extras ?? params.draft.extras;
   const duration = params.duration ?? "180";
+  const productKind = params.productKind ?? (duration === "pack" ? "pack" : "film");
   const id = newOrderId();
   return {
     id,
@@ -106,7 +115,14 @@ export function createOrderInput(params: {
     draft: params.draft,
     duration,
     extras,
-    amountCents: computeTotalCents(duration, extras),
+    productKind,
+    amountCents:
+      productKind === "voucher"
+        ? VOUCHER.priceCents
+        : computeTotalCents(duration, extras, params.draft.extraKids || 0),
+    storyPreview: params.storyPreview,
+    unsubToken: randomUUID(),
+    remindersSent: [],
     currency: "eur",
     utm: params.utm ?? EMPTY_UTM,
     eventId: id,
@@ -200,6 +216,16 @@ export async function getOrder(id: string): Promise<Order | null> {
   }
   const store = await readStore();
   return store.orders.find((o) => o.id === id) ?? null;
+}
+
+export async function getOrderByUnsubToken(token: string): Promise<Order | null> {
+  if (!token) return null;
+  if (supabaseEnabled()) {
+    const orders = await listOrders();
+    return orders.find((o) => o.unsubToken === token || o.customerToken === token) ?? null;
+  }
+  const store = await readStore();
+  return store.orders.find((o) => o.unsubToken === token || o.customerToken === token) ?? null;
 }
 
 export async function getOrderBySession(sessionId: string): Promise<Order | null> {
@@ -331,5 +357,10 @@ function toRow(order: Order): Record<string, unknown> {
 
 function fromRow(row: Record<string, unknown>): Order {
   const payload = row.payload as Order;
-  return payload;
+  return {
+    ...payload,
+    productKind: payload.productKind || "film",
+    unsubToken: payload.unsubToken || payload.customerToken,
+    remindersSent: payload.remindersSent || [],
+  };
 }

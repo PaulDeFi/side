@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/offrir-a-enfants",
     "/offrir-a-maman",
     "/offrir-a-grands-parents",
+    "/offrir",
+    "/bon-cadeau",
     "/aide",
     "/mentions-legales",
     "/cgv",

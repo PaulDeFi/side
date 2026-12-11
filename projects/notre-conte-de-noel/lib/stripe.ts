@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { BRAND, SITE_URL } from "./brand.ts";
-import { lineItems } from "./pricing.ts";
+import { lineItems, voucherLineItem, type ProductKind } from "./pricing.ts";
 import type { Order } from "./orders.ts";
 import { checkoutMetadata } from "./utm.ts";
 
@@ -21,17 +21,34 @@ export async function sessionIsPaid(sessionId: string): Promise<boolean> {
   }
 }
 
-export async function createCheckoutSession(order: Order): Promise<Stripe.Checkout.Session> {
-  const stripe = getStripe();
-  const items = lineItems(order.duration, order.extras);
-  return stripe.checkout.sessions.create({
+/** PayPal et Klarna : activés ici. Le Dashboard Stripe doit aussi les autoriser. */
+export const CHECKOUT_PAYMENT_METHODS: Stripe.Checkout.SessionCreateParams.PaymentMethodType[] = [
+  "card",
+  "paypal",
+  "klarna",
+];
+
+export function checkoutSessionParams(order: Order): Stripe.Checkout.SessionCreateParams {
+  const kind: ProductKind = order.productKind || "film";
+  const items = kind === "voucher" ? voucherLineItem() : lineItems(order.duration, order.extras, order.draft.extraKids);
+  const success =
+    kind === "voucher"
+      ? `${SITE_URL}/merci?session_id={CHECKOUT_SESSION_ID}`
+      : `${SITE_URL}/merci?session_id={CHECKOUT_SESSION_ID}`;
+  const cancel =
+    kind === "voucher" ? `${SITE_URL}/bon-cadeau` : `${SITE_URL}/offre?id=${order.id}`;
+  return {
     mode: "payment",
     locale: "fr",
     customer_email: order.email,
     client_reference_id: order.id,
-    success_url: `${SITE_URL}/merci?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${SITE_URL}/offre?id=${order.id}`,
-    metadata: checkoutMetadata(order),
+    success_url: success,
+    cancel_url: cancel,
+    payment_method_types: CHECKOUT_PAYMENT_METHODS,
+    metadata: {
+      ...checkoutMetadata(order),
+      product_kind: kind,
+    },
     line_items: items.map((item) => ({
       quantity: 1,
       price_data: {
@@ -39,9 +56,16 @@ export async function createCheckoutSession(order: Order): Promise<Stripe.Checko
         unit_amount: item.amountCents,
         product_data: {
           name: item.name,
-          description: `${BRAND.name} — commande personnalisée`,
+          description:
+            kind === "voucher"
+              ? `${BRAND.name} — bon cadeau utilisable après le 21 décembre`
+              : `${BRAND.name} — commande personnalisée`,
         },
       },
     })),
-  });
+  };
+}
+
+export async function createCheckoutSession(order: Order): Promise<Stripe.Checkout.Session> {
+  return getStripe().checkout.sessions.create(checkoutSessionParams(order));
 }

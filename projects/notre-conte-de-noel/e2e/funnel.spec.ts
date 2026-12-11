@@ -29,8 +29,8 @@ async function maybeAppearance(page: Page, step: "apparence-1" | "apparence-2", 
   const after = page.getByTestId(`step-${then}`);
   await expect(appearance.or(after)).toBeVisible();
   if (await appearance.isVisible()) {
-    await page.getByTestId("input-hair").fill("bruns");
-    await page.getByPlaceholder("Yeux").fill("verts");
+    await page.getByTestId("chip-Bruns").click();
+    await page.getByTestId("chip-Verts").click();
     await next(page);
     await expect(after).toBeVisible();
   }
@@ -44,7 +44,7 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await page.getByTestId("cta-primary").first().click();
   await expect(page.getByTestId("step-destinataire")).toBeVisible();
 
-  await chip(page, "Mon / ma partenaire", "occasion");
+  await chip(page, "Mon mari", "occasion");
   await chip(page, "Noël", "duree");
   await chip(page, "1 à 5 ans", "lieu");
   await chip(page, "Au travail", "lieu-detail");
@@ -92,6 +92,8 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await page.getByTestId("upsell-song-no").click();
   await expect(page.getByTestId("step-livre")).toBeVisible({ timeout: 12_000 });
   await page.getByTestId("upsell-book-no").click();
+  await expect(page.getByTestId("step-portraits")).toBeVisible({ timeout: 12_000 });
+  await next(page);
   await expect(page.getByTestId("step-email")).toBeVisible();
   await page.getByTestId("input-email").fill("paul@instatech.fr");
   await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");

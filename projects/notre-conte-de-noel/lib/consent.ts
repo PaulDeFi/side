@@ -20,4 +20,6 @@ export const CONSENT_COPY = {
   rights: "J'ai le droit d'envoyer cette photo (droit à l'image des personnes qui y figurent).",
   previewEmail:
     "Je veux recevoir l'affiche de mon conte à cette adresse. C'est un e-mail lié à ma demande, pas une newsletter.",
+  reminders:
+    "Vous pouvez m'envoyer jusqu'à 4 rappels avant le 21 décembre (3 relances, puis un dernier avant la clôture). Case non cochée : aucun rappel. Lien de désinscription dans chaque message.",
 } as const;

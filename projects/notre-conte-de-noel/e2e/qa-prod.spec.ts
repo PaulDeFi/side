@@ -91,6 +91,40 @@ test("Purchase pixel seulement si la commande est payée", async ({ page, reques
   await expect(page.getByTestId("purchase-event")).toHaveAttribute("data-event-id", id);
 });
 
+test("prod : /api/preview à l'étape e-mail ne doit pas renvoyer d'erreur", async ({ page, request }) => {
+  const preview = await request.post("/api/preview", {
+    data: {
+      draft: {
+        ...EMPTY_DRAFT,
+        email: "paul@instatech.fr",
+        emailConfirm: "paul@instatech.fr",
+        previewOptIn: true,
+        recipientFirstName: "Léa",
+        buyerFirstName: "Paul",
+      },
+    },
+  });
+  expect(preview.ok(), `preview ${preview.status()} ${await preview.text()}`).toBeTruthy();
+  const body = (await preview.json()) as { id?: string; error?: string };
+  expect(body.error).toBeFalsy();
+  expect(body.id).toBeTruthy();
+
+  await page.goto("/creer");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await page.getByTestId("chip-Mon mari").click();
+  await page.goto("/questions/email");
+  await page.getByTestId("input-email").fill("paul@instatech.fr");
+  await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");
+  await page.getByTestId("consent-preview-email").check();
+  const failed: number[] = [];
+  page.on("response", (res) => {
+    if (res.url().includes("/api/preview") && !res.ok()) failed.push(res.status());
+  });
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("page-apercu").or(page.getByTestId("funnel-error"))).toBeVisible({ timeout: 40_000 });
+  expect(failed, "l'étape e-mail a reçu une erreur /api/preview").toEqual([]);
+});
+
 test("offrir-a-couple : plus de « six minutes », délais 24 h / 24 décembre", async ({ page }) => {
   await page.goto("/offrir-a-couple");
   await expect(page.getByText("six minutes")).toHaveCount(0);

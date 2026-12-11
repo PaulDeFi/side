@@ -1,4 +1,5 @@
 import { createOrderInput, saveOrder } from "@/lib/orders";
+import { generateStoryPreview } from "@/lib/chapters";
 import { previewEmail, sendMail } from "@/lib/email";
 import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
 import { readRequestJson, withJson } from "@/lib/http";
@@ -38,14 +39,16 @@ export const POST = withJson(async (request: Request) => {
 
   const previewSvg = buildPosterSvg(draft);
   const poster = await composePreviewPoster({ draft, svg: previewSvg, ip });
+  const storyPreview = await generateStoryPreview(draft);
 
   const order = createOrderInput({
     email: draft.email,
     draft,
-    extras: draft.extras,
+    extras: { song: false, book: false, letter: false, extraPerson: Boolean(draft.extraKids), express: false },
     utm: normalizeUtm({ ...EMPTY_UTM, ...body.utm }),
     previewSvg,
     previewImageUrl: poster.path ? posterPublicUrl(poster.path) : undefined,
+    storyPreview,
     clientIp: ip,
     userAgent: request.headers.get("user-agent") || undefined,
   });

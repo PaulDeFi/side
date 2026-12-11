@@ -81,6 +81,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   les grands-parents
                 </Link>
               </li>
+              <li>
+                <Link className="inline-flex min-h-[44px] items-center" href="/offrir">
+                  offrir sans spoiler
+                </Link>
+              </li>
             </ul>
           </div>
           <div>

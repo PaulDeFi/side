@@ -19,7 +19,7 @@ test("1. l'étape photo envoie le fichier et affiche photo-stored", async ({ pag
 
   await page.goto("/creer");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
-  await page.getByTestId("chip-Mon / ma partenaire").click();
+  await page.getByTestId("chip-Mon mari").click();
   await expect(page.getByTestId("step-occasion")).toBeVisible();
   await page.goto("/questions/photo");
   await page.getByTestId("input-photo").setInputFiles({
@@ -46,6 +46,10 @@ test("3. enfant : pas de « depuis combien de temps » ni « au travail »", asy
   await expect(page.getByText("Quel âge a l'enfant ?")).toBeVisible();
   await expect(page.getByText("Depuis combien de temps ?")).toHaveCount(0);
   await page.getByTestId("chip-4 à 6 ans").click();
+  await expect(page.getByTestId("step-univers")).toBeVisible();
+  await page.getByTestId("chip-Étoiles").click();
+  await expect(page.getByTestId("step-doudou")).toBeVisible();
+  await page.getByTestId("chip-Doudou").click();
   await expect(page.getByTestId("step-lieu")).toBeVisible();
   await expect(page.getByTestId("chip-À la maison")).toBeVisible();
   await expect(page.getByTestId("chip-Au travail")).toHaveCount(0);
@@ -74,9 +78,11 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await expect(page.getByText(/22 et 23 décembre/).first()).toBeVisible();
   await page.goto("/creer");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
-  await page.getByTestId("chip-Mon / ma partenaire").click();
+  await page.getByTestId("chip-Mon mari").click();
   await page.goto("/questions/livre");
   await page.getByTestId("upsell-book-no").click();
+  await expect(page.getByTestId("step-portraits")).toBeVisible();
+  await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("step-email")).toBeVisible();
   await page.getByTestId("input-email").fill("paul@instatech.fr");
   await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");
@@ -86,8 +92,10 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await expect(page.getByTestId("poster-watermark")).toHaveText("Aperçu");
   await page.getByTestId("cta-primary").click();
   await expect(page.getByTestId("offer-calendar")).toContainText("21 décembre");
-  await expect(page.getByTestId("extra-express")).toBeDisabled();
-  await expect(page.getByText(/Express uniquement les 22 décembre et 23 décembre/)).toBeVisible();
+  await expect(page.getByTestId("extra-express")).toBeEnabled();
+  await expect(page.getByText(/Disponible les 22 décembre et 23 décembre/)).toBeVisible();
+  await expect(page.getByTestId("extra-song")).not.toBeChecked();
+  await expect(page.getByTestId("extra-book")).not.toBeChecked();
 });
 
 test("hero : démo IA, autoplay muet, bouton pour le son", async ({ page }) => {

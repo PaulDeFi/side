@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeTotalCents, DURATIONS, euros, lineItems } from "./pricing.ts";
+import { computeTotalCents, DURATIONS, EXTRAS, VOUCHER, euros, lineItems } from "./pricing.ts";
 
 test("les trois durées correspondent au plan FR TTC", () => {
   assert.equal(DURATIONS["90"].priceCents, 3990);
   assert.equal(DURATIONS["120"].priceCents, 4990);
   assert.equal(DURATIONS["180"].priceCents, 5990);
+  assert.equal(DURATIONS.pack.priceCents, 7990);
 });
 
 test("aucun prix n'est un ancrage barré : le total est la somme réelle", () => {
@@ -14,8 +15,17 @@ test("aucun prix n'est un ancrage barré : le total est la somme réelle", () =>
   assert.match(euros(total), /82,70/);
 });
 
+test("enfant supplémentaire : 4,90 € par enfant", () => {
+  assert.equal(EXTRAS.extraPerson.priceCents, 490);
+  assert.equal(computeTotalCents("180", { extraPerson: true }, 2), 5990 + 490 * 2);
+});
+
 test("les line items Stripe reprennent les libellés français", () => {
   const items = lineItems("90", { letter: true });
   assert.equal(items[0].name, "Conte animé 1 min 30");
   assert.equal(items[1]?.name, "Lettre lue par la narratrice");
+});
+
+test("bon cadeau dédié", () => {
+  assert.equal(VOUCHER.priceCents, 5990);
 });
