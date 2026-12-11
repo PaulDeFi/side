@@ -187,7 +187,7 @@ export function OfferForm({
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">
-        Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte, PayPal ou Klarna sur la page Stripe.
+        Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte ou Klarna sur la page Stripe (PayPal dès qu’il est activé sur le compte).
       </p>
       {!standardOk && !expressOk ? (
         <p className="text-sm text-primary">Les commandes sont closes depuis le {ORDER_DEADLINE.label}.</p>

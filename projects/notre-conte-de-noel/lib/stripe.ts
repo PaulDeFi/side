@@ -21,13 +21,12 @@ export async function sessionIsPaid(sessionId: string): Promise<boolean> {
   }
 }
 
-/** PayPal et Klarna : activés ici. Le Dashboard Stripe doit aussi les autoriser. */
-export const CHECKOUT_PAYMENT_METHODS: Stripe.Checkout.SessionCreateParams.PaymentMethodType[] = [
-  "card",
-  "paypal",
-  "klarna",
-];
-
+/**
+ * Checkout n'accepte pas `automatic_payment_methods` (c'est un champ PaymentIntent).
+ * Sans `payment_method_types`, Stripe affiche les moyens du Dashboard (carte, Klarna,
+ * PayPal dès qu'il est activé). Les forcer ici ferait échouer la session si l'un
+ * d'eux n'est pas actif sur le compte.
+ */
 export function checkoutSessionParams(order: Order): Stripe.Checkout.SessionCreateParams {
   const kind: ProductKind = order.productKind || "film";
   const items = kind === "voucher" ? voucherLineItem() : lineItems(order.duration, order.extras, order.draft.extraKids);
@@ -40,11 +39,11 @@ export function checkoutSessionParams(order: Order): Stripe.Checkout.SessionCrea
   return {
     mode: "payment",
     locale: "fr",
+    currency: "eur",
     customer_email: order.email,
     client_reference_id: order.id,
     success_url: success,
     cancel_url: cancel,
-    payment_method_types: CHECKOUT_PAYMENT_METHODS,
     metadata: {
       ...checkoutMetadata(order),
       product_kind: kind,
