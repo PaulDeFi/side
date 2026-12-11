@@ -1,0 +1,53 @@
+name: smoke-prod
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: smoke-prod
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke production
+    if: ${{ vars.SITE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/notre-conte-de-noel
+    env:
+      CI: true
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: projects/notre-conte-de-noel/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+
+      - name: Smoke (pas de paiement)
+        run: npm run test:e2e:smoke
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notre-conte-smoke-reports
+          path: |
+            projects/notre-conte-de-noel/test-results
+            projects/notre-conte-de-noel/playwright-report
+          if-no-files-found: ignore

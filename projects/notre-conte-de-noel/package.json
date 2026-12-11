@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test lib/pricing.test.ts lib/funnel.test.ts lib/utm.test.ts lib/preview.test.ts lib/pipeline.test.ts lib/legal.test.ts lib/orders.test.ts lib/consent.test.ts",
     "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test e2e/smoke.spec.ts",
+    "lighthouse": "node scripts/lighthouse-mobile.mjs",
     "fulfill": "node --experimental-strip-types scripts/fulfill.ts"
   },
   "dependencies": {
@@ -25,8 +27,11 @@
     "@types/node": "24.10.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
+    "lighthouse": "^13.8.0",
+    "playwright-core": "^1.66.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }

@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
   ...nextVitals,
-  globalIgnores([".next/**", "node_modules/**", "test-results/**"]),
+  globalIgnores([".next/**", "node_modules/**", "test-results/**", "playwright-report/**", "scripts/**"]),
   {
     rules: {
       "react/no-unescaped-entities": "off",

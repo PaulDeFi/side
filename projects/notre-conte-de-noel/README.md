@@ -48,10 +48,11 @@ Ne pas merger à l'aveugle : relire, remplir les `[À COMPLÉTER]` des pages lé
 | `NEXT_PUBLIC_META_PIXEL_ID` + `META_CAPI_TOKEN` | Events Manager, CAPI | oui pour les pubs |
 | `FAL_KEY`, `ELEVENLABS_API_KEY`, `ANTHROPIC_API_KEY` | pipeline film | non pour ouvrir le tunnel ; oui avant de livrer un vrai film |
 
-5. Stripe : KYC, TVA/micro-entreprise, moyen de paiement FR, **mode live** seulement après un paiement test 0,50 € remboursé.
-6. Meta : Pixel + CAPI, événement Purchase, domaine vérifié, créas dans `ads/`.
-7. Relire CGV / mentions / confidentialité (médiateur, SIRET, adresse).
-8. `/admin` : mot de passe. QA humaine obligatoire avant « Livrer ».
+5. GitHub → Settings → Variables : `SITE_URL=https://www.instatech.fr` pour activer le smoke horaire (désactivé tant que la variable est vide).
+6. Stripe : KYC, TVA/micro-entreprise, moyen de paiement FR, **mode live** seulement après un paiement test 0,50 € remboursé.
+7. Meta : Pixel + CAPI, événement Purchase, domaine vérifié, créas dans `ads/`.
+8. Relire CGV / mentions / confidentialité (médiateur, SIRET, adresse).
+9. `/admin` : mot de passe. QA humaine obligatoire avant « Livrer ».
 
 ## Coût IA par film (ordre de grandeur, models.md 11/12)
 
@@ -60,6 +61,7 @@ Ne pas merger à l'aveugle : relire, remplir les `[À COMPLÉTER]` des pages lé
 ## Scripts
 
 - `npm test` — unitaires
-- `npm run test:e2e` — Playwright mobile (SE, 14, Pixel)
+- `npm run test:e2e` — Playwright mobile (SE, 14, Pixel) + Lighthouse accueil. Sans `STRIPE_SECRET_KEY`, le checkout est mocké.
+- `npm run test:e2e:smoke` — smoke contre `SITE_URL` (pas de paiement). Le workflow horaire ne part que si la variable GitHub `SITE_URL` est définie.
 - `npm run typecheck` / `npm run lint` / `npm run build`
 - `npm run fulfill` — squelette pipeline (`list` / `scenario <id>` / `render <id>`)

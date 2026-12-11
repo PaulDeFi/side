@@ -1,0 +1,67 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  notre-conte-de-noel:
+    name: Notre Conte de Noël
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/notre-conte-de-noel
+    env:
+      CI: true
+      ADMIN_PASSWORD: test-admin
+      ADMIN_SESSION_SECRET: ci-admin-session-secret-not-production
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: projects/notre-conte-de-noel/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Chrome for Playwright and Lighthouse
+        run: npx playwright install --with-deps chrome
+
+      - name: E2E mobile + Lighthouse
+        run: npm run test:e2e
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notre-conte-ci-reports
+          path: |
+            projects/notre-conte-de-noel/test-results
+            projects/notre-conte-de-noel/playwright-report
+          if-no-files-found: ignore
