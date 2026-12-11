@@ -88,7 +88,9 @@ export function FunnelWizard({
   const [photoName, setPhotoName] = useState("");
   const [custom, setCustom] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
+  const turnstileBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const loaded = loadDraft();
@@ -112,6 +114,30 @@ export function FunnelWizard({
   useEffect(() => {
     setCustom(false);
     setError(null);
+  }, [step]);
+
+  useEffect(() => {
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    if (!siteKey || step !== "email") return;
+    const key: string = siteKey;
+    type TurnstileApi = { render: (el: HTMLElement, opts: { sitekey: string; callback: (t: string) => void }) => void };
+    const win = window as Window & { turnstile?: TurnstileApi };
+    function mount() {
+      if (!turnstileBox.current || !win.turnstile) return;
+      win.turnstile.render(turnstileBox.current, {
+        sitekey: key,
+        callback: (token) => setTurnstileToken(token),
+      });
+    }
+    if (win.turnstile) {
+      mount();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = mount;
+    document.head.appendChild(script);
   }, [step]);
 
   useEffect(() => {
@@ -185,7 +211,7 @@ export function FunnelWizard({
       const res = await fetch("/api/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draft, utm }),
+        body: JSON.stringify({ draft, utm, turnstileToken }),
       });
       const json = (await res.json()) as { id?: string; error?: string };
       if (!res.ok || !json.id) throw new Error(json.error || "Impossible de créer l'affiche.");
@@ -675,6 +701,9 @@ export function FunnelWizard({
               />
               <span>{CONSENT_COPY.previewEmail}</span>
             </label>
+            {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+              <div ref={turnstileBox} className="mt-2" data-testid="turnstile" />
+            ) : null}
           </fieldset>
         )}
       </div>
