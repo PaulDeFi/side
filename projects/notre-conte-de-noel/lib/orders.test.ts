@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EMPTY_DRAFT } from "./funnel.ts";
-import { createOrderInput, getOrder, isOrderId, orderIsPaid } from "./orders.ts";
+import { createOrderInput, getOrder, giftCardPath, isOrderId, orderIsPaid, tokenEquals } from "./orders.ts";
 
 test("une commande d'aperçu n'est pas un achat", () => {
   const order = createOrderInput({
@@ -48,4 +48,19 @@ test("un id qui n'est pas un UUID est rejeté avant toute lecture", async () => 
   assert.equal(isOrderId(order.id), true);
   assert.equal(await getOrder("pas-un-vrai-id"), null);
   assert.equal(await getOrder("not-a-uuid"), null);
+});
+
+test("tokenEquals compare en temps constant et refuse l'absence", () => {
+  const order = createOrderInput({
+    email: "a@b.fr",
+    draft: EMPTY_DRAFT,
+    previewSvg: "<svg />",
+  });
+  assert.equal(tokenEquals(order.customerToken, order.customerToken), true);
+  assert.equal(tokenEquals(undefined, order.customerToken), false);
+  assert.equal(tokenEquals("", order.customerToken), false);
+  assert.equal(tokenEquals("pas-le-bon", order.customerToken), false);
+  assert.equal(tokenEquals(order.id, order.customerToken), false);
+  assert.ok(giftCardPath(order).includes(`id=${order.id}`));
+  assert.ok(giftCardPath(order).includes(`token=${order.customerToken}`));
 });

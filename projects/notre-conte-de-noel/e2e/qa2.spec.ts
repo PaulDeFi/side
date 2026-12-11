@@ -115,12 +115,10 @@ test("P2 : désinscription GET ne mute pas, QR sans jeton client, headers, iPhon
   await expect(page.getByTestId("unsub-done")).toHaveCount(0);
   await expect(page.getByTestId("unsub-confirm")).toHaveCount(0);
 
-  await page.goto(`/carte-cadeau?id=${id}`);
-  await expect(page.getByTestId("gift-url")).toContainText("/offrir/surprise?t=");
-  await expect(page.getByTestId("gift-url")).not.toContainText("token=");
-  await expect(page.getByTestId("gift-url")).not.toContainText("code=");
-  const giftUrl = await page.getByTestId("gift-url").innerText();
-  expect(giftUrl).not.toContain(id);
+  const giftNaked = await page.goto(`/carte-cadeau?id=${id}`);
+  expect(giftNaked?.status() ?? 0).toBe(404);
+  await expect(page.getByTestId("order-missing")).toBeVisible();
+  await expect(page.getByTestId("page-gift-card")).toHaveCount(0);
 
   await page.goto(`/apercu?id=commande-absente`);
   await expect(page.getByTestId("order-missing")).toBeVisible();

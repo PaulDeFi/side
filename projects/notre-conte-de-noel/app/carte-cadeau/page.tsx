@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { surprisePath } from "@/lib/film-access";
-import { getOrder, orderIsPaid } from "@/lib/orders";
+import { getOrder, orderIsPaid, tokenEquals } from "@/lib/orders";
 import { qrSvg } from "@/lib/qr";
 import { euros } from "@/lib/pricing";
 
@@ -19,7 +19,7 @@ export default async function Page({
   const { id, token } = await searchParams;
   if (!id) notFound();
   const order = await getOrder(id);
-  if (!order || (token && token !== order.customerToken)) notFound();
+  if (!order || !tokenEquals(token, order.customerToken)) notFound();
   const url = `${SITE_URL}${surprisePath(order.id)}`;
   const svg = qrSvg(url);
   return (

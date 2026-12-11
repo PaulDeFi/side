@@ -20,7 +20,7 @@ export function OrderMissing() {
         <Link className="inline-flex min-h-[44px] items-center underline" href="/">
           Retour à l'accueil
         </Link>
-        <Link className="inline-flex min-h-[44px] items-center underline" href="/aide">
+        <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href="/aide">
           Aide
         </Link>
       </p>
