@@ -97,10 +97,13 @@ Cause : un script écrit pour être **lu** (phrases longues, passé simple, 223 
 - Prénoms : graphie exacte, plus un alias phonétique (`phoneticAliases`, ex. « Maé-lisse ») si la transcription de contrôle ne retrouve pas le prénom. Contrôler par transcription après la synthèse.
 - Rythme visé : environ 130–145 mots/min (Joshua FR : 140 ; US : 121 ; le code compte 2,5 mots/s), environ 0,7 s de pause entre les phrases (Joshua : 12 pauses > 0,5 s, moyenne 0,7 s), ralentir sur la dernière phrase.
 - Générer en mp3 puis convertir en 48 kHz.
+- **Contrôle de prononciation** : ElevenLabs STT scribe_v1 (≈ 0,006 $ par film). faster-whisper « small » donne de fausses alertes sur les prénoms : ne pas s'y fier seul.
+- Mesurer la durée de chaque mp3 **avant** de figer les durées de plans : plan ≥ voix + 1 s (sinon il faut décaler la ligne suivante).
 
 À ne pas faire :
 - Ne pas envoyer tout le script en une seule requête avec les réglages par défaut de l'API.
 - Ne pas utiliser `eleven_flash_v2_5` pour le film final (expressivité plus faible, aperçus seulement). `eleven_multilingual_v2` est stable mais n'a pas de balises d'émotion.
+- Ne pas poser un prénom seul entre deux points (« Un inconnu passe. Mehdi. » est entendu « mais dit »). Le mettre dans une phrase.
 - Ne pas mettre de balise `[sighs]` : le code la remplace par `[excited]` (raison non documentée dans mes sources).
 - Ne pas laisser la voix lire un texte écrit sans respirations ni mise en scène : c'est la cause principale du ressenti « robotique ».
 
@@ -115,9 +118,9 @@ Cause : un script écrit pour être **lu** (phrases longues, passé simple, 223 
 **Seuils du garde-fou qualité (`quality.ts`)** : variation de hauteur < 3,0 demi-tons = film refusé ; entre 3,0 et 4,9 = avertissement, **écoute humaine obligatoire** ; ≥ 4,9 = niveau Joshua. Tristan mesure 4,46 sur notre test v3, donc en zone d'avertissement : l'oreille décide. Attention : le code du site mesure l'étendue p10–p90, notre script local `qa_gate.py` l'écart-type, avec les mêmes seuils. Ces deux mesures ne sont pas équivalentes, à harmoniser. Ce n'est qu'un indicateur de monotonie, pas un jugement de naturel.
 
 ## 5. Les images et les clips
-1. **Fiche personnages** à partir de la photo (modèle image `fal-ai/nano-banana-pro/edit`, 2K, 16:9, ≈ 0,15 $ l'image). Le prompt commence par « IDENTITY IS THE TOP PRIORITY » et décrit visage, mâchoire, nez, yeux, sourcils, barbe, teint, coiffure, âge. Style : Pixar léger, yeux agrandis de 10–15 % au plus, **sans embellir**. Générer 3 candidats, comparer à la photo (planche `ressemblance.jpg`), garder le plus ressemblant et le faire valider.
-2. **Une image clé par plan** à partir de la fiche validée plus la photo réelle. Même rendu que la fiche. Régénérer seulement les plans ratés (variante « b »).
-3. **Un clip par plan**, depuis l'image clé (image→vidéo, `generate_audio: false`, durée du plan + 0,5 s). Prompt de clip : 3D Pixar, mouvement doux, « same face, hair, glasses and outfit », bouche fermée ou sourire, « no morphing, no new characters, no text, no letters, no logo ». **Pas de prénom** dans le prompt vidéo (favorise le texte à l'écran).
+1. **Fiche personnages** à partir de la photo (modèle image `fal-ai/nano-banana-pro/edit`, 2K, 16:9, ≈ 0,15 $ l'image). Le prompt commence par « IDENTITY IS THE TOP PRIORITY » et décrit visage, mâchoire, nez, yeux, sourcils, barbe, teint, coiffure, âge. Style : Pixar léger, yeux agrandis de 10–15 % au plus, **sans embellir**. Générer 3 candidats, comparer à la photo (planche `ressemblance.jpg`), garder le plus ressemblant et le faire valider. Le plus ressemblant est en général **la photo refaite en 3D, même pose et même lumière** ; une planche de face perd la ressemblance. Pour les plans d'hiver, ajouter une 2e fiche « tenues d'hiver » comme référence, plus les recadrages des deux visages.
+2. **Une image clé par plan** à partir de la fiche validée plus la photo réelle. Même rendu que la fiche. Régénérer seulement les plans ratés (variante « b »). Vérifier que l'image montre **le geste de sa ligne** (« il s'accroupit » ≠ assis sur les marches).
+3. **Un clip par plan**, depuis l'image clé (image→vidéo, `generate_audio: false`, durée du plan + 0,5 s). Prompt de clip : 3D Pixar, mouvement doux, « same face, hair, glasses and outfit », bouche fermée ou sourire, « no morphing, no new characters, no text, no letters, no logo ». **Pas de prénom** dans le prompt vidéo (favorise le texte à l'écran). Contrôler la **dernière seconde** de chaque clip : sur les plans d'action, HappyWan dérape souvent après 4–5 s (personnage qui se retourne) ; demander 5 s plutôt que 8, car un clip coupé puis ralenti à 0,66 se voit.
 4. **Modèles** (site, `providers.ts`) : **Seedance 2.0** (`bytedance/seedance-2.0/image-to-video`, 0,3034 $/s en 720p) pour les plans « héros » : accroche, tendresse, climax. **HappyWan** (`alibaba/happy-wan/image-to-video`, 0,10 $/s) pour les autres plans : larges, ambiance. Repli : une reprise, puis HappyWan. Variables : `VIDEO_MODEL`, `VIDEO_BASE_MODEL`, `VIDEO_HERO_PLANS`. Les films test v1 à v5 ont été faits en Seedance v1 pro fast (id retiré côté fal depuis).
 5. **Résolution** : génération en 720p, **sortie 1920×1080**, 24 i/s (mise à l'échelle lanczos au montage). Seedance 1080p coûte 0,682 $/s, soit plus du double.
 6. **Réutiliser les clips** : une nouvelle voix, un nouveau script ou un nouveau montage ne demande pas de nouveaux clips. Les films v2 à v4 ont réutilisé les clips de la v1 pour 0 $ côté fal.
@@ -132,10 +135,11 @@ Cause : un script écrit pour être **lu** (phrases longues, passé simple, 223 
 5. **Carte finale** : dernière image floutée et assombrie, « Pour X. / Avec amour, Y. / Joyeux Noël », 6,5 s.
 6. **Musique** : tapis sous la voix, plus fort pendant le titre et la reprise, **ducking** par sidechain, bouclage avec fondus d'entrée et de sortie et **crossfade** (une boucle franche est signalée comme défaut), fondu de 3 s à la fin. Bruitages discrets (cloches, ambiance de fête, boules de neige, feu, boule à neige). Test v3 : musique et bruitages ElevenLabs. **Droits** : ne livrer que de la musique à licence archivée (bibliothèque libre avec fiche de licence, ou ElevenLabs Music si Paul a confirmé les droits « film » : l'audit les a notés réglés, option `ELEVENLABS_MUSIC=1`).
 7. **Loudness** : `loudnorm` en **deux passes**, cible **−16 LUFS** (tolérance ±1,5), true peak ≤ −1,5 dBTP (contrôle ≤ −1), LRA ≤ 12. Joshua : −16,3 LUFS, LRA 6,6. Nos films test sortent à −15,5 / −15,7. (Une ancienne grille QA disait −14 ; elle a été alignée sur −16 pour les films.)
-8. Export : MP4 H.264, `yuv420p`, CRF 18, **AAC 48 kHz stéréo**, `+faststart`, 1920×1080, 24 i/s. Garder le master 1080p et une version web plus légère.
+8. **Hôte** : la box suffit (ffmpeg, ≈ 2 min pour 91 s en 1080p). Le Mac mini de Paul demande une approbation par commande tant que Réglages → Bot → Exécution sur l'ordinateur local n'est pas sur « Toujours autoriser » : une règle Allow ne suffit pas.
+9. Export : MP4 H.264, `yuv420p`, CRF 18, **AAC 48 kHz stéréo**, `+faststart`, 1920×1080, 24 i/s. Garder le master 1080p (≈ 80 Mo) et livrer une version web (CRF 24, ≈ 35 Mo).
 
 ## 7. Coût et plafonds
-- **Estimation pour 90 s** (audit, 16 plans) : images clés ≈ 2,4 $ + vidéo ≈ 18 $ (7 plans héros Seedance 2.0 × 6 s + 9 plans HappyWan × 6 s) + voix ≈ 0,25 $ ≈ **21 $ (≈ 19 €)**, pour un prix de vente de 39,90 € TTC (33,25 € HT). Tout en Seedance 2.0 : environ 29 $ de vidéo, **pas tenable** à ce prix. Hypothèse à confirmer par un vrai rendu : aucune facture réelle de ce pipeline complet n'existe encore.
+- **Estimation pour 90 s** (audit, 16 plans) : images clés ≈ 2,4 $ + vidéo ≈ 18 $ (7 plans héros Seedance 2.0 × 6 s + 9 plans HappyWan × 6 s) + voix ≈ 0,25 $ ≈ **21 $ (≈ 19 €)**, pour un prix de vente de 39,90 € TTC (33,25 € HT). Tout en Seedance 2.0 : environ 29 $ de vidéo, **pas tenable** à ce prix. **Premier rendu complet mesuré** (test Inès & Mehdi, 91 s, 5 plans Seedance = 36 s, 8 plans HappyWan = 61 s) : **20,87 $** estimés (script Anthropic 0,60 · fiche + 17 images clés 3,00 · Seedance 10,92 · HappyWan 6,10 · voix 0,25), soit ≈ 18,8 €, **56 % du prix HT**. Seedance = la moitié du coût : viser **3 plans héros** (≈ −4 $). Le script a demandé 12 appels Anthropic à cause du validateur (nombre de mots).
 - **Plafonds du code** : `VIDEO_BUDGET_USD` (25 par défaut sur main, 30 dans le patch #33), le rendu s'arrête avant de le dépasser ; max 3 reprises par plan ; prix lus à la seconde et au caractère (`ELEVENLABS_USD_PER_1K_CHARS` 0,22). Film test : plafond dur de 8 $ (journal `costs.md`).
 - **Pour garder le coût bas** : valider scripts, voix et images clés **avant** de payer la vidéo ; réutiliser les clips ; refaire seulement la voix (≈ 1 400 caractères pour une version complète, quelques centimes) ; limiter les plans Seedance aux plans héros ; ne régénérer que les plans en défaut.
 - Tenir un journal des coûts (`costs.md`) avec le modèle, la quantité et le total cumulé ; arrêter avant le plafond.
@@ -153,13 +157,13 @@ Chaque point [B] est bloquant. Un humain regarde et écoute **100 %** des films,
 - [B] Loudness −16 LUFS ±1,5, true peak ≤ −1 dBTP, aucun trou de silence > 1,5 s, pas d'écran noir ni d'image figée en cours de film.
 - Voix : naturelle, pas de mot avalé, hauteur ≥ 4,9 demi-tons ou validée à l'oreille.
 - Script : 120–140 mots, aucun mot interdit, au moins 4 faits réels utilisés, détails inventés listés et acceptés par le client, prénoms dans les 2 premières lignes, chute adressée + « Joyeux Noël », neige et autres éléments cités seulement quand ils sont à l'image.
-- Cartes : titre avec prénoms, carte finale « Pour X. Avec amour, Y. Joyeux Noël », mention « Film généré par IA » (la grille QA l'exige ; son emplacement n'est pas fixé dans mes sources).
+- Cartes : titre avec prénoms, carte finale « Pour X. Avec amour, Y. Joyeux Noël », mention « Film généré par IA » (petite ligne en bas de la carte finale : « Film d'animation généré par IA · usage privé »).
 - Rapport qualité enregistré sur la commande : le code **refuse la livraison sans rapport** (`ALLOW_UNCHECKED_DELIVERY=1` est une dérogation manuelle).
 - Score de la grille QA films : ≥ 24/28, aucun 0 (détail dans `noel-qa/films.md`).
 - Délai promis au client : film sous 24 h, avec une retouche.
 
 ## 9. Ce que je ne sais pas / à valider
-- Le coût réel d'un film complet en Seedance 2.0 + HappyWan : seulement estimé.
+- Le coût **facturé** d'un film : seulement estimé (≈ 21 $), l'usage fal et ElevenLabs n'est pas lisible avec nos clés.
 - Le futur hôte de rendu (le montage ne tourne pas sur Vercel) : non décidé.
 - Les réglages par type de plan (`PLAN_VOICE`) sont des valeurs de départ jamais validées à l'écoute.
 - Les faits réels d'un client réel n'ont jamais encore alimenté un film complet : tous les films test ont des détails inventés.
