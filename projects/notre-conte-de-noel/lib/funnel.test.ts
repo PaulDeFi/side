@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   chipId,
   chipImageSrc,
+  contextKeys,
   neededContextVariants,
   resolveFunnelImageSrc,
 } from "./chip-id.ts";
@@ -244,18 +245,51 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
     resolveFunnelImageSrc("lieu-detail", "autre", { label: "Autre" }),
     "/funnel/shared/autre.webp",
   );
+  assert.deepEqual(contextKeys({ context: "enfants", tone: "enfant" }), ["enfants", "enfant"]);
+  assert.deepEqual(contextKeys({ context: "maman", tone: "parent" }), ["maman", "parent"]);
+  assert.deepEqual(contextKeys({ context: "grands-parents", tone: "grands-parents" }), ["grands-parents"]);
+  assert.deepEqual(contextKeys({ context: "mari", tone: "couple" }), ["mari"]);
   assert.equal(
     resolveFunnelImageSrc("histoire-detail", "son-rire", {
       label: "Son rire",
       tone: "enfant",
       context: "enfants",
     }),
+    "/funnel/histoire-detail/son-rire--enfant.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("histoire-detail", "son-regard", {
+      label: "Son regard",
+      tone: "parent",
+      context: "maman",
+    }),
+    "/funnel/histoire-detail/son-regard--parent.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("histoire-detail", "imprevu", {
+      label: "Un imprévu",
+      tone: "grands-parents",
+      context: "grands-parents",
+    }),
+    "/funnel/histoire-detail/imprevu--grands-parents.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("present-detail", "soirees-jeux", {
+      label: "Soirées jeux",
+      tone: "enfant",
+      context: "petit-enfant",
+    }),
+    "/funnel/present-detail/soirees-jeux--enfant.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("histoire-detail", "son-rire", {
+      label: "Son rire",
+      tone: "couple",
+      context: "mari",
+    }),
     "/funnel/histoire-detail/son-rire.webp",
   );
-  const variants = neededContextVariants();
-  assert.ok(variants.some((row) => row.file === "histoire-detail/son-rire--enfant.webp"));
-  assert.ok(variants.some((row) => row.file === "present-detail/soirees-jeux--parent.webp"));
-  assert.equal(variants.length, 12);
+  assert.equal(neededContextVariants().length, 0);
 });
 
 test("apparence et animaux : taches de rousseur, chiens et chats séparés", () => {
