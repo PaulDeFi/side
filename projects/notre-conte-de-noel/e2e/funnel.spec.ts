@@ -48,20 +48,19 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "Noël", "duree");
   await chip(page, "1 à 5 ans", "lieu");
   await chip(page, "Au travail", "lieu-detail");
-  await page.getByTestId("input-lieu-detail").fill("Open space trop chaud");
-  await next(page);
-  await expect(page.getByTestId("step-histoire")).toBeVisible();
+  await expect(page.getByTestId("chips-lieu-detail")).toBeVisible();
+  await expect(page.getByTestId("chip-Un open space")).toHaveAttribute("data-option", "un-open-space");
+  await expect(
+    page.getByTestId("chip-img-un-open-space").or(page.getByTestId("chip-fallback-un-open-space")),
+  ).toBeVisible();
+  await chip(page, "Un open space", "histoire");
   await chip(page, "Un regard", "histoire-detail");
-  await page.getByTestId("input-histoire-detail").fill("Un café trop long");
-  await next(page);
-  await expect(page.getByTestId("step-rire")).toBeVisible();
+  await chip(page, "Une phrase", "rire");
   await chip(page, "Un cadeau raté", "rire-detail");
-  await page.getByTestId("input-rire-detail").fill("Un pull deux tailles au-dessus");
-  await next(page);
-  await expect(page.getByTestId("step-present")).toBeVisible();
+  await expect(page.getByTestId("chip-Autre")).toBeVisible();
+  await chip(page, "Nous deux", "present");
   await chip(page, "On se taquine", "present-detail");
-  await page.getByTestId("input-present-detail").fill("Le café du dimanche");
-  await next(page);
+  await chip(page, "Le café du dimanche", "sentiment");
   await expect(page.getByTestId("step-sentiment")).toBeVisible();
   await chip(page, "Aimé(e)", "photo");
 

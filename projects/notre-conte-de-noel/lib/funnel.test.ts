@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { chipId, chipImageSrc } from "./chip-id.ts";
+import { funnelOptionManifest } from "./funnel-options.ts";
 import {
   EMPTY_DRAFT,
   FUNNEL_STEPS,
@@ -137,4 +140,30 @@ test("e-mail : opt-in d'aperçu non pré-coché", () => {
   };
   assert.match(validateStep("email", draft) ?? "", /affiche/);
   assert.equal(EMPTY_DRAFT.reminderOptIn, false);
+});
+
+test("les précisions sont des vignettes, pas un texte obligatoire", () => {
+  assert.ok(chipsFor("lieu-detail", "mari").includes("Un open space"));
+  assert.ok(chipsFor("rire-detail", "mari").includes("Nous deux"));
+  assert.ok(chipsFor("lieu-detail", "enfants").includes("Sous le sapin"));
+  assert.equal(validateStep("rire-detail", { ...EMPTY_DRAFT, funnyDetail: "Autre" }), null);
+  assert.equal(validateStep("lieu-detail", { ...EMPTY_DRAFT, placeDetail: "Un open space" }), null);
+  assert.match(validateStep("rire-detail", EMPTY_DRAFT) ?? "", /Autre/);
+});
+
+test("chaque option a un fichier /funnel/<étape>/<id>.webp", () => {
+  assert.equal(chipId("Mon mari"), "mari");
+  assert.equal(chipId("Aimé(e)"), "aime");
+  assert.equal(chipId("Nous deux"), "nous-deux");
+  assert.equal(chipImageSrc("rire-detail", "nous-deux"), "/funnel/rire-detail/nous-deux.webp");
+  const rows = funnelOptionManifest();
+  assert.ok(rows.length > 40);
+  assert.ok(rows.some((row) => row.step === "destinataire" && row.option === "mari"));
+  assert.ok(rows.some((row) => row.step === "rire-detail" && row.option === "autre"));
+  const keys = rows.map((row) => `${row.step}/${row.option}`);
+  assert.equal(keys.length, new Set(keys).size);
+  const disk = JSON.parse(readFileSync(new URL("../public/funnel/manifest.json", import.meta.url), "utf8")) as {
+    options: { step: string; option: string; file: string }[];
+  };
+  assert.deepEqual(disk.options, rows);
 });

@@ -56,6 +56,18 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   const totalAfter = Number(afterPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   expect(totalAfter).toBe(totalPhoto);
 
+  await page.goto("/questions/rire-detail");
+  await expect(page.getByTestId("chips-rire-detail")).toBeVisible();
+  await expect(page.locator("textarea")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Autre")).toBeVisible();
+  await page.getByTestId("chip-Autre").click();
+  await expect(page.getByTestId("input-rire-detail")).toBeVisible();
+  await page.getByTestId("input-rire-detail").fill("Le voisin trop pressé");
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-present")).toBeVisible();
+  await page.getByTestId("funnel-back").click();
+  await expect(page.getByTestId("input-rire-detail")).toHaveValue("Le voisin trop pressé");
+
   await page.goto("/questions/chanson");
   await expect(page.getByTestId("upsell-song-yes")).toBeVisible();
   await expect(page.getByTestId("upsell-song-yes")).toHaveClass(/bg-primary/);

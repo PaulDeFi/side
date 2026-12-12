@@ -437,19 +437,19 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "lieu":
       return need(draft.place, "Un lieu, même vague, suffit.");
     case "lieu-detail":
-      return need(draft.placeDetail, "Précisez en quelques mots, ou tapez « je ne sais plus ».");
+      return need(draft.placeDetail, "Choisissez un lieu, ou « Autre ».");
     case "histoire":
       return need(draft.originStory, "Racontez au moins une phrase.");
     case "histoire-detail":
-      return need(draft.originDetail, "Un détail de plus, ou « surprise ».");
+      return need(draft.originDetail, "Choisissez un détail, ou « Autre ».");
     case "rire":
       return need(draft.funnyMemory, "Un souvenir suffit, même tout petit.");
     case "rire-detail":
-      return need(draft.funnyDetail, "Qui, quoi, ou « je ne sais plus ».");
+      return need(draft.funnyDetail, "Choisissez qui était là, ou « Autre ».");
     case "present":
       return need(draft.present, "Une phrase sur aujourd'hui.");
     case "present-detail":
-      return need(draft.presentDetail, "Un geste, un objet, une habitude.");
+      return need(draft.presentDetail, "Choisissez un geste, ou « Autre ».");
     case "sentiment":
       return need(draft.feeling, "Choisissez ce qui doit rester à la fin.");
     case "photo":
@@ -528,9 +528,13 @@ export const CONSENT_STORAGE_KEY = "ncdn-consent";
 const DEFAULT_CHIPS: Partial<Record<FunnelStep, string[]>> = {
   duree: ["Moins d'un an", "1 à 5 ans", "5 à 15 ans", "15 à 30 ans", "Plus de 30 ans"],
   lieu: ["Au travail", "En soirée", "En ligne", "En voyage", "Dans le quartier", "À l'école"],
+  "lieu-detail": ["Un open space", "Un train", "Un café", "Un mariage", "Je ne sais plus"],
   histoire: ["Un regard", "Une aide inattendue", "Un malentendu", "Une fête"],
+  "histoire-detail": ["Une phrase", "Un objet", "Le silence", "La lumière", "Je ne sais plus"],
   rire: ["Quelqu'un de trop nerveux", "Un cadeau raté", "Un voyage de travers", "Une recette"],
+  "rire-detail": ["Nous deux", "Toute la famille", "Les copains", "Un inconnu", "Je ne sais plus"],
   present: ["On se soutient", "On se taquine", "On construit", "On se retrouve"],
+  "present-detail": ["Le café du dimanche", "Un message chaque soir", "Une promenade", "La cuisine ensemble", "Je ne sais plus"],
   sentiment: ["Aimé(e)", "Fier / fière", "Ému(e)", "En sécurité"],
   essentiel: ["Un lieu", "Un objet", "Un animal", "Une phrase", "Surprise"],
   univers: ["Forêt", "Maison magique", "Étoiles", "Animaux", "Neige", "Surprise"],
@@ -541,21 +545,27 @@ const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
   couple: {},
   ami: {
     lieu: ["En soirée", "À l'école", "En voyage", "Dans le quartier", "En ligne"],
+    "lieu-detail": ["Un café", "Une fête", "L'école", "En voyage", "Je ne sais plus"],
     histoire: ["Une blague", "Un voyage", "Une aide inattendue", "Une fête"],
     present: ["On se taquine", "On se soutient", "On se retrouve", "On part ensemble"],
   },
   parent: {
     duree: ["Toujours", "Depuis l'enfance", "Quelques années", "Cette année"],
     lieu: ["À la maison", "Dans la cuisine", "En voyage", "À l'école"],
+    "lieu-detail": ["La cuisine", "Le salon", "Le marché du 24", "À la maison", "Je ne sais plus"],
     histoire: ["Un manteau trop grand", "La radio du 24", "Une lettre jamais envoyée", "Un surnom"],
     present: ["On s'appelle", "On se soutient", "On se taquine", "On se retrouve"],
   },
   enfant: {
     duree: ["1 à 3 ans", "4 à 6 ans", "7 à 10 ans", "11 ans et plus"],
     lieu: ["À la maison", "À l'école", "Chez les grands-parents", "Dans le jardin"],
+    "lieu-detail": ["La cuisine", "La chambre", "Sous le sapin", "Le salon", "Je ne sais plus"],
     histoire: ["Le 24 décembre", "Le doudou", "Les chaussons trop grands", "La fenêtre aux lumières"],
+    "histoire-detail": ["Une phrase", "Un objet", "Le doudou", "Les lumières", "Je ne sais plus"],
     rire: ["Un gâteau volé", "Un mot inventé", "Un déguisement", "Une recette"],
+    "rire-detail": ["Maman et papa", "Les grands-parents", "Un copain", "Le doudou", "Je ne sais plus"],
     present: ["Les pyjamas", "Le doudou", "On se retrouve", "On se taquine"],
+    "present-detail": ["Les pyjamas", "Le doudou", "Le goûter", "L'histoire du soir", "Je ne sais plus"],
     sentiment: ["Aimé", "Fier", "En sécurité", "Émerveillé"],
     essentiel: ["Le doudou", "Une phrase", "Un animal", "Un objet", "Surprise"],
     univers: ["Forêt sous la neige", "Chambre aux lumières", "Animaux de Noël", "Étoiles", "Surprise"],
@@ -564,8 +574,10 @@ const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
   "grands-parents": {
     duree: ["Le premier Noël", "Quelques Noëls", "Beaucoup de Noëls", "Toujours"],
     lieu: ["À la maison", "Au jardin", "Au marché", "Le fauteuil près de la fenêtre"],
+    "lieu-detail": ["Le fauteuil", "Le jardin", "La table du 24", "La cuisine", "Je ne sais plus"],
     histoire: ["Le jardin", "La tarte trop cuite", "La boîte à photos", "Le chien des Noëls"],
     rire: ["Une recette", "Une histoire racontée trop souvent", "Un chien trop présent", "Un cadeau raté"],
+    "rire-detail": ["Toute la famille", "Les petits-enfants", "Le chien", "Nous deux", "Je ne sais plus"],
     present: ["On se retrouve", "On se taquine", "On se soutient", "On raconte"],
     essentiel: ["Un objet de la maison", "Une phrase", "Un animal", "Les petits-enfants", "Surprise"],
   },
@@ -576,6 +588,19 @@ export function chipsFor(step: FunnelStep, recipient: RecipientId | null): strin
   const tone = funnelTone(recipient);
   return TONE_CHIPS[tone][step] ?? DEFAULT_CHIPS[step] ?? [];
 }
+
+/** Étapes où « Autre » ouvre un petit champ optionnel. */
+export const STEPS_WITH_AUTRE = new Set<FunnelStep>([
+  "lieu",
+  "lieu-detail",
+  "histoire",
+  "histoire-detail",
+  "rire",
+  "rire-detail",
+  "present",
+  "present-detail",
+  "essentiel",
+]);
 
 export function moodsFor(recipient: RecipientId | null): MoodId[] {
   if (isChildRecipient(recipient)) return [...MOODS];
