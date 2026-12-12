@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { BRAND, SITE_URL } from "./brand.ts";
+import { BRAND, FILM_PROMISE, SITE_URL } from "./brand.ts";
 import { giftCardPath, type Order } from "./orders.ts";
 import { euros } from "./pricing.ts";
 
@@ -68,7 +68,7 @@ ${BRAND.email}`;
 Nous avons bien reçu votre commande (${euros(order.amountCents)} TTC).
 Numéro : ${order.id}
 
-Prochaine étape : un scénario à relire sous 24 h (1 retouche gratuite). Le film part après votre validation, puis une relecture humaine. Livraison garantie avant le 24 décembre à 12 h pour une commande standard.
+${FILM_PROMISE.banner}. Un humain relit le film avant envoi.
 
 Voir le scénario : ${scenarioUrl}
 
@@ -79,7 +79,7 @@ ${BRAND.email}`;
   const html = `<p>Bonjour ${escapeHtml(order.draft.buyerFirstName || "")},</p>
 <p>Nous avons bien reçu votre commande (<strong>${euros(order.amountCents)} TTC</strong>).</p>
 <p>Numéro : <code>${escapeHtml(order.id)}</code></p>
-<p>Prochaine étape : un scénario à relire sous 24 h (1 retouche gratuite). Le film part après votre validation, puis une relecture humaine. Livraison garantie avant le 24 décembre à 12 h pour une commande standard.</p>
+<p>${FILM_PROMISE.banner}. Un humain relit le film avant envoi.</p>
 <p><a href="${scenarioUrl}">Voir le scénario</a></p>
 <p>Satisfait ou refait, sinon remboursé sous 14 jours après livraison.</p>`;
   return { subject, html, text };

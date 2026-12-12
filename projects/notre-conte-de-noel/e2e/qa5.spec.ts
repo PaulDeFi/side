@@ -33,6 +33,7 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   await page.goto("/creer");
   await dismissCookies(page);
   await expect(page.getByTestId("funnel-chrome")).toBeVisible();
+  await expect(page.getByTestId("film-promise-funnel")).toContainText("Vous recevez votre film sous 24 h");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByTestId("step-progress")).toBeVisible();
   await expect(page.locator("header")).toHaveCount(0);
@@ -54,6 +55,8 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   await expect(page.getByTestId("photo-example").locator("img").first()).toHaveAttribute("src", /example-lea-photo/);
   await expect(page.getByTestId("photo-example").locator("img").nth(1)).toHaveAttribute("src", /example-lea-3d/);
   await expect(page.getByTestId("choose-photo")).toBeVisible();
+  await expect(page.getByTestId("photo-quality-hint")).toBeVisible();
+  await expect(page.getByTestId("photo-quality-hint")).toContainText("Pour des personnages qui vous ressemblent vraiment");
   await expect(page.getByTestId("skip-photo")).toHaveClass(/underline/);
   await expect(page.getByTestId("photo-tips")).toBeVisible();
   await expect(page.getByTestId("photo-slots")).toBeVisible();
@@ -245,6 +248,8 @@ test("/offre : cartes, logos de paiement, garantie", async ({ page, request }) =
   const { id } = (await preview.json()) as { id: string };
   await page.goto(`/offre?id=${id}`);
   await dismissCookies(page);
+  await expect(page.getByTestId("film-promise-checkout")).toContainText("Vous recevez votre film sous 24 h");
+  await expect(page.getByTestId("film-promise-checkout")).toContainText("Une retouche incluse");
   await expect(page.getByTestId("offer-guarantee")).toHaveText("Aperçu gratuit · Satisfait ou on refait le film");
   await expect(page.getByTestId("payment-marks")).toBeVisible();
   await expect(page.getByTestId("payment-marks")).toHaveAttribute("aria-label", /Visa/);
@@ -259,6 +264,10 @@ test("/offre : cartes, logos de paiement, garantie", async ({ page, request }) =
   await expect(nativeRadios).toHaveCount(0);
   await page.getByTestId("duration-180").evaluate((el) => (el as HTMLInputElement).click());
   await expect(page.getByTestId("duration-180")).toBeChecked();
+  await expect(page.getByTestId("duration-90")).toBeVisible();
+  await expect(page.getByTestId("duration-120")).toBeVisible();
+  await expect(page.getByTestId("duration-pack")).toHaveCount(0);
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
 });
 
 test("ami et autre : tuiles couple et Surprise en chips texte", async ({ page }) => {
@@ -294,25 +303,43 @@ test("ami et autre : tuiles couple et Surprise en chips texte", async ({ page })
   await expect(page.getByTestId("chip-img-personne-dautre")).toHaveCount(0);
 });
 
-test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", async ({ page }) => {
-  await seedDraft(page, {
+function coupleEmailDraft(extra: Record<string, unknown> = {}) {
+  return {
+    ...EMPTY_DRAFT,
+    extras: { ...EMPTY_DRAFT.extras },
+    portraits: {},
+    recipient: "mari" as const,
     recipientFirstName: "Léa",
     buyerFirstName: "Paul",
     place: "Au travail",
     originStory: "Un regard",
-  });
+    ...extra,
+  };
+}
+
+async function openEmail(page: Page, extra: Record<string, unknown> = {}) {
   await page.goto("/questions/email");
   await dismissCookies(page);
+  await page.evaluate(
+    ({ key, draft }) => {
+      window.localStorage.setItem(key, JSON.stringify(draft));
+    },
+    { key: DRAFT_STORAGE_KEY, draft: coupleEmailDraft(extra) },
+  );
+  await page.reload();
+  await dismissCookies(page);
+  await expect(page.getByTestId("input-email")).toBeVisible();
+  await expect(page.getByTestId("step-email")).toBeVisible();
+}
+
+test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", async ({ page }) => {
+  await openEmail(page);
   const noPhoto = await page.getByTestId("step-progress").innerText();
   const noPhotoTotal = Number(noPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   const noPhotoCurrent = Number(noPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
   expect(noPhotoCurrent).toBe(noPhotoTotal);
 
-  await seedDraft(page, {
-    recipientFirstName: "Léa",
-    buyerFirstName: "Paul",
-    place: "Au travail",
-    originStory: "Un regard",
+  await openEmail(page, {
     hasPhoto: true,
     photoConsent: true,
     photoFaces: [
@@ -321,7 +348,6 @@ test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", 
     ],
     photoAssign: { recipient: "f1", buyer: "f2" },
   });
-  await page.goto("/questions/email");
   const withPhoto = await page.getByTestId("step-progress").innerText();
   const withPhotoTotal = Number(withPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   const withPhotoCurrent = Number(withPhoto.match(/Étape (\d+)/)?.[1] ?? 0);

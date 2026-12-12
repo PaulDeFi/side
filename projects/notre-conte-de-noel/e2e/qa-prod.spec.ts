@@ -125,9 +125,9 @@ test("prod : /api/preview à l'étape e-mail ne doit pas renvoyer d'erreur", asy
   expect(failed, "l'étape e-mail a reçu une erreur /api/preview").toEqual([]);
 });
 
-test("offrir-a-couple : plus de « six minutes », délais 24 h / 24 décembre", async ({ page }) => {
+test("offrir-a-couple : plus de « six minutes », film sous 24 h, une retouche", async ({ page }) => {
   await page.goto("/offrir-a-couple");
   await expect(page.getByText("six minutes")).toHaveCount(0);
-  await expect(page.getByText("sous 24 h")).toBeVisible();
-  await expect(page.getByText("midi le 24 décembre")).toBeVisible();
+  await expect(page.getByText("sous 24 h").first()).toBeVisible();
+  await expect(page.getByText("Une retouche incluse").first()).toBeVisible();
 });

@@ -7,20 +7,24 @@ export const BRAND = {
   owner: "Paul Laulan",
 } as const;
 
+/** Promesse affichée dès le funnel et au checkout. */
+export const FILM_PROMISE = {
+  delivery: "Vous recevez votre film sous 24 h",
+  retouch: "Une retouche incluse",
+  banner: "Vous recevez votre film sous 24 h · Une retouche incluse",
+} as const;
+
 /** Clôture des commandes standard (Europe/Paris). */
 export const ORDER_DEADLINE = {
   isoDate: "2026-12-21",
   timeLabel: "23 h 59",
   label: "21 décembre",
   longLabel: "Commandez avant le 21 décembre, 23 h 59",
-  banner: "Commandez avant le 21 décembre, 23 h 59. Livraison avant midi le 24.",
+  banner: "Commandez avant le 21 décembre, 23 h 59. Vous recevez votre film sous 24 h.",
 } as const;
 
-/** Le client a 24 h pour valider le scénario (pas 12 h). */
-export const SCENARIO_VALIDATION = {
-  hours: 24,
-  label: "24 h",
-} as const;
+/** Délai de livraison du film (pas le temps de relire un scénario). */
+export const FILM_DELIVERY_HOURS = 24;
 
 /** Express seulement les 22 et 23 décembre, selon la capacité. */
 export const EXPRESS_WINDOW = {
@@ -43,7 +47,7 @@ export const GUARANTEE = {
   label: "Satisfait ou refait, sinon remboursé",
   afterDays: 14,
   freeScenarioRetouches: 1,
-  retouchLabel: "1 retouche gratuite du scénario",
+  retouchLabel: "1 retouche incluse",
 } as const;
 
 export const PHOTO_RETENTION = {

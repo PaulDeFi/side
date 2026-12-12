@@ -1,7 +1,8 @@
 import { confirmationEmail, sendMail } from "@/lib/email";
 import { sendInitiateCheckoutCapi, sendPurchaseCapi } from "@/lib/meta";
 import { createOrderInput, getOrder, invalidOrderIdResponse, recordPurchase, saveOrder } from "@/lib/orders";
-import { computeTotalCents, type DurationId, type ExtraId } from "@/lib/pricing";
+import { showUpsells } from "@/lib/flags";
+import { computeTotalCents, EMPTY_EXTRAS, type DurationId, type ExtraId } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/brand";
 import { canAcceptOrder } from "@/lib/calendar";
 import { checkoutMode } from "@/lib/checkout-policy";
@@ -72,8 +73,14 @@ export const POST = withJson(async (request: Request) => {
   if (!order) return Response.json({ error: "Commande introuvable." }, { status: 404 });
 
   const duration = body.duration ?? order.duration;
-  const extras = { ...(body.extras ?? order.extras) };
-  if (body.extraKids != null) order.draft.extraKids = body.extraKids;
+  if (!showUpsells() && duration === "pack") {
+    return Response.json({ error: "Cette formule n'est pas disponible." }, { status: 400 });
+  }
+  const extras = showUpsells()
+    ? { ...(body.extras ?? order.extras) }
+    : { ...EMPTY_EXTRAS };
+  if (showUpsells() && body.extraKids != null) order.draft.extraKids = body.extraKids;
+  if (!showUpsells()) order.draft.extraKids = 0;
   order.duration = duration;
   order.productKind = duration === "pack" ? "pack" : "film";
   order.extras = extras;

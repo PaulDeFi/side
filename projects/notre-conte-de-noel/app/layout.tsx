@@ -15,7 +15,7 @@ const onest = Onest({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.instatech.fr";
 const description =
-  "Vous envoyez vos photos, nous créons votre film d'animation de Noël en 3D. Commandez avant le 21 décembre 23 h 59, nous livrons avant midi le 24.";
+  "Vous envoyez vos photos, nous créons votre film d'animation de Noël en 3D. Vous recevez votre film sous 24 h. Une retouche incluse.";
 
 export const metadata: Metadata = {
   title: {

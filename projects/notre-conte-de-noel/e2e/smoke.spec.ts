@@ -17,8 +17,7 @@ test("smoke prod : accueil, questionnaire, CGV — pas de paiement", async ({ pa
   await page.goto("/cgv");
   await expect(page.getByText(/24 h/).first()).toBeVisible();
   await expect(page.getByText(/23 h 59/).first()).toBeVisible();
-  await expect(page.getByText(/22 décembre/).first()).toBeVisible();
-  await expect(page.getByText(/24 décembre à 12 h/).first()).toBeVisible();
+  await expect(page.getByText(/Une retouche incluse/).first()).toBeVisible();
   await expect(page.getByText(/Satisfait ou refait/).first()).toBeVisible();
   await expect(page.getByText(/30 jours après la livraison/).first()).toBeVisible();
 });

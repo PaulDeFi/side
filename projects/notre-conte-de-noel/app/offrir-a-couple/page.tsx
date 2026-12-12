@@ -12,7 +12,7 @@ export default function Page() {
       copy={{
         title: "Cette année, votre histoire à l'écran",
         eyebrow: "Cadeau pour un couple",
-        lead: "Pas un bijou qu'on range. Un film d'animation avec vos prénoms, le jour où vous vous êtes rencontrés, et ce qui vous fait encore rire. Scénario à relire sous 24 h, film livré avant midi le 24 décembre.",
+        lead: "Pas un bijou qu'on range. Un film d'animation avec vos prénoms, le jour où vous vous êtes rencontrés, et ce qui vous fait encore rire. Vous recevez votre film sous 24 h. Une retouche incluse.",
         onlyYou:
           "Personne d'autre n'a le souvenir du train manqué, de la cuisine trop petite, du chien au milieu du lit. C'est ça, le scénario.",
         questions: [
@@ -39,15 +39,15 @@ export default function Page() {
           },
           {
             q: "Les figures vont-elles nous ressembler ?",
-            a: "Elles s'inspirent de la photo ou de vos descriptions. Ce n'est pas un portrait photo. Si le trait cloche, dites-le dans la retouche gratuite du scénario, avant le tournage.",
+            a: "Elles s'inspirent de la photo ou de vos descriptions. Ce n'est pas un portrait photo. Si le trait cloche, dites-le : une retouche est incluse.",
           },
           {
             q: "On peut y mettre le chien ?",
-            a: "Oui. Un animal est gratuit. Les enfants ajoutés, eux, ont une petite ligne.",
+            a: "Oui. Un animal est gratuit.",
           },
           {
             q: "C'est trop tard après le 21 décembre ?",
-            a: "La commande standard se clôt le 21 décembre à 23 h 59. Livraison garantie avant midi le 24. Les 22 et 23 : Express (3 h) seulement, selon la capacité.",
+            a: "Vous recevez votre film sous 24 h. Une retouche incluse. Commandez avant le 21 décembre, 23 h 59, à temps pour Noël.",
           },
         ],
       }}

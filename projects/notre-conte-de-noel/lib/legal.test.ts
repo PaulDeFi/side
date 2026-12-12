@@ -25,7 +25,7 @@ test("les pages légales existent et portent les mentions obligatoires", () => {
 test("l'éditeur est renseigné, SIRET et TVA intra remplis", () => {
   assert.equal(COMPANY.legalName, "Paul Laulan");
   assert.equal(COMPANY.tradeName, "Notre Conte de Noël");
-  assert.match(COMPANY.forme, /micro-entrepreneur/);
+  assert.match(COMPANY.forme, /micro-entrepreneur \(profession libérale non réglementée\)/);
   assert.match(COMPANY.adresse, /Issy-les-Moulineaux/);
   assert.equal(COMPANY.siret, "921 062 188 00013");
   assert.equal(COMPANY.vatNumber, "FR53921062188");
@@ -62,6 +62,8 @@ test("régime de TVA renseigné, médiateur sans nom inventé", () => {
 test("pas de faux prix barré dans les pages légales", () => {
   const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
   assert.doesNotMatch(cgv, /89,90/);
+  assert.doesNotMatch(cgv, /Le conte complet/);
+  assert.doesNotMatch(cgv, /79,90/);
 });
 
 test("pas de jargon d'atelier sur les pages publiques", () => {
@@ -97,6 +99,7 @@ test("la home ne parle plus de figures de papier ni de sosie", () => {
   assert.doesNotMatch(home, /livre ouvert/i);
   assert.match(home, /Créer mon film/);
   assert.match(home, /vous en êtes les héros/i);
+  assert.doesNotMatch(home, /Le conte complet/);
 });
 
 test("la LP et /offre parlent à la voix active", () => {
@@ -118,11 +121,23 @@ test("la LP et /offre parlent à la voix active", () => {
   assert.doesNotMatch(blob, /elle est effacée/);
 });
 
-test("CGV : 24 h pour le scénario, pas 12 h, clôture 21 à 23 h 59, midi le 24", () => {
+test("CGV : film sous 24 h, une retouche, pas 12 h, clôture 21", () => {
   const cgv = readFileSync(path.join(process.cwd(), "app/cgv/page.tsx"), "utf8");
   assert.doesNotMatch(cgv, /validé sous 12/);
-  assert.match(cgv, /SCENARIO_VALIDATION/);
+  assert.doesNotMatch(cgv, /SCENARIO_VALIDATION/);
+  assert.match(cgv, /FILM_PROMISE/);
   assert.match(cgv, /ORDER_DEADLINE/);
   assert.match(cgv, /retouchLabel/);
   assert.match(cgv, /PHOTO_RETENTION/);
+});
+
+test("pages légales : pas de placeholder, L221-28, médiateur à désigner", () => {
+  const blob = pages.map((file) => readFileSync(path.join(process.cwd(), file), "utf8")).join("\n");
+  assert.doesNotMatch(blob, /\[À COMPLÉTER/i);
+  assert.doesNotMatch(blob, /\bTODO\b/);
+  assert.doesNotMatch(blob, /\bXXX\b/);
+  assert.doesNotMatch(blob, /à compléter/i);
+  assert.match(blob, /L221-28 3° et 13°/);
+  assert.match(blob, /profession libérale non réglementée|companyLine/);
+  assert.match(COMPANY.mediateur, /en cours de désignation/);
 });

@@ -32,7 +32,7 @@ export default async function Page({
   return (
     <main className="mx-auto max-w-lg px-4 py-10">
       <h1 className="font-serif text-4xl">Vous commandez le film, une fois</h1>
-      <p className="mt-3 text-muted-foreground">Nous laissons les options décochées. Vous ajoutez seulement ce que vous voulez.</p>
+      <p className="mt-3 text-muted-foreground">Vous choisissez la durée. Prix TTC, une fois. Vous recevez votre film sous 24 h. Une retouche incluse.</p>
       <PosterFrame src={order.previewImageUrl || dataUrl(order.previewSvg)} alt="" />
       <section className="mt-8 rounded-3xl border border-border bg-card p-5" data-testid="story-preview">
         <p className="font-serif text-xl">{story.opening}</p>

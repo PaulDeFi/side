@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeTotalCents, DURATIONS, EXTRAS, VOUCHER, euros, extrasFromQuestionnaire, lineItems } from "./pricing.ts";
+import { computeTotalCents, DURATIONS, EXTRAS, FILM_DURATIONS, visibleDurations, VOUCHER, euros, extrasFromQuestionnaire, lineItems } from "./pricing.ts";
 
 test("les trois durées correspondent au plan FR TTC", () => {
   assert.equal(DURATIONS["90"].priceCents, 3990);
   assert.equal(DURATIONS["120"].priceCents, 4990);
   assert.equal(DURATIONS["180"].priceCents, 5990);
   assert.equal(DURATIONS.pack.priceCents, 7990);
+  assert.deepEqual(FILM_DURATIONS, ["90", "120", "180"]);
+  assert.deepEqual(visibleDurations(), ["90", "120", "180"]);
+  assert.ok(!visibleDurations().includes("pack"));
 });
 
 test("aucun prix n'est un ancrage barré : le total est la somme réelle", () => {

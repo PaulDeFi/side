@@ -49,7 +49,18 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
   await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(0);
   await expect(page.getByTestId("still-carousel")).toBeVisible();
   await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/funnel\/home\//);
-  await expect(page.getByRole("heading", { name: "Nous livrons pour le 24", exact: true })).toBeVisible();
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
+  await expect(page.getByText(/79,90/)).toHaveCount(0);
+  await expect(page.getByTestId("pricing-pack")).toHaveCount(0);
+  await expect(page.getByTestId("pricing-extras")).toHaveCount(0);
+  await expect(page.getByText("Chanson au générique")).toHaveCount(0);
+  await expect(page.getByText("Livre illustré PDF")).toHaveCount(0);
+  await expect(page.getByText("Lettre lue par la narratrice")).toHaveCount(0);
+  await expect(page.getByText("Enfant supplémentaire")).toHaveCount(0);
+  await expect(page.getByTestId("pricing-90")).toBeVisible();
+  await expect(page.getByTestId("pricing-120")).toBeVisible();
+  await expect(page.getByTestId("pricing-180")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vous recevez votre film sous 24 h", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vos questions" })).toBeVisible();
   const homeBanner = page.getByTestId("deadline-banner");
   await expect(homeBanner).toBeVisible();
@@ -58,6 +69,20 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
     scrollWidth: el.scrollWidth,
   }));
   expect(homeBox.scrollWidth).toBeLessThanOrEqual(homeBox.clientWidth + 1);
+});
+
+test("footer compact sur iPhone SE, pas Offrir à", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  const footer = page.getByTestId("site-footer");
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer.getByText("Offrir à")).toHaveCount(0);
+  const cgv = footer.getByRole("link", { name: "CGV" });
+  await expect(cgv).toBeVisible();
+  expect((await cgv.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const box = await footer.boundingBox();
+  expect(box?.height ?? 999).toBeLessThanOrEqual(280);
 });
 
 test("bandeau de délai : tout le texte tient sur iPhone SE", async ({ page }) => {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BRAND, ORDER_DEADLINE } from "@/lib/brand";
+import { showAllRecipients } from "@/lib/flags";
 
 const NAV = [
   { href: "/#personnages", label: "Personnages" },
@@ -54,97 +55,74 @@ function HeaderCta({ hide }: { hide: boolean }) {
   );
 }
 
-function Footer({ nested = false }: { nested?: boolean }) {
+const LEGAL_LINKS = [
+  { href: "/aide", label: "Questions" },
+  { href: "/mentions-legales", label: "Mentions" },
+  { href: "/cgv", label: "CGV" },
+  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/cookies", label: "Cookies" },
+  { href: "/retractation", label: "Rétractation" },
+] as const;
+
+const OFFER_LINKS = [
+  { href: "/offrir-a-couple", label: "un couple" },
+  { href: "/offrir-a-enfants", label: "un enfant" },
+  { href: "/offrir-a-maman", label: "maman" },
+  { href: "/offrir-a-grands-parents", label: "les grands-parents" },
+  { href: "/offrir", label: "offrir sans spoiler" },
+] as const;
+
+function Footer({ nested = false, homePad = false }: { nested?: boolean; homePad?: boolean }) {
+  const pad = homePad ? "pb-20 sm:pb-6" : "";
   return (
     <footer
+      data-testid="site-footer"
       className={
         nested
-          ? "border-t border-border px-5 py-10 text-sm text-muted-foreground sm:px-10"
-          : "sheet mt-4 px-5 py-10 text-sm text-muted-foreground sm:px-10"
+          ? `border-t border-border px-5 pt-3 text-[11px] leading-tight text-muted-foreground sm:px-10 sm:pt-5 ${pad || "pb-4"}`
+          : `sheet mt-4 px-5 pt-3 text-[11px] leading-tight text-muted-foreground sm:px-10 sm:pt-5 ${pad || "pb-4"}`
       }
     >
-      <div className="grid gap-6 sm:grid-cols-3">
-        <div>
-          <p className="text-lg font-extrabold text-foreground">{BRAND.name}</p>
-          <p className="mt-2">
-            {BRAND.tagline} {BRAND.promise}
-          </p>
-          <p className="mt-2">
-            Contact :{" "}
-            <a className="inline-flex min-h-[44px] items-center underline" href={`mailto:${BRAND.email}`}>
-              {BRAND.email}
-            </a>
-          </p>
-        </div>
-        <div>
-          <p className="font-medium text-foreground">Offrir à</p>
-          <ul className="mt-2 space-y-1">
-            <li>
-              <Link className="flex min-h-12 items-center" href="/offrir-a-couple">
-                un couple
+      <p className="text-sm font-extrabold text-foreground">{BRAND.name}</p>
+      {showAllRecipients() ? (
+        <nav className="mt-3 flex flex-wrap items-center gap-x-1" data-testid="footer-offer">
+          <span className="mr-1 font-medium text-foreground">Offrir à</span>
+          {OFFER_LINKS.map((item, i) => (
+            <span key={item.href} className="inline-flex items-center">
+              {i > 0 ? (
+                <span aria-hidden className="px-1">
+                  ·
+                </span>
+              ) : null}
+              <Link className="inline-flex min-h-11 items-center hover:underline" href={item.href}>
+                {item.label}
               </Link>
-            </li>
-            <li>
-              <Link className="flex min-h-12 items-center" href="/offrir-a-enfants">
-                un enfant
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-maman">
-                maman
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/offrir-a-grands-parents">
-                les grands-parents
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/offrir">
-                offrir sans spoiler
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p className="font-medium text-foreground">À lire</p>
-          <ul className="mt-2 space-y-1">
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/aide">
-                Questions
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/mentions-legales">
-                Mentions légales
-              </Link>
-            </li>
-            <li>
-              <Link className="flex min-h-12 items-center" href="/cgv">
-                CGV
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/confidentialite">
-                Confidentialité
-              </Link>
-            </li>
-            <li>
-              <Link className="flex min-h-12 items-center" href="/cookies">
-                Cookies
-              </Link>
-            </li>
-            <li>
-              <Link className="inline-flex min-h-[44px] items-center" href="/retractation">
-                Rétractation / réclamation
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <p className="mt-8 text-xs">
-        Les films sont générés avec l'aide d'intelligences artificielles, puis relus par un humain avant envoi. Usage
-        privé. Avis : uniquement des testeurs consentants, jamais un compteur inventé.
+            </span>
+          ))}
+        </nav>
+      ) : null}
+      <nav className="mt-2 flex flex-wrap items-center gap-x-1" data-testid="footer-legal">
+        {LEGAL_LINKS.map((item, i) => (
+          <span key={item.href} className="inline-flex items-center">
+            {i > 0 ? (
+              <span aria-hidden className="px-1">
+                ·
+              </span>
+            ) : null}
+            <Link className="inline-flex min-h-11 items-center hover:underline" href={item.href}>
+              {item.label}
+            </Link>
+          </span>
+        ))}
+      </nav>
+      <p className="mt-1">
+        Contact :{" "}
+        <a className="inline-flex min-h-11 items-center underline" href={`mailto:${BRAND.email}`}>
+          {BRAND.email}
+        </a>
+      </p>
+      <p className="mt-1 text-[10px] leading-snug">
+        Films générés par IA, relus par un humain. Usage privé.
       </p>
     </footer>
   );
@@ -172,7 +150,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </div>
           <div className="mx-auto mt-3 max-w-6xl">{children}</div>
           <div className="mx-auto max-w-6xl">
-            <Footer />
+            <Footer homePad />
           </div>
         </>
       ) : (

@@ -116,12 +116,15 @@ test("aperçu, e-mail, offre et calendrier", async ({ page }) => {
   await expect(page.getByTestId("offer-calendar")).toContainText("21 décembre");
   await expect(page.getByTestId("extra-express")).toHaveCount(0);
   await expect(page.getByTestId("extra-song")).toHaveCount(0);
+  await expect(page.getByTestId("duration-pack")).toHaveCount(0);
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
 });
 
 test("cadeau, bon et pages légales", async ({ page }) => {
   await page.goto("/offrir");
   await dismissCookies(page);
   await expect(page.getByTestId("page-offrir")).toBeVisible();
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sur la télé" })).toBeVisible();
   await page.getByTestId("cta-voucher").click();
   await expect(page.getByTestId("page-voucher")).toBeVisible();
@@ -144,6 +147,7 @@ test("cadeau, bon et pages légales", async ({ page }) => {
   await expect(page.locator("mark.placeholder-legal")).toHaveCount(0);
 
   await page.goto("/cgv");
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
   await expect(page.getByText("921 062 188 00013")).toBeVisible();
   await expect(page.getByText("TVA 20 % incluse")).toBeVisible();
   await expect(page.locator("mark.placeholder-legal")).toHaveCount(0);

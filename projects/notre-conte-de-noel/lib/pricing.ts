@@ -1,3 +1,5 @@
+import { showUpsells } from "./flags.ts";
+
 export type DurationId = "90" | "120" | "180" | "pack";
 export type ExtraId = "song" | "book" | "letter" | "extraPerson" | "express";
 export type ProductKind = "film" | "voucher" | "pack";
@@ -52,6 +54,11 @@ export const DURATIONS: Record<DurationId, DurationOffer> = {
 };
 
 export const FILM_DURATIONS: DurationId[] = ["90", "120", "180"];
+
+/** Durées affichées. Pack seulement si NEXT_PUBLIC_SHOW_UPSELLS. */
+export function visibleDurations(): DurationId[] {
+  return showUpsells() ? [...FILM_DURATIONS, "pack"] : [...FILM_DURATIONS];
+}
 
 export const EXTRAS: Record<ExtraId, ExtraOffer> = {
   song: {

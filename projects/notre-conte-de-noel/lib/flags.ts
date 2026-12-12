@@ -7,7 +7,7 @@ function envOn(name: string): boolean {
   return process.env[name] === "1" || process.env[name] === "true";
 }
 
-/** Upsell livre PDF, chanson, et le bloc Options du checkout. */
+/** Upsell livre PDF, chanson, pack « Le conte complet », et le bloc Options. */
 export function showUpsells(): boolean {
   return envOn("NEXT_PUBLIC_SHOW_UPSELLS");
 }

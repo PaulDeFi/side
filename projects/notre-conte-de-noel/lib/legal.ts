@@ -5,7 +5,7 @@
 export const COMPANY = {
   legalName: "Paul Laulan",
   tradeName: "Notre Conte de Noël",
-  forme: "entrepreneur individuel (micro-entrepreneur)",
+  forme: "micro-entrepreneur (profession libérale non réglementée)",
   adresse: "6 Villa Haussmann, 92130 Issy-les-Moulineaux, France",
   siret: "921 062 188 00013",
   vatNumber: "FR53921062188",
