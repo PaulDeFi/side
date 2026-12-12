@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chipId } from "./chip-id.ts";
+import { chipId, funnelAssetCovers } from "./chip-id.ts";
 import {
   EYES_CHIPS,
   EXTRA_TRAIT_CHIPS,
@@ -45,16 +45,22 @@ function row(step: string, option: string): FunnelOptionFile {
   return { step, option, file: `${step}/${option}.webp` };
 }
 
+type LabeledOption = FunnelOptionFile & { label: string };
+
 /** Toutes les paires étape/option pour assets/funnel-illustrations. */
 export function funnelOptionManifest(): FunnelOptionFile[] {
+  return labeledFunnelOptions().map(({ step, option, file }) => ({ step, option, file }));
+}
+
+function labeledFunnelOptions(): LabeledOption[] {
   const seen = new Set<string>();
-  const rows: FunnelOptionFile[] = [];
+  const rows: LabeledOption[] = [];
   function add(step: string, label: string) {
     const option = chipId(label);
     const key = `${step}/${option}`;
     if (seen.has(key)) return;
     seen.add(key);
-    rows.push(row(step, option));
+    rows.push({ ...row(step, option), label });
   }
 
   for (const id of RECIPIENT_CHOICES) add("destinataire", RECIPIENT_LABELS[id]);
@@ -103,5 +109,7 @@ export function funnelOptionManifest(): FunnelOptionFile[] {
 
 export function missingFunnelImages(): FunnelOptionFile[] {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../public/funnel");
-  return funnelOptionManifest().filter((row) => !existsSync(join(root, row.file)));
+  return labeledFunnelOptions()
+    .filter((row) => !funnelAssetCovers(row.step, row.option, row.label) && !existsSync(join(root, row.file)))
+    .map(({ step, option, file }) => ({ step, option, file }));
 }

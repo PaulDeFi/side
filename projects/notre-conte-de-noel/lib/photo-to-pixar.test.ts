@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PHOTO_TO_PIXAR_PAIRS } from "./photo-to-pixar.ts";
 
-test("home : Léa et Paul seulement, pas de paire provisoire", () => {
-  assert.equal(PHOTO_TO_PIXAR_PAIRS.length, 2);
+test("home : Léa, Paul, et les couples D E F", () => {
+  assert.equal(PHOTO_TO_PIXAR_PAIRS.length, 5);
   assert.equal(
     PHOTO_TO_PIXAR_PAIRS.every((p) => Boolean(p.photo && p.film)),
     true,
@@ -20,4 +20,9 @@ test("home : Léa et Paul seulement, pas de paire provisoire", () => {
   assert.equal(paul?.name, "Paul");
   assert.ok(paul?.photo?.includes("paul"));
   assert.ok(paul?.film?.includes("paul"));
+  for (const id of ["couple-d", "couple-e", "couple-f"] as const) {
+    const pair = PHOTO_TO_PIXAR_PAIRS.find((p) => p.id === id);
+    assert.ok(pair?.photo?.includes("/examples/couple-"));
+    assert.ok(pair?.film?.includes("/examples/couple-"));
+  }
 });

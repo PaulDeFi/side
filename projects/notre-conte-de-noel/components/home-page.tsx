@@ -95,8 +95,8 @@ export function HomePage({ proof }: { proof: SocialProof }) {
           À partir de votre photo, nous créons vos personnages
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa et Paul — le style,
-          pas encore un film client.
+          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa, Paul, et trois
+          autres couples — le style, pas encore un film client.
         </p>
         <div className="mt-8">
           <PhotoTo3d />

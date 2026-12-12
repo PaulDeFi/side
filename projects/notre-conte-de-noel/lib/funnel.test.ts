@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { chipId, chipImageSrc } from "./chip-id.ts";
+import { chipId, chipImageSrc, resolveFunnelImageSrc } from "./chip-id.ts";
 import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
 import {
   applyCharacterPhoto,
@@ -206,7 +206,28 @@ test("chaque option a un fichier /funnel/<étape>/<id>.webp", () => {
   };
   assert.deepEqual(disk.options, rows);
   const missing = missingFunnelImages();
-  assert.equal(missing.length, rows.length);
+  assert.ok(missing.length < rows.length, "les illustrations finales couvrent une partie des options");
+  assert.equal(
+    missing.some((row) => row.step === "destinataire" && row.option === "mari"),
+    false,
+  );
+  assert.ok(missing.some((row) => row.step === "apparence-1"));
+});
+
+test("les tuiles funnel pointent vers un webp existant, shared en repli", () => {
+  assert.equal(resolveFunnelImageSrc("destinataire", "mari", { label: "Mon mari" }), "/funnel/destinataire/mari.webp");
+  assert.equal(
+    resolveFunnelImageSrc("duree", "moins-dun-an", { label: "Moins d'un an", tone: "couple" }),
+    "/funnel/duree/couple-moins-d-un-an.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("essentiel", "surprise", { label: "Surprise", tone: "couple" }),
+    "/funnel/shared/surprise.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("sentiment", "aime", { label: "Aimé(e)", tone: "couple" }),
+    "/funnel/sentiment/couple-aime-e.webp",
+  );
 });
 
 test("apparence et animaux : taches de rousseur, chiens et chats séparés", () => {

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { chipId, chipImageSrc } from "@/lib/chip-id";
-import { splitChips } from "@/lib/funnel";
+import { chipId, FUNNEL_SHARED_SRC, resolveFunnelImageSrc } from "@/lib/chip-id";
+import { splitChips, type FunnelTone } from "@/lib/funnel";
 
 const IDLE =
   "min-h-11 overflow-hidden rounded-[24px] border border-border bg-card p-2 text-left active:scale-[0.99]";
@@ -29,6 +29,7 @@ export function IllustratedChips({
   multiple = false,
   plus = false,
   imageStep,
+  tone = null,
 }: {
   step: string;
   options: string[];
@@ -39,8 +40,10 @@ export function IllustratedChips({
   multiple?: boolean;
   plus?: boolean;
   imageStep?: string;
+  tone?: FunnelTone | null;
 }) {
   const [broken, setBroken] = useState<Record<string, true>>({});
+  const [fallback, setFallback] = useState<Record<string, true>>({});
   const selected = multiple ? splitChips(value) : value ? [value] : [];
   const known = new Set(options);
   const custom = selected.find((item) => item !== "Autre" && !known.has(item));
@@ -65,7 +68,8 @@ export function IllustratedChips({
       <div className="mt-6 grid grid-cols-2 gap-3" data-testid={`chips-${step}`}>
         {labels.map((label) => {
           const id = chipId(label);
-          const src = chipImageSrc(imageStep || step, id);
+          const resolved = resolveFunnelImageSrc(imageStep || step, id, { label, tone });
+          const src = fallback[id] ? FUNNEL_SHARED_SRC : resolved;
           return (
             <button
               key={`${id}-${label}`}
@@ -76,13 +80,19 @@ export function IllustratedChips({
               onClick={() => pick(label)}
             >
               <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-muted">
-                {!broken[src] ? (
+                {!broken[id] ? (
                   <img
                     src={src}
                     alt=""
                     className="h-full w-full object-cover"
                     data-testid={`chip-img-${id}`}
-                    onError={() => setBroken((prev) => ({ ...prev, [src]: true }))}
+                    onError={() => {
+                      if (src !== FUNNEL_SHARED_SRC) {
+                        setFallback((prev) => ({ ...prev, [id]: true }));
+                        return;
+                      }
+                      setBroken((prev) => ({ ...prev, [id]: true }));
+                    }}
                   />
                 ) : (
                   <span

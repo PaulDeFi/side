@@ -9,7 +9,7 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   await expect(page.locator("video")).toHaveCount(0);
   await expect(page.getByTestId("hero-video")).toHaveCount(0);
   await expect(page.getByTestId("hero-still")).toBeVisible();
-  await expect(page.getByTestId("hero-still")).toHaveAttribute("src", "/stills/hero-living-room.jpg");
+  await expect(page.getByTestId("hero-still")).toHaveAttribute("src", "/funnel/home/hero.webp");
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   const cta = page.getByTestId("cta-primary").first();
   await expect(cta).toContainText("Créer mon film");
@@ -44,10 +44,13 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   await expect(page.getByTestId("photo-to-3d")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-lea")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-paul")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-pair-couple-d")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-pair-couple-e")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-pair-couple-f")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-soon")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(0);
   await expect(page.getByTestId("still-carousel")).toBeVisible();
-  await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/stills\//);
+  await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/funnel\/home\//);
   await expect(page.getByRole("heading", { name: "Nous livrons pour le 24", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vos questions" })).toBeVisible();
   const homeBanner = page.getByTestId("deadline-banner");
@@ -77,12 +80,14 @@ test("bandeau de délai : tout le texte tient sur iPhone SE", async ({ page }) =
   expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
 });
 
-test("funnel : pas d'illustration cassée tant que la branche assets n'est pas là", async ({ page }) => {
+test("funnel : tuiles destinataire avec image /funnel/<étape>/<option>.webp", async ({ page }) => {
   await page.goto("/creer");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
   await expect(page.getByTestId("step-destinataire")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("funnel-illustration")).toHaveCount(0);
+  await expect(page.getByTestId("chip-img-mari")).toHaveAttribute("src", "/funnel/destinataire/mari.webp");
+  await expect(page.getByTestId("chip-img-mari")).toBeVisible();
 });
 
 test("admin : le formulaire d'avis testeurs est là", async ({ page }) => {

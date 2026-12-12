@@ -9,7 +9,7 @@ function publicFile(src: string): string {
 }
 
 export function illustrationExists(src: string): boolean {
-  if (!src.startsWith("/illustrations/")) return false;
+  if (!src.startsWith("/illustrations/") && !src.startsWith("/funnel/")) return false;
   return existsSync(publicFile(src));
 }
 

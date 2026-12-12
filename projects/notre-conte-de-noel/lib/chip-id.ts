@@ -1,4 +1,8 @@
+import { FUNNEL_ASSET_FILES } from "./funnel-asset-files.ts";
+
 /** Identifiant stable pour /funnel/<étape>/<option>.webp (branche assets/funnel-illustrations). */
+
+export const FUNNEL_SHARED_SRC = "/funnel/shared/surprise.webp";
 
 const LABEL_IDS: Record<string, string> = {
   "Mon mari": "mari",
@@ -78,4 +82,73 @@ export function chipId(label: string): string {
 
 export function chipImageSrc(step: string, optionId: string): string {
   return `/funnel/${step}/${optionId}.webp`;
+}
+
+/** Slug des fichiers générés (apostrophe → tiret, parenthèses conservées en suffixe). */
+export function archiveSlug(label: string): string {
+  return label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/gi, "oe")
+    .replace(/æ/gi, "ae")
+    .toLowerCase()
+    .replace(/['’]/g, "-")
+    .replace(/\(/g, "-")
+    .replace(/\)/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function fileTone(tone?: string | null): string | undefined {
+  if (!tone || tone === "all") return undefined;
+  if (tone === "autre") return "couple";
+  return tone;
+}
+
+function addCandidate(list: string[], src: string) {
+  if (!list.includes(src)) list.push(src);
+}
+
+function assetRel(src: string): string {
+  return src.replace(/^\/funnel\//, "");
+}
+
+/** Chemin réel sous /funnel/, d'après l'option du code, le ton, et le manifeste des fichiers. */
+export function resolveFunnelImageSrc(
+  step: string,
+  optionId: string,
+  opts: { label?: string; tone?: string | null } = {},
+): string {
+  const tone = fileTone(opts.tone);
+  const slugs = [optionId];
+  if (opts.label) {
+    for (const extra of [archiveSlug(opts.label), slugChip(opts.label), chipId(opts.label)]) {
+      if (!slugs.includes(extra)) slugs.push(extra);
+    }
+  }
+  const candidates: string[] = [];
+  for (const slug of slugs) {
+    if (tone) addCandidate(candidates, `/funnel/${step}/${tone}-${slug}.webp`);
+    addCandidate(candidates, `/funnel/${step}/${slug}.webp`);
+    addCandidate(candidates, `/funnel/shared/${slug}.webp`);
+  }
+  if (optionId === "surprise" || opts.label === "Surprise") {
+    addCandidate(candidates, FUNNEL_SHARED_SRC);
+  }
+  for (const src of candidates) {
+    if (FUNNEL_ASSET_FILES.has(assetRel(src))) return src;
+  }
+  return candidates[0] ?? chipImageSrc(step, optionId);
+}
+
+export function funnelAssetCovers(step: string, optionId: string, label?: string): boolean {
+  const tones = ["couple", "ami", "parent", "enfant", "grands-parents", undefined];
+  for (const tone of tones) {
+    const src = resolveFunnelImageSrc(step, optionId, { label, tone });
+    const rel = assetRel(src);
+    if (!FUNNEL_ASSET_FILES.has(rel)) continue;
+    if (rel === "shared/surprise.webp" && optionId !== "surprise") continue;
+    return true;
+  }
+  return optionId === "surprise" && FUNNEL_ASSET_FILES.has("shared/surprise.webp");
 }
