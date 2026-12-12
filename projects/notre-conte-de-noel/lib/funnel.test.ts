@@ -225,6 +225,28 @@ test("compteur d'étapes : le parcours visible avance de 1 et le total ne recule
   assert.equal(stepIndex("destinataire", couple).total, stepIndex("email", withPlace).total);
   assert.equal(stepIndex("email", withOrigin).total, stepIndex("email", withPhoto).total);
   assert.equal(stepIndex("email", couple).total, stepIndex("email", withPhoto).total);
+  const assigned = {
+    ...withOrigin,
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    hasPhoto: true,
+    photoFaces: [
+      { id: "f1", src: "data:image/jpeg;base64,x" },
+      { id: "f2", src: "data:image/jpeg;base64,y" },
+    ],
+    photoAssign: { recipient: "f1", buyer: "f2" },
+  };
+  const emailNoPhoto = stepIndex("email", withOrigin);
+  const emailAssigned = stepIndex("email", assigned);
+  assert.equal(emailAssigned.total, emailNoPhoto.total - 1);
+  assert.equal(emailAssigned.current, emailAssigned.total);
+  const shownAssigned = visibleSteps(assigned);
+  for (let i = 1; i < shownAssigned.length; i += 1) {
+    const prev = stepIndex(shownAssigned[i - 1], assigned);
+    const at = stepIndex(shownAssigned[i], assigned);
+    assert.equal(at.total, prev.total);
+    assert.equal(at.current, prev.current + 1);
+  }
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {
@@ -351,6 +373,14 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
   assert.equal(
     funnelImageIfPresent("lieu", "au-travail", { label: "Au travail", tone: "autre", context: "autre" }),
     null,
+  );
+  assert.equal(
+    funnelImageIfPresent("lieu", "autre", { label: "Autre", tone: "autre", context: "autre" }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("lieu", "autre", { label: "Autre", tone: "couple", context: "mari" }),
+    "/funnel/shared/autre.webp",
   );
   assert.equal(
     funnelImageIfPresent("essentiel", "un-lieu", { label: "Un lieu", tone: "autre", context: "autre" }),

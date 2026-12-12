@@ -254,6 +254,62 @@ test("ami et autre : tuiles couple et Surprise en chips texte", async ({ page })
   await expect(page.getByTestId("chip-img-personne-dautre")).toHaveCount(0);
 });
 
+test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", async ({ page }) => {
+  await seedDraft(page, {
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    place: "Au travail",
+    originStory: "Un regard",
+  });
+  await page.goto("/questions/email");
+  await dismissCookies(page);
+  const noPhoto = await page.getByTestId("step-progress").innerText();
+  const noPhotoTotal = Number(noPhoto.match(/sur (\d+)/)?.[1] ?? 0);
+  const noPhotoCurrent = Number(noPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
+  expect(noPhotoCurrent).toBe(noPhotoTotal);
+
+  await seedDraft(page, {
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    place: "Au travail",
+    originStory: "Un regard",
+    hasPhoto: true,
+    photoConsent: true,
+    photoFaces: [
+      { id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
+      { id: "f2", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
+    ],
+    photoAssign: { recipient: "f1", buyer: "f2" },
+  });
+  await page.goto("/questions/email");
+  const withPhoto = await page.getByTestId("step-progress").innerText();
+  const withPhotoTotal = Number(withPhoto.match(/sur (\d+)/)?.[1] ?? 0);
+  const withPhotoCurrent = Number(withPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
+  expect(withPhotoTotal).toBe(noPhotoTotal - 1);
+  expect(withPhotoCurrent).toBe(withPhotoTotal);
+});
+
+test("lieu : Autre n'est pas présélectionné depuis un brouillon vide", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.clear();
+  });
+  await page.goto("/creer");
+  await dismissCookies(page);
+  await page.getByTestId("chip-Quelqu'un d'autre").click();
+  await expect(page.getByTestId("step-occasion")).toBeVisible();
+  await page.getByTestId("chip-Noël").click();
+  await expect(page.getByTestId("step-duree")).toBeVisible();
+  await page.getByTestId("chip-1 à 5 ans").click();
+  await expect(page.getByTestId("step-lieu")).toBeVisible();
+  const autre = page.getByTestId("chip-Autre");
+  await expect(autre).toBeVisible();
+  await expect(autre).toHaveAttribute("data-chip", "text");
+  await expect(autre).not.toHaveClass(/border-2/);
+  await expect(autre).not.toHaveClass(/bg-primary(?:\s|$)/);
+  await expect(page.getByTestId("chip-img-autre")).toHaveCount(0);
+  await expect(page.getByTestId("input-custom")).toHaveCount(0);
+});
+
 test("univers Étoiles : pas de --destinataire hors flux enfant", async ({ page }) => {
   const banned: string[] = [];
   page.on("request", (req) => {

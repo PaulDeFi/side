@@ -1,7 +1,7 @@
 "use client";
 
 import { NaturalFitImg } from "@/components/natural-fit-img";
-import { FACE_CROP_EDGE } from "@/lib/faces";
+import { FACE_CROP_EDGE, FACE_DISPLAY_CSS } from "@/lib/faces";
 import { funnelCharacters, type Draft, type PortraitRole } from "@/lib/funnel";
 
 export function PhotoWhoStep({
@@ -35,8 +35,8 @@ export function PhotoWhoStep({
               alt=""
               width={FACE_CROP_EDGE}
               height={FACE_CROP_EDGE}
-              maxCssPx={144}
-              sizes="144px"
+              maxCssPx={FACE_DISPLAY_CSS}
+              sizes={`${FACE_DISPLAY_CSS}px`}
               round
               className="rounded-full object-cover object-center"
             />

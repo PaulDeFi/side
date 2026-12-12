@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { FACE_CROP_EDGE, laplacianVariance } from "./faces.ts";
+import { FACE_CROP_EDGE, FACE_DISPLAY_CSS, laplacianVariance } from "./faces.ts";
 import {
   DETECT_MAX_EDGE,
   FACE_DETECTOR_OPTIONS,
@@ -58,7 +58,8 @@ test("MediaPipe est auto-hébergé, sans CDN", () => {
   assert.equal(FACE_DETECTOR_OPTIONS.baseOptions.delegate, "CPU");
   assert.match(loader, /delegate:\s*MEDIAPIPE_DELEGATE/);
   assert.doesNotMatch(loader, /loadDetector\("GPU"\)/);
-  assert.equal(FACE_CROP_EDGE, 512);
+  assert.equal(FACE_DISPLAY_CSS, 144);
+  assert.equal(FACE_CROP_EDGE, 288);
   assert.equal(DETECT_MAX_EDGE, 1024);
   assert.ok(MIN_DETECTION_CONFIDENCE < 0.5);
   const scaled = detectionCanvasSize(1260, 520);
