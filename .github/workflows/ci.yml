@@ -17,7 +17,7 @@ jobs:
   notre-conte-de-noel:
     name: Notre Conte de Noël
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: projects/notre-conte-de-noel
@@ -53,8 +53,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Chrome for Playwright and Lighthouse
-        run: npx playwright install --with-deps chrome
+      - name: Browsers for Playwright and Lighthouse
+        run: npx playwright install --with-deps chrome webkit firefox
 
       - name: E2E mobile + Lighthouse
         run: npm run test:e2e

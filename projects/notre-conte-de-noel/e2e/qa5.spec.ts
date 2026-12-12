@@ -64,7 +64,7 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   expect(totalAfter).toBe(totalPhoto);
   const nPhoto = Number(atPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
   const nAfter = Number(afterPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
-  expect(nAfter).toBeGreaterThan(nPhoto);
+  expect(nAfter).toBe(nPhoto + 1);
 
   await page.goto("/questions/rire-detail");
   await expect(page.getByTestId("chips-rire-who")).toBeVisible();
@@ -122,6 +122,11 @@ test("qui est qui : Continuer sans attribution ne saute pas les traits", async (
   });
   await page.goto("/questions/photo-qui");
   await dismissCookies(page);
+  await expect(page.getByTestId("step-photo-qui")).toBeVisible();
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("photo-qui-confirm")).toHaveText(
+    "Continuer sans photo ? Vous décrirez les traits à la place.",
+  );
   await expect(page.getByTestId("step-photo-qui")).toBeVisible();
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("step-apparence-1")).toBeVisible();
@@ -214,6 +219,46 @@ test("/offre : cartes, logos de paiement, garantie", async ({ page, request }) =
   await expect(nativeRadios).toHaveCount(0);
   await page.getByTestId("duration-180").evaluate((el) => (el as HTMLInputElement).click());
   await expect(page.getByTestId("duration-180")).toBeChecked();
+});
+
+test("ami et autre : tuiles couple et Surprise en chips texte", async ({ page }) => {
+  for (const recipient of ["meilleure-amie", "autre"] as const) {
+    await seedDraft(page, { recipient, originStory: "Un regard", presentStyle: "On se taquine" });
+    await page.goto("/questions/histoire-detail");
+    await dismissCookies(page);
+    await expect(page.getByTestId("step-histoire-detail")).toBeVisible();
+    for (const label of ["Son rire", "Son regard", "Un imprévu"]) {
+      await expect(page.getByTestId(`chip-${label}`)).toHaveAttribute("data-chip", "text");
+    }
+    await expect(page.getByTestId("chip-img-son-rire")).toHaveCount(0);
+    await expect(page.getByTestId("chip-img-son-regard")).toHaveCount(0);
+    await expect(page.getByTestId("chip-img-imprevu")).toHaveCount(0);
+
+    await page.goto("/questions/present-detail");
+    await expect(page.getByTestId("chip-Soirées jeux")).toHaveAttribute("data-chip", "text");
+    await expect(page.getByTestId("chip-img-soirees-jeux")).toHaveCount(0);
+
+    await page.goto("/questions/essentiel");
+    await expect(page.getByTestId("chip-Surprise")).toHaveAttribute("data-chip", "text");
+    await expect(page.getByTestId("chip-img-surprise")).toHaveCount(0);
+  }
+});
+
+test("univers Étoiles : pas de --destinataire hors flux enfant", async ({ page }) => {
+  const banned: string[] = [];
+  page.on("request", (req) => {
+    if (/\/funnel\/univers\/etoiles--/.test(req.url())) banned.push(req.url());
+  });
+  await seedDraft(page, { recipient: "mari" });
+  await page.goto("/questions/univers");
+  await dismissCookies(page);
+  expect(banned).toEqual([]);
+
+  await seedDraft(page, { recipient: "enfants" });
+  await page.goto("/questions/univers");
+  await expect(page.getByTestId("chip-Étoiles")).toBeVisible();
+  await expect(page.getByTestId("chip-img-etoiles")).toHaveAttribute("src", /enfant-etoiles/);
+  expect(banned).toEqual([]);
 });
 
 test("médiateur : plus de [À COMPLÉTER] sur /cgv et /retractation", async ({ page }) => {

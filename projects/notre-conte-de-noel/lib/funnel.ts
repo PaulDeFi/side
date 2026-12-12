@@ -464,22 +464,22 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
 }
 
 /**
- * Dénominateur fixe (toutes les étapes hors figures).
- * Le numérateur suit la même liste, pour que le dernier pas soit N sur N.
+ * Le total suit le parcours réel (étapes visibles).
+ * Le compteur avance de 1 et le dernier pas est N sur N.
  */
 export function progressPool(draft: Draft): FunnelStep[] {
-  return stepPool(draft).filter((step) => step !== "figures");
+  return visibleSteps(draft);
 }
 
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
-  const pool = progressPool(draft);
-  const total = Math.max(1, pool.length);
-  const at = pool.indexOf(current);
-  if (at >= 0) return { current: at + 1, total };
   const shown = visibleSteps(draft);
+  const total = Math.max(1, shown.length);
   const idx = shown.indexOf(current);
-  if (idx >= 0) return { current: Math.min(total, idx + 1), total };
-  return { current: 1, total };
+  if (idx >= 0) return { current: idx + 1, total };
+  const all = stepPool(draft);
+  const at = all.indexOf(current);
+  const before = all.slice(0, Math.max(0, at)).filter((s) => shown.includes(s)).length;
+  return { current: Math.min(total, before + 1), total };
 }
 
 export function unassignedCharacters(draft: Draft): { role: PortraitRole; name: string }[] {

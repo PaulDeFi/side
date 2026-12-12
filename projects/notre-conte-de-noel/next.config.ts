@@ -7,7 +7,7 @@ const csp = [
   "img-src 'self' data: blob: https://www.facebook.com https://*.facebook.com https://*.fbcdn.net",
   "font-src 'self'",
   "media-src 'self' blob: data:",
-  "connect-src 'self' https://challenges.cloudflare.com https://api.stripe.com https://www.facebook.com https://graph.facebook.com https://connect.facebook.net https://cdn.jsdelivr.net",
+  "connect-src 'self' https://challenges.cloudflare.com https://api.stripe.com https://www.facebook.com https://graph.facebook.com https://connect.facebook.net",
   "frame-src https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://www.facebook.com",
   "frame-ancestors 'none'",
   "worker-src 'self' blob:",

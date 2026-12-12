@@ -9,7 +9,11 @@ const mobile = (width: number, height: number) => ({
   isMobile: true,
   hasTouch: true,
   deviceScaleFactor: 2,
+  channel: "chrome" as const,
 });
+
+const skipChrome =
+  /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts|faces\.spec\.ts/;
 
 const localEnv = {
   ...process.env,
@@ -35,7 +39,6 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
-    channel: "chrome",
   },
   webServer: isSmoke
     ? undefined
@@ -49,15 +52,30 @@ export default defineConfig({
   projects: isSmoke
     ? [{ name: "smoke", use: mobile(390, 844), testMatch: /smoke\.spec\.ts/ }]
     : [
-        { name: "iphone-se", use: mobile(375, 667), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/ },
-        { name: "iphone-14", use: mobile(390, 844), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/ },
-        { name: "pixel-5", use: mobile(393, 851), testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/ },
+        { name: "iphone-se", use: mobile(375, 667), testIgnore: skipChrome },
+        { name: "iphone-14", use: mobile(390, 844), testIgnore: skipChrome },
+        { name: "pixel-5", use: mobile(393, 851), testIgnore: skipChrome },
         {
           name: "desktop",
-          use: { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false },
-          testIgnore: /smoke\.spec\.ts|lighthouse\.spec\.ts|blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/,
+          use: { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, channel: "chrome" },
+          testIgnore: skipChrome,
         },
-        { name: "lighthouse", testMatch: /lighthouse\.spec\.ts/ },
-        { name: "checks", use: mobile(390, 844), testMatch: /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/ },
+        { name: "lighthouse", use: { channel: "chrome" }, testMatch: /lighthouse\.spec\.ts/ },
+        {
+          name: "checks",
+          use: mobile(390, 844),
+          testMatch:
+            /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/,
+        },
+        {
+          name: "faces-webkit",
+          use: { browserName: "webkit", viewport: { width: 390, height: 844 } },
+          testMatch: /faces\.spec\.ts/,
+        },
+        {
+          name: "faces-firefox",
+          use: { browserName: "firefox", viewport: { width: 1280, height: 800 } },
+          testMatch: /faces\.spec\.ts/,
+        },
       ],
 });

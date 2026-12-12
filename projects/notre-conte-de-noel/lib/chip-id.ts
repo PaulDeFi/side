@@ -101,21 +101,6 @@ export function isPlainChipStep(step: string): boolean {
   return PLAIN_STEPS.has(step);
 }
 
-/** Chemin d'image seulement s'il existe ; jamais un 404 ni le surprise générique. */
-export function funnelImageIfPresent(
-  step: string,
-  optionId: string,
-  opts: { label?: string; tone?: string | null; context?: string | null } = {},
-): string | null {
-  const src = resolveFunnelImageSrc(step, optionId, opts);
-  const rel = assetRel(src);
-  if (!FUNNEL_ASSET_FILES.has(rel)) return null;
-  if (rel === "shared/surprise.webp" && optionId !== "surprise" && opts.label !== "Surprise") {
-    return null;
-  }
-  return src;
-}
-
 /** Slug des fichiers générés (apostrophe → tiret, parenthèses conservées en suffixe). */
 export function archiveSlug(label: string): string {
   return label
@@ -145,13 +130,31 @@ function assetRel(src: string): string {
   return src.replace(/^\/funnel\//, "");
 }
 
-/** Destinataire d'abord, puis groupe (enfant / parent / grands-parents). Couple : destinataire seulement. */
+function contextGroup(opts: { tone?: string | null; context?: string | null }): string | undefined {
+  const ctx = opts.context || "";
+  const tone = opts.tone || "";
+  if (ctx === "enfants" || ctx === "petit-enfant" || ctx === "enfant" || tone === "enfant") return "enfant";
+  if (ctx === "maman" || ctx === "papa" || ctx === "parents" || ctx === "parent" || tone === "parent") {
+    return "parent";
+  }
+  if (ctx === "grands-parents" || tone === "grands-parents") return "grands-parents";
+  return undefined;
+}
+
+/** Groupe enfant / parent / grands-parents seulement. Jamais --mari ni --etoiles--destinataire. */
 export function contextKeys(opts: { tone?: string | null; context?: string | null }): string[] {
-  const keys: string[] = [];
-  if (opts.context) keys.push(opts.context);
-  const tone = fileTone(opts.tone);
-  if (tone && tone !== "couple" && !keys.includes(tone)) keys.push(tone);
-  return keys;
+  const group = contextGroup(opts);
+  return group ? [group] : [];
+}
+
+export function isCoupleOnlyOption(step: string, optionId: string): boolean {
+  return SHARED_COUPLE_OPTIONS.some((row) => row.step === step && row.option === optionId);
+}
+
+/** Ami(e) et « quelqu'un d'autre » : pas l'image de couple pour ces 4 tuiles. */
+export function hideCoupleFallback(step: string, optionId: string, tone?: string | null): boolean {
+  if (!isCoupleOnlyOption(step, optionId)) return false;
+  return tone === "ami" || tone === "autre";
 }
 
 /** Chemin réel sous /funnel/, d'après l'option du code, le ton, et le manifeste des fichiers. */
@@ -187,6 +190,20 @@ export function resolveFunnelImageSrc(
     if (FUNNEL_ASSET_FILES.has(assetRel(src))) return src;
   }
   return candidates[0] ?? chipImageSrc(step, optionId);
+}
+
+/** Chemin d'image seulement s'il existe ; jamais un 404 ni le surprise générique. */
+export function funnelImageIfPresent(
+  step: string,
+  optionId: string,
+  opts: { label?: string; tone?: string | null; context?: string | null } = {},
+): string | null {
+  if (hideCoupleFallback(step, optionId, opts.tone)) return null;
+  const src = resolveFunnelImageSrc(step, optionId, opts);
+  const rel = assetRel(src);
+  if (!FUNNEL_ASSET_FILES.has(rel)) return null;
+  if (rel === "shared/surprise.webp") return null;
+  return src;
 }
 
 export function funnelAssetCovers(step: string, optionId: string, label?: string): boolean {
