@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import {
+  BRAND,
   EXPRESS_WINDOW,
   FILM_PROMISE,
   GUARANTEE,
@@ -22,7 +23,7 @@ export default function Page() {
     <LegalPage title="Conditions générales de vente">
       <p>
         Vendeur : {companyLine()}, {C.adresse}, SIRET {C.siret}. Ces CGV s'appliquent aux commandes de
-        films d'animation personnalisés sur instatech.fr.
+        films d'animation personnalisés sur {BRAND.domain}.
       </p>
       <h2>Objet</h2>
       <p>

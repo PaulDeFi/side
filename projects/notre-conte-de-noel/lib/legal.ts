@@ -1,7 +1,10 @@
+import { contactEmail } from "./brand.ts";
+
 /**
  * Identité de l'éditeur — à changer ici seulement.
  * Médiateur : mention neutre tant qu'aucune adhésion n'est faite.
  */
+
 export const COMPANY = {
   legalName: "Paul Laulan",
   tradeName: "Notre Conte de Noël",
@@ -12,12 +15,18 @@ export const COMPANY = {
   vatRegime: "Assujetti à la TVA, TVA 20 %, n° FR53921062188",
   vatIncluded: "TVA 20 % incluse",
   publication: "Paul Laulan",
-  email: "paul@instatech.fr",
+  get email() {
+    return contactEmail();
+  },
   /** Pas de nom inventé : coller nom + site après adhésion. */
-  mediateur: "Médiateur de la consommation : en cours de désignation, nous contacter à paul@instatech.fr",
+  get mediateur() {
+    return `Médiateur de la consommation : en cours de désignation, nous contacter à ${contactEmail()}`;
+  },
   host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA",
-  dpo: "paul@instatech.fr",
-} as const;
+  get dpo() {
+    return contactEmail();
+  },
+};
 
 /** @deprecated utiliser COMPANY */
 export const COMPANY_PLACEHOLDERS = COMPANY;

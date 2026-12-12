@@ -116,7 +116,7 @@ test("SMTP : sendViaSmtp envoie from/to sans réseau réel", async () => {
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "client@ex.fr");
   assert.equal(sent[0].subject, "Sujet");
-  assert.match(String(sent[0].from), /paul@instatech.fr/);
+  assert.match(String(sent[0].from), /paul@contedenoel.fr/);
 });
 
 test("sans prénom : Bonjour, et pas Bonjour ,", () => {

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
-import { BRAND } from "@/lib/brand";
+import { BRAND, SITE_URL } from "@/lib/brand";
 import { CookieBanner } from "@/components/cookie-banner";
 import { MetaPixel } from "@/components/meta-pixel";
 import { SiteChrome } from "@/components/site-chrome";
@@ -16,7 +16,7 @@ const onest = Onest({
   variable: "--font-onest",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.instatech.fr";
+const siteUrl = SITE_URL;
 
 export const viewport: Viewport = {
   themeColor: "#1b4d36",

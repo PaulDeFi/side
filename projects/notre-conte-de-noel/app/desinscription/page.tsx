@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { getOrderByUnsubToken } from "@/lib/orders";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default async function Page({
       <h1 className="font-serif text-4xl">Désinscription</h1>
       {!token || !order ? (
         <p className="mt-4 text-muted-foreground">
-          Lien invalide. Si des messages continuent, écrivez à paul@instatech.fr.
+          Lien invalide. Si des messages continuent, écrivez à {BRAND.email}.
         </p>
       ) : done ? (
         <p className="mt-4 text-muted-foreground" data-testid="unsub-done">

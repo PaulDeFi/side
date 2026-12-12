@@ -7,7 +7,7 @@ import { euros } from "./pricing.ts";
 import { statusLabel } from "./status-labels.ts";
 import { voucherRedeemPath } from "./vouchers.ts";
 
-/** OVH pro (boîte paul@instatech.fr). Surcharge : SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS. */
+/** OVH Zimbra (boîte paul@contedenoel.fr). Surcharge : SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS. */
 export const DEFAULT_SMTP_HOST = "pro3.mail.ovh.net";
 export const DEFAULT_SMTP_PORT = 587;
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PHOTO_RETENTION } from "@/lib/brand";
+import { BRAND, PHOTO_RETENTION } from "@/lib/brand";
 import { showAllRecipients } from "@/lib/flags";
 import { nbspFr } from "@/lib/nbsp";
 import { pageMeta } from "@/lib/seo";
@@ -18,7 +18,7 @@ const FAQ = [
   },
   {
     q: "Mon film n'est pas arrivé",
-    a: "Écrivez à paul@instatech.fr avec le numéro de commande. Nous regardons la file avant de répondre autre chose.",
+    a: `Écrivez à ${BRAND.email} avec le numéro de commande. Nous regardons la file avant de répondre autre chose.`,
   },
   {
     q: "Je me suis trompé d'e-mail",
@@ -26,7 +26,7 @@ const FAQ = [
   },
   {
     q: "Commandes closes pour Noël",
-    a: "À partir du 22 décembre, 00 h 00, nous ne prenons plus de commande pour Noël. Écrivez à paul@instatech.fr.",
+    a: `À partir du 22 décembre, 00 h 00, nous ne prenons plus de commande pour Noël. Écrivez à ${BRAND.email}.`,
   },
   {
     q: "Les personnages ne me plaisent pas",
@@ -68,8 +68,8 @@ export default function Page() {
       </dl>
       <p className="mt-8 text-sm">
         Contact :{" "}
-        <a className="inline-flex min-h-12 items-center underline" href="mailto:paul@instatech.fr">
-          paul@instatech.fr
+        <a className="inline-flex min-h-12 items-center underline" href={`mailto:${BRAND.email}`}>
+          {BRAND.email}
         </a>{" "}
         ·{" "}
         <Link className="inline-flex min-h-[44px] items-center underline" href="/retractation">

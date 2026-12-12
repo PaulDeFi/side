@@ -29,7 +29,7 @@ test("l'éditeur est renseigné, SIRET et TVA intra remplis", () => {
   assert.match(COMPANY.adresse, /Issy-les-Moulineaux/);
   assert.equal(COMPANY.siret, "921 062 188 00013");
   assert.equal(COMPANY.vatNumber, "FR53921062188");
-  assert.equal(COMPANY.email, "paul@instatech.fr");
+  assert.equal(COMPANY.email, "paul@contedenoel.fr");
   assert.match(COMPANY.host, /Vercel/);
   const blob = ["lib/legal.ts", ...pages]
     .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
@@ -49,7 +49,7 @@ test("régime de TVA renseigné, médiateur sans nom inventé", () => {
   assert.equal(COMPANY.vatIncluded, "TVA 20 % incluse");
   assert.doesNotMatch(COMPANY.mediateur, /À COMPLÉTER/);
   assert.match(COMPANY.mediateur, /en cours de désignation/);
-  assert.match(COMPANY.mediateur, /paul@instatech\.fr/);
+  assert.match(COMPANY.mediateur, /paul@contedenoel\.fr/);
   assert.doesNotMatch(COMPANY.mediateur, /FEVAD|CM2C|Medicys|CNPM/i);
   const blob = [...pages, "components/offer-form.tsx"]
     .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))
