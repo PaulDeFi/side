@@ -60,7 +60,22 @@ textarea:focus-visible {
 
 .page-frame {
   background: var(--frame);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 72%, white);
+}
+
+/* Le liseré doré reste au-dessus du contenu (carrousel compris), tout autour de l'écran. */
+.page-frame::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  border: 4px solid var(--gold);
+  pointer-events: none;
+  z-index: 60;
+}
+
+@media (min-width: 640px) {
+  .page-frame::after {
+    border-width: 3px;
+  }
 }
 
 .sheet {
