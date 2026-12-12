@@ -5,8 +5,10 @@ import { PhotoTo3d } from "@/components/photo-to-3d";
 import { PricingGrid } from "@/components/pricing-grid";
 import { HeroSocialProof, TestimonialSection } from "@/components/social-proof";
 import { StillCarousel } from "@/components/still-carousel";
-import { FILM_PROMISE, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
-import { showUpsells } from "@/lib/flags";
+import { FILM_PROMISE, GUARANTEE, ORDER_DEADLINE, PHOTO_RETENTION } from "@/lib/brand";
+import { showAllRecipients, showUpsells } from "@/lib/flags";
+import { HERO_TALL_SRC, HERO_WIDE_SRC } from "@/lib/hero-media";
+import { nbspFr } from "@/lib/nbsp";
 import { RECIPIENT_LABELS, visibleRecipients } from "@/lib/funnel";
 import type { SocialProof } from "@/lib/social-proof";
 
@@ -43,23 +45,23 @@ const FAQ = [
   },
   {
     q: "Où vont vos photos ?",
-    a: "Nous les utilisons uniquement pour créer les personnages. Nous les effaçons 30 jours après la livraison, ou plus tôt si vous le demandez. Pour un enfant, vous confirmez l'autorité parentale.",
+    a: `Nous les utilisons uniquement pour créer les personnages. Nous les effaçons ${PHOTO_RETENTION.label}, ou plus tôt si vous le demandez. Une photo envoyée pour un aperçu, sans commande, est effacée automatiquement au bout de ${PHOTO_RETENTION.previewDays} jours.${showAllRecipients() ? " Pour un enfant, vous confirmez l'autorité parentale." : ""}`,
   },
 ];
 
 export function HomePage({ proof }: { proof: SocialProof }) {
   return (
-    <main className="mx-auto max-w-6xl space-y-4">
+    <main className="mx-auto max-w-6xl space-y-4 max-sm:[--sticky-cta-h:4.75rem] sm:[--sticky-cta-h:0px] max-sm:[&_section]:pb-[max(2.5rem,var(--sticky-cta-h))]">
       <section className="sheet overflow-hidden px-5 pb-8 pt-5 sm:px-10 sm:pb-12 sm:pt-6">
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
           <h1 className="order-1 text-[1.7rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
-            Votre propre conte de Noël.
+            Votre propre film de Noël.
             <span className="mt-1 block text-holly" data-testid="hero-accent">
               Vous en êtes les héros.
             </span>
           </h1>
           <div className="order-3 min-w-0 lg:order-2 lg:row-span-2" id="exemple">
-            <HeroFilm />
+            <HeroFilm wideSrc={HERO_WIDE_SRC} tallSrc={HERO_TALL_SRC} />
           </div>
           <div className="order-2 lg:order-3">
             <div className="mt-1 sm:mt-4">
@@ -118,7 +120,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10" id="destinataires" data-testid="home-recipients">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Vous offrez le film à qui ?</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{nbspFr("Vous offrez le film à qui ?")}</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Choisissez. Pour l&apos;instant, le parcours couple.
         </p>
@@ -174,8 +176,8 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         <dl className="mt-8 space-y-3">
           {FAQ.map((item) => (
             <div key={item.q} className="rounded-[32px] border border-border bg-muted p-5">
-              <dt className="font-semibold">{item.q}</dt>
-              <dd className="mt-2 text-sm text-muted-foreground">{item.a}</dd>
+              <dt className="font-semibold">{nbspFr(item.q)}</dt>
+              <dd className="mt-2 text-sm text-muted-foreground">{nbspFr(item.a)}</dd>
             </div>
           ))}
         </dl>
@@ -198,7 +200,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
             Lire les CGV
           </Link>
         </p>
-        <div className="mt-8 pb-24 sm:pb-0">
+        <div className="mt-8">
           <CtaButton wide>
             Créer mon film
             <span aria-hidden className="ml-2">
@@ -207,7 +209,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
           </CtaButton>
         </div>
       </section>
-      <div className="fixed inset-x-0 bottom-0 z-20 p-2 sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 p-2 sm:hidden" data-testid="home-sticky-cta">
         <div className="rounded-full bg-primary shadow-lg">
           <CtaButton light={false}>Créer mon film</CtaButton>
         </div>

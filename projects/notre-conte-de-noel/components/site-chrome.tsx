@@ -88,30 +88,33 @@ function Footer({ nested = false, homePad = false }: { nested?: boolean; homePad
         <nav className="mt-3 flex flex-wrap items-center gap-x-1" data-testid="footer-offer">
           <span className="mr-1 font-medium text-foreground">Offrir à</span>
           {OFFER_LINKS.map((item, i) => (
-            <span key={item.href} className="inline-flex items-center">
-              {i > 0 ? (
-                <span aria-hidden className="px-1">
+            <span key={item.href} className="inline-flex items-center whitespace-nowrap">
+              <Link className="inline-flex min-h-11 min-w-11 items-center justify-center px-1.5 hover:underline" href={item.href}>
+                {item.label}
+              </Link>
+              {i < OFFER_LINKS.length - 1 ? (
+                <span aria-hidden className="select-none px-0.5">
                   ·
                 </span>
               ) : null}
-              <Link className="inline-flex min-h-11 items-center hover:underline" href={item.href}>
-                {item.label}
-              </Link>
             </span>
           ))}
         </nav>
       ) : null}
-      <nav className="mt-2 flex flex-wrap items-center gap-x-1" data-testid="footer-legal">
+      <nav className="mt-2 flex flex-wrap items-center gap-x-0 gap-y-0" data-testid="footer-legal">
         {LEGAL_LINKS.map((item, i) => (
-          <span key={item.href} className="inline-flex items-center">
-            {i > 0 ? (
-              <span aria-hidden className="px-1">
+          <span key={item.href} className="inline-flex items-center whitespace-nowrap">
+            <Link
+              className="inline-flex min-h-11 min-w-11 items-center justify-center px-1.5 hover:underline"
+              href={item.href}
+            >
+              {item.label}
+            </Link>
+            {i < LEGAL_LINKS.length - 1 ? (
+              <span aria-hidden className="select-none px-0.5">
                 ·
               </span>
             ) : null}
-            <Link className="inline-flex min-h-11 items-center hover:underline" href={item.href}>
-              {item.label}
-            </Link>
           </span>
         ))}
       </nav>

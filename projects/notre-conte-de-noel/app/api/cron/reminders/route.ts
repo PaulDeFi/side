@@ -1,4 +1,5 @@
 import { listOrders, saveOrder } from "@/lib/orders";
+import { purgePreviewPhotos } from "@/lib/photos";
 import { REMINDER_SLOTS, sendReminder, shouldSendReminder } from "@/lib/reminders";
 import { withJson } from "@/lib/http";
 
@@ -29,10 +30,12 @@ async function runReminders(dry: boolean) {
       items.push({ orderId: order.id, slot, detail: result.detail });
     }
   }
+  const photos = dry ? [] : await purgePreviewPhotos(orders);
   return {
     sent: dry ? 0 : items.length,
     due: items.length,
     items,
+    photosPurged: photos,
     resend: Boolean(process.env.RESEND_API_KEY),
     note: process.env.RESEND_API_KEY ? undefined : "RESEND_API_KEY absente : aucun envoi.",
   };

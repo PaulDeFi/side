@@ -21,13 +21,13 @@ export const PHOTO_TO_PIXAR_PAIRS: PhotoPixarPair[] = [
   },
   {
     id: "couple-d",
-    name: "Couple D",
+    name: "",
     photo: "/examples/couple-D-photo.webp",
     film: "/examples/couple-D-pixar.webp",
   },
   {
     id: "couple-e",
-    name: "Couple E",
+    name: "",
     photo: "/examples/couple-E-photo.webp",
     film: "/examples/couple-E-pixar.webp",
   },

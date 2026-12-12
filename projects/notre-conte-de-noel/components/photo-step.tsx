@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { CONSENT_COPY } from "@/lib/consent";
 import { NaturalFitImg } from "@/components/natural-fit-img";
-import { FACE_CROP_EDGE, facesFromFile } from "@/lib/faces";
+import { FACE_CROP_EDGE, facesFromFile, facesQualityWarning } from "@/lib/faces";
 import {
   applyCharacterPhoto,
   funnelCharacters,
@@ -56,6 +56,7 @@ export function PhotoStep({
     recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
   });
   const faces = draft.photoFaces || [];
+  const qualityAlert = facesQualityWarning(faces);
 
   async function onPick(list: FileList | File[] | null) {
     const files = list ? Array.from(list) : [];
@@ -250,6 +251,12 @@ export function PhotoStep({
         </p>
       ) : null}
 
+      {qualityAlert ? (
+        <p className="mt-6 rounded-[24px] border border-primary bg-muted px-4 py-3 text-sm text-primary" data-testid="photo-quality-alert">
+          {qualityAlert}
+        </p>
+      ) : null}
+
       <div className="mt-6 space-y-4" data-testid="photo-slots">
         {faces.map((face, index) => (
           <article key={face.id} className="rounded-[28px] border border-border bg-muted p-3" data-testid={`photo-face-${index}`}>
@@ -264,11 +271,6 @@ export function PhotoStep({
               className="mx-auto rounded-full object-cover object-center"
               testId={index === 0 ? "photo-preview-recipient" : undefined}
             />
-            {face.warning ? (
-              <p className="mt-2 text-sm text-primary" data-testid={`photo-face-warning-${index}`}>
-                {face.warning}
-              </p>
-            ) : null}
             <p className="mt-2 text-sm" data-testid={index === 0 ? "photo-stored" : undefined}>
               Photo enregistrée sur cet appareil
             </p>

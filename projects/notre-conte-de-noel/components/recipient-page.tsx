@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
 import { ORDER_DEADLINE } from "@/lib/brand";
+import { showAllRecipients } from "@/lib/flags";
 import type { RecipientId } from "@/lib/funnel";
 
 export type RecipientCopy = {
@@ -68,6 +69,7 @@ export function RecipientPage({ copy, destinataire }: { copy: RecipientCopy; des
         </dl>
       </section>
 
+      {showAllRecipients() ? (
       <p className="mt-10 text-sm">
         Autres destinataires :{" "}
         <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href="/offrir-a-couple">
@@ -87,6 +89,13 @@ export function RecipientPage({ copy, destinataire }: { copy: RecipientCopy; des
         </Link>
         .
       </p>
+      ) : (
+        <p className="mt-10 text-sm">
+          <Link className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href="/offrir-a-couple">
+            Offrir à un couple
+          </Link>
+        </p>
+      )}
       <div className="mt-8">
         <CtaButton href={href} />
       </div>

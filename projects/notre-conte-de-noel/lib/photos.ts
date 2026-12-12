@@ -107,18 +107,92 @@ export async function deletePhoto(storagePath: string): Promise<void> {
   }
 }
 
+export const PREVIEW_PHOTO_DAYS = PHOTO_RETENTION.previewDays;
+export const PHOTO_RETENTION_DAYS = PHOTO_RETENTION.daysAfterDelivery;
+
+function photoExpired(
+  order: { photosDeleteAfter: string; deliveredAt?: string },
+  now: string,
+): boolean {
+  return Date.parse(order.photosDeleteAfter) <= Date.parse(now);
+}
+
+export async function listPhotoKeys(): Promise<{ path: string; createdAt: string }[]> {
+  if (supabaseConfigured()) {
+    const { getSupabase } = await import("./supabase.ts");
+    const sb = getSupabase();
+    const out: { path: string; createdAt: string }[] = [];
+    const { data: roots, error } = await sb.storage.from(PHOTO_BUCKET).list("", { limit: 1000 });
+    if (error || !roots) return out;
+    for (const entry of roots) {
+      if (!entry.name) continue;
+      if (entry.metadata) {
+        out.push({ path: entry.name, createdAt: entry.created_at || new Date().toISOString() });
+        continue;
+      }
+      const { data: files } = await sb.storage.from(PHOTO_BUCKET).list(entry.name, { limit: 1000 });
+      for (const file of files || []) {
+        if (!file.name) continue;
+        out.push({
+          path: `${entry.name}/${file.name}`,
+          createdAt: file.created_at || `${entry.name}T00:00:00.000Z`,
+        });
+      }
+    }
+    return out;
+  }
+  const { readdir, stat } = await import("node:fs/promises");
+  const root = await localPhotoDir();
+  const out: { path: string; createdAt: string }[] = [];
+  async function walk(rel: string): Promise<void> {
+    const dir = rel ? path.join(root, rel) : root;
+    let entries: string[] = [];
+    try {
+      entries = await readdir(dir);
+    } catch {
+      return;
+    }
+    for (const name of entries) {
+      const next = rel ? `${rel}/${name}` : name;
+      const full = path.join(root, next);
+      const info = await stat(full);
+      if (info.isDirectory()) await walk(next);
+      else out.push({ path: next, createdAt: info.mtime.toISOString() });
+    }
+  }
+  await walk("");
+  return out;
+}
+
 export async function purgeExpiredPhotos(
   orders: { photoPath?: string; photosDeleteAfter: string; deliveredAt?: string }[],
   now = new Date().toISOString(),
 ): Promise<string[]> {
   const removed: string[] = [];
   for (const order of orders) {
-    if (!order.photoPath || !order.deliveredAt) continue;
-    if (Date.parse(order.photosDeleteAfter) > Date.parse(now)) continue;
+    if (!order.photoPath) continue;
+    if (!photoExpired(order, now)) continue;
     await deletePhoto(order.photoPath);
     removed.push(order.photoPath);
   }
   return removed;
 }
 
-export const PHOTO_RETENTION_DAYS = PHOTO_RETENTION.daysAfterDelivery;
+/** Photos d'aperçu sans commande, ou fichiers orphelins, au-delà de 7 jours. */
+export async function purgePreviewPhotos(
+  orders: { photoPath?: string; photosDeleteAfter: string; deliveredAt?: string }[],
+  now = new Date().toISOString(),
+  listed?: { path: string; createdAt: string }[],
+): Promise<string[]> {
+  const removed = await purgeExpiredPhotos(orders, now);
+  const referenced = new Set(orders.map((order) => order.photoPath).filter(Boolean) as string[]);
+  const files = listed ?? (await listPhotoKeys());
+  const horizon = Date.parse(now) - PREVIEW_PHOTO_DAYS * 24 * 60 * 60 * 1000;
+  for (const file of files) {
+    if (referenced.has(file.path)) continue;
+    if (Date.parse(file.createdAt) > horizon) continue;
+    await deletePhoto(file.path);
+    removed.push(file.path);
+  }
+  return removed;
+}

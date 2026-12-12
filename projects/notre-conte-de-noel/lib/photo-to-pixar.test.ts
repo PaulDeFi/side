@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PHOTO_TO_PIXAR_PAIRS } from "./photo-to-pixar.ts";
 
-test("home : Léa, Paul, et les couples D E", () => {
+test("home : Léa, Paul, et deux couples sans libellé interne", () => {
   assert.equal(PHOTO_TO_PIXAR_PAIRS.length, 4);
   assert.equal(
     PHOTO_TO_PIXAR_PAIRS.every((p) => Boolean(p.photo && p.film)),
@@ -25,5 +25,7 @@ test("home : Léa, Paul, et les couples D E", () => {
     const pair = PHOTO_TO_PIXAR_PAIRS.find((p) => p.id === id);
     assert.ok(pair?.photo?.includes("/examples/couple-"));
     assert.ok(pair?.film?.includes("/examples/couple-"));
+    assert.equal(pair?.name, "");
+    assert.doesNotMatch(pair?.name || "", /Couple [DE]/);
   }
 });

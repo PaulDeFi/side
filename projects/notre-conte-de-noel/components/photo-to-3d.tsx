@@ -39,10 +39,18 @@ export function PhotoTo3d() {
           className="rounded-[32px] border border-border bg-muted p-3"
           data-testid={`photo-to-3d-pair-${pair.id}`}
         >
-          <p className="px-1 text-sm font-semibold">{pair.name}</p>
+          {pair.name ? <p className="px-1 text-sm font-semibold">{pair.name}</p> : null}
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <Slot src={pair.photo} alt={`Photo de référence, ${pair.name}`} caption="Votre photo" />
-            <Slot src={pair.film} alt={`Personnage 3D de ${pair.name}`} caption="Dans le film" />
+            <Slot
+              src={pair.photo}
+              alt={pair.name ? `Photo de référence, ${pair.name}` : "Photo de référence d'un couple"}
+              caption="Votre photo"
+            />
+            <Slot
+              src={pair.film}
+              alt={pair.name ? `Personnage 3D de ${pair.name}` : "Personnages 3D du couple"}
+              caption="Dans le film"
+            />
           </div>
         </article>
       ))}

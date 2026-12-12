@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PHOTO_RETENTION } from "@/lib/brand";
+import { showAllRecipients } from "@/lib/flags";
+import { nbspFr } from "@/lib/nbsp";
 
 export const metadata: Metadata = { title: "Aide" };
 
@@ -42,7 +45,7 @@ const FAQ = [
   },
   {
     q: "Photos",
-    a: "Nous les utilisons uniquement pour créer les personnages. Nous les effaçons 30 jours après livraison, ou plus tôt si vous le demandez. Enfant : vous confirmez l'autorité parentale.",
+    a: `Nous les utilisons uniquement pour créer les personnages. Nous les effaçons ${PHOTO_RETENTION.label}, ou plus tôt si vous le demandez. Une photo envoyée pour un aperçu, sans commande, est effacée automatiquement au bout de ${PHOTO_RETENTION.previewDays} jours.${showAllRecipients() ? " Enfant : vous confirmez l'autorité parentale." : ""}`,
   },
 ];
 
@@ -53,8 +56,8 @@ export default function Page() {
       <dl className="mt-8 space-y-4">
         {FAQ.map((item) => (
           <div key={item.q} className="rounded-3xl border border-border bg-card p-4">
-            <dt className="font-medium">{item.q}</dt>
-            <dd className="mt-2 text-sm text-muted-foreground">{item.a}</dd>
+            <dt className="font-medium">{nbspFr(item.q)}</dt>
+            <dd className="mt-2 text-sm text-muted-foreground">{nbspFr(item.a)}</dd>
           </div>
         ))}
       </dl>

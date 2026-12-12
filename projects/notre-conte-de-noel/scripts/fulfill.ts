@@ -1,5 +1,5 @@
 import { getOrder, listOrders, saveOrder } from "../lib/orders.ts";
-import { purgeExpiredPhotos } from "../lib/photos.ts";
+import { purgePreviewPhotos } from "../lib/photos.ts";
 import { runApprovedToQa, runPaidToScenario } from "../lib/pipeline/index.ts";
 
 const action = process.argv[2] || "list";
@@ -7,7 +7,7 @@ const id = process.argv[3];
 
 if (action === "purge-photos") {
   const orders = await listOrders();
-  const removed = await purgeExpiredPhotos(orders);
+  const removed = await purgePreviewPhotos(orders);
   console.log(JSON.stringify({ removed }, null, 2));
   process.exit(0);
 }

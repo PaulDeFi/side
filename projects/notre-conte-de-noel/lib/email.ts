@@ -86,7 +86,7 @@ ${BRAND.email}`;
 }
 
 export function statusEmail(order: Order, message: string): { subject: string; html: string; text: string } {
-  const subject = `Votre conte — ${order.status.replaceAll("_", " ")}`;
+  const subject = `Votre film — ${order.status.replaceAll("_", " ")}`;
   const text = `${message}\n\nCommande ${order.id}\n${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}`;
   const html = `<p>${escapeHtml(message)}</p><p>Commande <code>${escapeHtml(order.id)}</code></p>`;
   return { subject, html, text };
@@ -94,7 +94,7 @@ export function statusEmail(order: Order, message: string): { subject: string; h
 
 export function deliveryEmail(order: Order): { subject: string; html: string; text: string } {
   const url = `${SITE_URL}/film/${order.id}?token=${order.customerToken}`;
-  const subject = `Votre conte est prêt — ${BRAND.name}`;
+  const subject = `Votre film est prêt — ${BRAND.name}`;
   const text = `Il est temps de baisser la lumière.\n\nRegarder le film : ${url}\n\nFilm généré par IA, usage privé. Conservé ${process.env.FILM_RETENTION_DAYS || 365} jours.`;
   const html = `<p>Il est temps de baisser la lumière.</p><p><a href="${url}">Ouvrir le film</a></p><p>Film généré par IA, usage privé.</p>`;
   return { subject, html, text };

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { PHOTO_RETENTION } from "@/lib/brand";
+import { showAllRecipients } from "@/lib/flags";
 import { COMPANY as C, companyLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
@@ -15,11 +17,14 @@ export default function Page() {
         Prénoms, souvenirs, e-mail, paiement (via Stripe), UTM publicitaires, et photos si vous en
         envoyez. Base : exécution du contrat. Marketing : consentement.
       </p>
-      <h2>Photos et enfants</h2>
+      <h2>Photos{showAllRecipients() ? " et enfants" : ""}</h2>
       <p>
         Les photos servent uniquement à dessiner les figures. Elles ne sont pas publiées. Durée de
-        conservation : 30 jours après livraison, puis suppression, ou plus tôt sur demande. Pour un mineur, le titulaire
-        de l'autorité parentale doit consentir. Pas d'inscription directe des moins de 15 ans.
+        conservation : 30 jours après livraison ({PHOTO_RETENTION.label}), puis suppression, ou plus tôt sur demande.
+        Une photo envoyée pour un aperçu, sans commande, est effacée automatiquement au bout de 7 jours.
+        {showAllRecipients()
+          ? " Pour un mineur, le titulaire de l'autorité parentale doit consentir. Pas d'inscription directe des moins de 15 ans."
+          : ""}
       </p>
       <h2>Sous-traitants</h2>
       <p>

@@ -27,10 +27,10 @@ export function reminderCopy(
   const lines: Record<ReminderSlot, { subject: string; body: string }> = {
     r1: {
       subject: `Votre affiche vous attend — ${BRAND.name}`,
-      body: `L'affiche de ${order.draft.recipientFirstName || "votre conte"} est prête. Elle n'engage pas de paiement.`,
+      body: `L'affiche de ${order.draft.recipientFirstName || "votre film"} est prête. Elle n'engage pas de paiement.`,
     },
     r2: {
-      subject: `On a gardé votre conte — ${BRAND.name}`,
+      subject: `On a gardé votre film — ${BRAND.name}`,
       body: `Trois questions suffisaient. Le lien vers l'offre est toujours là, sans relance commerciale hors consentement.`,
     },
     r3: {

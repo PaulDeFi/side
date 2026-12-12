@@ -1,3 +1,4 @@
+import { de } from "./fr.ts";
 import type { Draft } from "./funnel.ts";
 import { titleFromDraft } from "./funnel.ts";
 
@@ -18,7 +19,7 @@ export function templateStoryPreview(draft: Draft): StoryPreview {
     ? `Il était une fois ${who}, ${companion.toLowerCase()} sous le bras, et une veille de Noël qui n'appartient qu'à vous.`
     : `Il était une fois ${who}, un réveillon, et une histoire que personne d'autre ne raconte comme vous.`;
   const chapters = [
-    universe ? `Le monde de ${universe.toLowerCase()}` : `Le premier soir de ${titleFromDraft(draft)}`,
+    universe ? `Le monde ${de(universe.toLowerCase())}` : `Le premier soir ${de(titleFromDraft(draft))}`,
     `Là-bas, ${place.toLowerCase()}`,
     laugh.charAt(0).toUpperCase() + laugh.slice(1),
     draft.present.trim() || "Ce qui vous définit aujourd'hui",

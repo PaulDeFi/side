@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import { FunnelWizard } from "@/components/funnel-wizard";
+import { shouldRedirectRecipient } from "@/lib/flags";
 import { RECIPIENTS, type RecipientId } from "@/lib/funnel";
 
 export const metadata: Metadata = {
@@ -18,6 +19,9 @@ export default async function Page({
     ? (params.destinataire as RecipientId)
     : undefined;
   const short = params.court === "1";
+  if (destinataire && shouldRedirectRecipient(destinataire)) {
+    permanentRedirect("/offrir-a-couple");
+  }
   if (destinataire) {
     const q = new URLSearchParams({ destinataire });
     if (short) q.set("court", "1");

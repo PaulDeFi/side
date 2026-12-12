@@ -24,6 +24,10 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+const showAllRecipients =
+  process.env.NEXT_PUBLIC_SHOW_ALL_RECIPIENTS === "1" ||
+  process.env.NEXT_PUBLIC_SHOW_ALL_RECIPIENTS === "true";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["ffmpeg-static"],
@@ -36,6 +40,14 @@ const nextConfig: NextConfig = {
   transpilePackages: ["heic2any", "@mediapipe/tasks-vision"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async redirects() {
+    if (showAllRecipients) return [];
+    return [
+      { source: "/offrir-a-enfants", destination: "/offrir-a-couple", permanent: true },
+      { source: "/offrir-a-maman", destination: "/offrir-a-couple", permanent: true },
+      { source: "/offrir-a-grands-parents", destination: "/offrir-a-couple", permanent: true },
+    ];
   },
 };
 

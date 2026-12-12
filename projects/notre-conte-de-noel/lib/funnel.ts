@@ -131,7 +131,6 @@ export const RIRE_WHAT_CHIPS = [
   "Un plat brûlé",
   "Un verre renversé",
   "En retard ou au mauvais endroit",
-  "Un cadeau raté",
   "Je ne sais plus",
 ];
 
@@ -523,15 +522,50 @@ export function progressPool(draft: Draft): FunnelStep[] {
   return stepPool(draft).filter((step) => !progressSkip(step, draft));
 }
 
+/** Compteur : parcours couple dès l'écran destinataire (flag off), + présence photo. */
+function progressDraft(draft: Draft): Draft {
+  if (draft.recipient) return draft;
+  if (!showAllRecipients()) return { ...draft, recipient: "mari" };
+  return draft;
+}
+
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
-  const shown = visibleSteps(draft);
-  const total = Math.max(1, progressPool(draft).length, shown.length);
+  const counted = progressDraft(draft);
+  const shown = visibleSteps(counted);
+  const total = Math.max(1, progressPool(counted).length, shown.length);
   const idx = shown.indexOf(current);
   if (idx >= 0) return { current: idx + 1, total };
-  const all = stepPool(draft);
+  const all = stepPool(counted);
   const at = all.indexOf(current);
   const before = all.slice(0, Math.max(0, at)).filter((s) => shown.includes(s)).length;
   return { current: Math.min(total, before + 1), total };
+}
+
+export const FIRST_NAME_MAX = 24;
+
+export function foldName(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/['’]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+export function sameFirstName(a: string, b: string): boolean {
+  const left = foldName(a);
+  const right = foldName(b);
+  return Boolean(left && right && left === right);
+}
+
+export function photoNeedsMoreFaces(draft: Draft): boolean {
+  const named = {
+    ...draft,
+    recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
+  };
+  const people = funnelCharacters(named).filter((person) => person.role !== "pet");
+  const n = draft.photoFaces?.length ?? 0;
+  return n > 0 && n < people.length;
 }
 
 export function unassignedCharacters(draft: Draft): { role: PortraitRole; name: string }[] {
@@ -583,7 +617,7 @@ function appearanceFilled(value: Appearance): boolean {
 export function validateStep(step: FunnelStep, draft: Draft): string | null {
   switch (step) {
     case "destinataire":
-      return draft.recipient ? null : "Choisissez à qui s'adresse le conte.";
+      return draft.recipient ? null : "Choisissez à qui s'adresse le film.";
     case "occasion":
       return need(draft.occasion, "Choisissez l'occasion.");
     case "duree":
@@ -619,12 +653,26 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
       if (!has) return null;
       return photoConsentError(draft);
     }
-    case "prenom-destinataire":
+    case "prenom-destinataire": {
       if (isCoupleLike(draft.recipient)) {
         if (!draft.buyerFirstName.trim()) return "Indiquez votre prénom.";
-        return need(draft.recipientFirstName, "Indiquez le prénom de votre conjoint(e).");
+        const other = need(draft.recipientFirstName, "Indiquez le prénom de votre conjoint(e).");
+        if (other) return other;
+      } else {
+        const named = need(draft.recipientFirstName, "Indiquez le prénom à l'écran.");
+        if (named) return named;
       }
-      return need(draft.recipientFirstName, "Indiquez le prénom à l'écran.");
+      if (
+        draft.buyerFirstName.trim().length > FIRST_NAME_MAX ||
+        draft.recipientFirstName.trim().length > FIRST_NAME_MAX
+      ) {
+        return `${FIRST_NAME_MAX} caractères maximum.`;
+      }
+      if (isCoupleLike(draft.recipient) && sameFirstName(draft.buyerFirstName, draft.recipientFirstName)) {
+        return "Deux prénoms identiques. Distinguez-les.";
+      }
+      return null;
+    }
     case "apparence-1":
       return appearanceFilled(draft.appearance) ? null : "Un trait, ou revenez à la photo.";
     case "prenom-acheteur":
@@ -648,6 +696,9 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "portraits":
       return null;
     case "photo-qui": {
+      if (photoNeedsMoreFaces(draft)) {
+        return "Cette photo ne montre pas assez de visages. Changez de photo, ou continuez sans.";
+      }
       if (photoQuiState(draft) !== "partial") return null;
       const names = unassignedCharacters(draft).map((person) => person.name);
       return `Attribuez un visage à chaque personne (${names.join(", ")}).`;
@@ -674,7 +725,7 @@ export function titleFromDraft(draft: Draft): string {
     return `${draft.buyerFirstName.trim()} & ${a}`;
   }
   if (a) return a;
-  return "Votre conte";
+  return "Votre film";
 }
 
 export function applyCharacterPhoto(
@@ -717,7 +768,7 @@ const DEFAULT_CHIPS: Partial<Record<FunnelStep, string[]>> = {
   "rire-detail": RIRE_WHO_CHIPS,
   present: ["On se soutient", "On se taquine", "On construit", "On se retrouve"],
   "present-detail": PRESENT_DETAIL_CHIPS,
-  sentiment: ["Aimé(e)", "Fier / fière", "Ému(e)", "En sécurité"],
+  sentiment: ["Aimé(e)", "Fier(e)", "Ému(e)", "En sécurité"],
   essentiel: ["Un lieu", "Un objet", "Un animal", "Une phrase", "Surprise"],
   univers: ["Forêt", "Maison magique", "Étoiles", "Animaux", "Neige", "Surprise"],
   doudou: ["Doudou", "Chien", "Chat", "Peluche", "Aucun"],
@@ -863,7 +914,7 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       couple: "Comment ça commence ?",
     },
     univers: {
-      enfant: "Dans quel univers se passe le conte ?",
+      enfant: "Dans quel univers se passe le film ?",
     },
     doudou: {
       enfant: "Un doudou ou un compagnon ?",
@@ -880,10 +931,10 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
     byTone[step]?.[tone] ||
     byTone[step]?.couple ||
     {
-      destinataire: "À qui offrez-vous ce conte ?",
+      destinataire: "À qui offrez-vous ce film ?",
       occasion: "Pour quelle occasion ?",
       duree: "Depuis combien de temps ?",
-      univers: "Dans quel univers se passe le conte ?",
+      univers: "Dans quel univers se passe le film ?",
       doudou: "Un doudou ou un compagnon ?",
       lieu: "Où l'histoire a-t-elle commencé ?",
       "lieu-detail": "Comment, exactement ?",
