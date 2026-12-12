@@ -944,7 +944,6 @@ export function FunnelWizard({
             "present",
             "present-detail",
             "sentiment",
-            "essentiel",
             "ambiance",
             "chanson",
             "livre",

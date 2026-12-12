@@ -49,18 +49,19 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "1 à 5 ans", "lieu");
   await chip(page, "Au travail", "lieu-detail");
   await expect(page.getByTestId("chips-lieu-detail")).toBeVisible();
-  await expect(page.getByTestId("chip-Un open space")).toHaveAttribute("data-option", "un-open-space");
+  await expect(page.getByTestId("chip-Dans la même équipe")).toHaveAttribute("data-option", "meme-equipe");
   await expect(
-    page.getByTestId("chip-img-un-open-space").or(page.getByTestId("chip-fallback-un-open-space")),
+    page.getByTestId("chip-img-meme-equipe").or(page.getByTestId("chip-fallback-meme-equipe")),
   ).toBeVisible();
-  await chip(page, "Un open space", "histoire");
+  await chip(page, "Dans la même équipe", "histoire");
   await chip(page, "Un regard", "histoire-detail");
-  await chip(page, "Une phrase", "rire");
+  await chip(page, "Son regard", "rire");
   await chip(page, "Un cadeau raté", "rire-detail");
   await expect(page.getByTestId("chip-Autre")).toBeVisible();
-  await chip(page, "Nous deux", "present");
+  await page.getByTestId("chip-Nous deux").click();
+  await chip(page, "Un plat brûlé", "present");
   await chip(page, "On se taquine", "present-detail");
-  await chip(page, "Le café du dimanche", "sentiment");
+  await chip(page, "Le café du matin", "sentiment");
   await expect(page.getByTestId("step-sentiment")).toBeVisible();
   await chip(page, "Aimé(e)", "photo");
 
@@ -87,7 +88,9 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   }
   await expect(page.getByTestId("step-ambiance")).toBeVisible();
   await chip(page, "Tendre", "essentiel");
-  await chip(page, "Surprise", "chanson");
+  await page.getByTestId("chip-Surprise").click();
+  await next(page);
+  await expect(page.getByTestId("step-chanson")).toBeVisible();
   await page.getByTestId("upsell-song-no").click();
   await expect(page.getByTestId("step-livre")).toBeVisible({ timeout: 12_000 });
   await page.getByTestId("upsell-book-no").click();
