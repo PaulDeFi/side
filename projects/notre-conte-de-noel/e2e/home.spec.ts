@@ -14,6 +14,11 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   const cta = page.getByTestId("cta-primary").first();
   await expect(cta).toContainText("Créer mon film");
   await expect(cta).toBeInViewport();
+  await expect(cta).toHaveCSS("background-color", "rgb(27, 77, 54)");
+  await expect(page.getByTestId("hero-accent")).toHaveCSS("color", "rgb(200, 16, 46)");
+  await expect(page.getByTestId("deadline-banner")).toHaveCSS("background-color", "rgb(27, 77, 54)");
+  const frame = page.locator(".page-frame").first();
+  await expect(frame).toHaveCSS("background-color", "rgb(27, 77, 54)");
   await expect(page.getByTestId("hero-still")).toBeInViewport();
   await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA")).toHaveCount(0);
   await expect(page.getByText("Voici à quoi ressemblera votre film")).toHaveCount(0);
@@ -26,23 +31,50 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   await expect(page.getByTestId("delivered-label")).toHaveText("Aperçu gratuit · Satisfait ou on refait le film");
   await expect(page.getByTestId("review-summary")).toHaveCount(0);
   await expect(page.getByTestId("tester-avatars")).toHaveCount(0);
-  await expect(page.getByTestId("tester-reviews-empty")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Avis de nos premiers testeurs" })).toBeVisible();
+  await expect(page.getByTestId("tester-reviews-empty")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Avis de nos premiers testeurs" })).toHaveCount(0);
 
   await expect(page.getByTestId("home-recipients")).toBeVisible();
   for (const id of RECIPIENT_CHOICES) {
     await expect(page.getByTestId(`recipient-card-${id}`)).toBeVisible();
   }
 
+  await expect(page.getByText("Bientôt")).toHaveCount(0);
+  await expect(page.getByText("La 3e paire arrive")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-lea")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-paul")).toBeVisible();
-  await expect(page.getByTestId("photo-to-3d-pair-soon")).toBeVisible();
-  await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(2);
+  await expect(page.getByTestId("photo-to-3d-pair-soon")).toHaveCount(0);
+  await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(0);
   await expect(page.getByTestId("still-carousel")).toBeVisible();
   await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/stills\//);
   await expect(page.getByRole("heading", { name: "Nous livrons pour le 24", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vos questions" })).toBeVisible();
+  const homeBanner = page.getByTestId("deadline-banner");
+  await expect(homeBanner).toBeVisible();
+  const homeBox = await homeBanner.evaluate((el) => ({
+    clientWidth: el.clientWidth,
+    scrollWidth: el.scrollWidth,
+  }));
+  expect(homeBox.scrollWidth).toBeLessThanOrEqual(homeBox.clientWidth + 1);
+});
+
+test("bandeau de délai : tout le texte tient sur iPhone SE", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/aide");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  const banner = page.getByTestId("site-deadline-banner");
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText("21 décembre");
+  await expect(banner).toContainText("24");
+  const box = await banner.evaluate((el) => ({
+    clientWidth: el.clientWidth,
+    scrollWidth: el.scrollWidth,
+    clientHeight: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+  }));
+  expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
+  expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
 });
 
 test("funnel : pas d'illustration cassée tant que la branche assets n'est pas là", async ({ page }) => {

@@ -1,4 +1,4 @@
-/** Trois paires photo → personnage, comme chez Joshua. Les 3 couples de Paul iront ici. */
+/** Paires photo → personnage publiées. Seulement celles qui existent. */
 export type PhotoPixarPair = {
   id: string;
   name: string;
@@ -19,5 +19,4 @@ export const PHOTO_TO_PIXAR_PAIRS: PhotoPixarPair[] = [
     photo: "/examples/example-paul-photo.jpg",
     film: "/examples/example-paul-3d.jpg",
   },
-  { id: "soon", name: "Bientôt" },
 ];

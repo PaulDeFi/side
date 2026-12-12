@@ -53,7 +53,9 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
           <h1 className="order-1 text-[1.7rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
             Votre propre conte de Noël.
-            <span className="mt-1 block text-primary">Vous en êtes les héros.</span>
+            <span className="mt-1 block text-holly" data-testid="hero-accent">
+              Vous en êtes les héros.
+            </span>
           </h1>
           <div className="order-3 min-w-0 lg:order-2 lg:row-span-2" id="exemple">
             <HeroStill />
@@ -94,7 +96,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa et Paul — le style,
-          pas encore un film client. La 3e paire arrive.
+          pas encore un film client.
         </p>
         <div className="mt-8">
           <PhotoTo3d />
@@ -153,12 +155,12 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section
-        className="rounded-[32px] bg-primary px-5 py-10 text-primary-foreground sm:px-10"
+        className="rounded-[32px] bg-primary px-5 py-10 text-pretty text-primary-foreground sm:px-10"
         id="delai"
         data-testid="deadline-banner"
       >
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Nous livrons pour le 24</h2>
-        <p className="mt-3 max-w-2xl text-primary-foreground/90">
+        <p className="mt-3 max-w-2xl text-pretty leading-snug text-primary-foreground/90">
           {ORDER_DEADLINE.banner} Vous validez le scénario, nous envoyons le film. Nous n'ouvrons l'Express (3 h) que
           les 22 et 23 décembre, selon la capacité.
         </p>
