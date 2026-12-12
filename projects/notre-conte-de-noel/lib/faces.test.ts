@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  DETECT_MAX_EDGE,
+  FACE_DETECTOR_OPTIONS,
+  MEDIAPIPE_DELEGATE,
+  MEDIAPIPE_WASM_ROOT,
+  MIN_DETECTION_CONFIDENCE,
+  detectionCanvasSize,
+  mergeFaceBoxes,
+  tileWindows,
+} from "./faces-mediapipe.ts";
 import { laplacianVariance } from "./faces.ts";
 
 test("une image unie a une variance nulle, un damier a du contraste", () => {
@@ -24,4 +36,40 @@ test("une image unie a une variance nulle, un damier a du contraste", () => {
     }
   }
   assert.ok(laplacianVariance(checker, 8, 8) > 18);
+});
+
+test("MediaPipe est auto-hébergé, sans CDN", () => {
+  assert.equal(MEDIAPIPE_WASM_ROOT, "/mediapipe/wasm");
+  const root = fileURLToPath(new URL("../public/mediapipe/wasm", import.meta.url));
+  for (const name of [
+    "vision_wasm_internal.js",
+    "vision_wasm_internal.wasm",
+    "vision_wasm_nosimd_internal.js",
+    "vision_wasm_nosimd_internal.wasm",
+  ]) {
+    assert.equal(existsSync(`${root}/${name}`), true, name);
+  }
+  const csp = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(csp, /jsdelivr/);
+  assert.match(csp, /wasm-unsafe-eval/);
+  assert.match(csp, /worker-src 'self' blob:/);
+  const loader = readFileSync(new URL("./faces-mediapipe.ts", import.meta.url), "utf8");
+  assert.equal(MEDIAPIPE_DELEGATE, "CPU");
+  assert.equal(FACE_DETECTOR_OPTIONS.baseOptions.delegate, "CPU");
+  assert.match(loader, /delegate:\s*MEDIAPIPE_DELEGATE/);
+  assert.doesNotMatch(loader, /loadDetector\("GPU"\)/);
+  assert.equal(DETECT_MAX_EDGE, 1024);
+  assert.ok(MIN_DETECTION_CONFIDENCE < 0.5);
+  const scaled = detectionCanvasSize(1260, 520);
+  assert.equal(scaled.width, 1024);
+  assert.equal(scaled.height, Math.round((520 * 1024) / 1260));
+  const tiles = tileWindows(1024, 423);
+  assert.ok(tiles.length >= 3);
+  assert.equal(tiles[0].width, 1024);
+  const merged = mergeFaceBoxes([
+    { x: 0, y: 0, width: 100, height: 100 },
+    { x: 10, y: 10, width: 90, height: 90 },
+    { x: 400, y: 0, width: 100, height: 100 },
+  ]);
+  assert.equal(merged.length, 2);
 });

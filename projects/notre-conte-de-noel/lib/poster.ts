@@ -113,9 +113,35 @@ export async function mockSceneBuffer(): Promise<Buffer> {
     .toBuffer();
 }
 
+async function fitOverlay(
+  buffer: Buffer,
+  width: number,
+  height: number,
+  maxWidth: number,
+  maxHeight: number,
+): Promise<{ buffer: Buffer; width: number; height: number }> {
+  if (width <= maxWidth && height <= maxHeight) return { buffer, width, height };
+  const fitted = await sharp(buffer)
+    .resize({
+      width: Math.min(width, maxWidth),
+      height: Math.min(height, maxHeight),
+      fit: "inside",
+    })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    buffer: fitted.data,
+    width: fitted.info.width ?? width,
+    height: fitted.info.height ?? height,
+  };
+}
+
 export async function overlayPoster(scene: Buffer, title: string): Promise<Buffer> {
-  const lines = wrapPosterTitle(title);
-  const fade = Buffer.from(
+  const base = await sharp(scene)
+    .rotate()
+    .resize(POSTER_WIDTH, POSTER_HEIGHT, { fit: "cover" })
+    .toBuffer();
+  const fadeSvg = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${POSTER_WIDTH}" height="${POSTER_HEIGHT}">
       <defs>
         <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
@@ -127,34 +153,35 @@ export async function overlayPoster(scene: Buffer, title: string): Promise<Buffe
       <rect x="0" y="${POSTER_HEIGHT - 240}" width="${POSTER_WIDTH}" height="240" fill="url(#fade)"/>
     </svg>`,
   );
+  const fade = await sharp(fadeSvg, { density: 72 }).resize(POSTER_WIDTH, POSTER_HEIGHT).png().toBuffer();
   const layers: { input: Buffer; top: number; left: number }[] = [{ input: fade, top: 0, left: 0 }];
+  const maxTextWidth = POSTER_WIDTH - 32;
+  const lines = wrapPosterTitle(title);
   const startY = POSTER_HEIGHT - 150 - (lines.length - 1) * 52;
   for (const [i, line] of lines.entries()) {
-    const text = await renderPosterText(line, 400, "#F6EBD8");
+    const raw = await renderPosterText(line, 400, "#F6EBD8");
+    const text = await fitOverlay(raw.buffer, raw.width, raw.height, maxTextWidth, 120);
     layers.push({
       input: text.buffer,
       top: Math.max(0, Math.round(startY + i * 52 - text.height)),
       left: Math.max(0, Math.round((POSTER_WIDTH - text.width) / 2)),
     });
   }
-  const brand = await renderPosterText("Notre Conte de Noël", 160, "#C4A35A");
+  const brandRaw = await renderPosterText("Notre Conte de Noël", 160, "#C4A35A");
+  const brand = await fitOverlay(brandRaw.buffer, brandRaw.width, brandRaw.height, maxTextWidth, 48);
   layers.push({
     input: brand.buffer,
     top: Math.max(0, POSTER_HEIGHT - 24 - brand.height),
     left: Math.max(0, Math.round((POSTER_WIDTH - brand.width) / 2)),
   });
-  const mark = await renderPosterText("Aperçu", 180, "#F6EBD8", 0.62);
+  const markRaw = await renderPosterText("Aperçu", 180, "#F6EBD8", 0.62);
+  const mark = await fitOverlay(markRaw.buffer, markRaw.width, markRaw.height, 200, 48);
   layers.push({
     input: mark.buffer,
     top: 18,
     left: Math.max(0, POSTER_WIDTH - 24 - mark.width),
   });
-  return sharp(scene)
-    .rotate()
-    .resize(POSTER_WIDTH, POSTER_HEIGHT, { fit: "cover" })
-    .composite(layers)
-    .jpeg({ quality: 86 })
-    .toBuffer();
+  return sharp(base).composite(layers).jpeg({ quality: 86 }).toBuffer();
 }
 
 export async function composePreviewPoster(params: {

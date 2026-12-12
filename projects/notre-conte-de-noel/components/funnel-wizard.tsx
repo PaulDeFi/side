@@ -114,6 +114,7 @@ export function FunnelWizard({
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [whoSkipAsk, setWhoSkipAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileBox = useRef<HTMLDivElement>(null);
@@ -143,7 +144,12 @@ export function FunnelWizard({
 
   useEffect(() => {
     setError(null);
+    setWhoSkipAsk(false);
   }, [step]);
+
+  useEffect(() => {
+    setWhoSkipAsk(false);
+  }, [draft.photoAssign]);
 
   useEffect(() => {
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -239,6 +245,10 @@ export function FunnelWizard({
     }
     if (step === "photo-qui") {
       if (photoQuiState(current) === "empty") {
+        if (!whoSkipAsk) {
+          setWhoSkipAsk(true);
+          return;
+        }
         const nextDraft = {
           ...current,
           hasPhoto: false,
@@ -248,6 +258,7 @@ export function FunnelWizard({
         };
         persist(nextDraft);
         setDraft(nextDraft);
+        setWhoSkipAsk(false);
         goTo(nextStep(step, nextDraft));
         return;
       }
@@ -977,6 +988,11 @@ export function FunnelWizard({
           {error}
         </p>
       ) : null}
+      {step === "photo-qui" && whoSkipAsk ? (
+        <p className="mt-4 text-sm text-primary" data-testid="photo-qui-confirm">
+          Continuer sans photo ? Vous décrirez les traits à la place.
+        </p>
+      ) : null}
 
       <div className={`mt-6 flex gap-3 ${step === "portraits" ? "sticky bottom-0 z-10 -mx-4 bg-background px-4 py-3" : ""}`}>
         {(autreOpen ||
@@ -1013,7 +1029,9 @@ export function FunnelWizard({
                 : "Dessin de l'affiche… environ 20 secondes"
               : step === "email"
                 ? "Voir l'affiche"
-                : "Continuer"}
+                : whoSkipAsk && step === "photo-qui"
+                  ? "Continuer sans photo"
+                  : "Continuer"}
           </button>
         ) : null}
       </div>

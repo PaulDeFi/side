@@ -65,6 +65,24 @@ test("overlay : JPEG 3:4 et pas d'appel réseau", async () => {
   assert.equal(meta.height, 1024);
 });
 
+test("overlay : base non carrée et titre plus large que l'affiche", async () => {
+  const scene = await sharp({
+    create: { width: 1200, height: 400, channels: 3, background: { r: 28, g: 39, b: 64 } },
+  })
+    .jpeg()
+    .toBuffer();
+  const out = await overlayPoster(scene, "Paul & Léa et la magie de Noël");
+  const meta = await sharp(out).metadata();
+  assert.equal(meta.format, "jpeg");
+  assert.equal(meta.width, 768);
+  assert.equal(meta.height, 1024);
+  const band = await sharp(out)
+    .extract({ left: 80, top: 820, width: 608, height: 160 })
+    .stats();
+  const untitled = await sharp(scene).resize(768, 1024, { fit: "cover" }).extract({ left: 80, top: 820, width: 608, height: 160 }).stats();
+  assert.notEqual(Math.round(band.channels[0].mean), Math.round(untitled.channels[0].mean));
+});
+
 test("Gemini parse une image mockée, sans réseau réel", async () => {
   const pixel = await sharp({
     create: { width: 8, height: 8, channels: 3, background: { r: 1, g: 2, b: 3 } },

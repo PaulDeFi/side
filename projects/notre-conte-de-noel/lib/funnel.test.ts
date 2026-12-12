@@ -193,17 +193,27 @@ test("figures sautée : on passe à livre, pas au début", () => {
   assert.equal(nextStep("livre", EMPTY_DRAFT), "portraits");
 });
 
-test("compteur d'étapes : dénominateur fixe, même après une photo", () => {
+test("compteur d'étapes : le parcours visible avance de 1 et finit à N sur N", () => {
   const couple = { ...EMPTY_DRAFT, recipient: "mari" as const };
-  const photo = stepIndex("photo", couple);
-  const afterPhoto = stepIndex("autres", { ...couple, hasPhoto: true });
-  assert.equal(afterPhoto.total, photo.total);
-  assert.ok(afterPhoto.current > photo.current);
-  const names = stepIndex("prenom-acheteur", couple);
-  assert.equal(names.total, photo.total);
-  assert.ok(photo.current > names.current);
-  const mail = stepIndex("email", couple);
-  assert.equal(mail.current, mail.total);
+  const shown = visibleSteps(couple);
+  assert.ok(!shown.includes("univers"));
+  assert.ok(!shown.includes("figures"));
+  for (let i = 1; i < shown.length; i += 1) {
+    const prev = stepIndex(shown[i - 1], couple);
+    const at = stepIndex(shown[i], couple);
+    assert.equal(at.total, prev.total);
+    assert.equal(at.current, prev.current + 1);
+  }
+  const first = stepIndex(shown[0], couple);
+  const last = stepIndex(shown.at(-1)!, couple);
+  assert.equal(first.current, 1);
+  assert.equal(last.current, last.total);
+  assert.equal(last.total, shown.length);
+  const withPlace = { ...couple, place: "Au travail" };
+  const duree = stepIndex("duree", withPlace);
+  const lieu = stepIndex("lieu", withPlace);
+  assert.equal(lieu.current, duree.current + 1);
+  assert.equal(lieu.total, duree.total);
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {
@@ -272,7 +282,7 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
   );
   assert.equal(
     funnelImageIfPresent("essentiel", "surprise", { label: "Surprise", tone: "couple" }),
-    "/funnel/shared/surprise.webp",
+    null,
   );
   assert.equal(
     funnelImageIfPresent("essentiel", "autre", { label: "Autre" }),
@@ -299,10 +309,45 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
     resolveFunnelImageSrc("lieu-detail", "autre", { label: "Autre" }),
     "/funnel/shared/autre.webp",
   );
-  assert.deepEqual(contextKeys({ context: "enfants", tone: "enfant" }), ["enfants", "enfant"]);
-  assert.deepEqual(contextKeys({ context: "maman", tone: "parent" }), ["maman", "parent"]);
+  assert.deepEqual(contextKeys({ context: "enfants", tone: "enfant" }), ["enfant"]);
+  assert.deepEqual(contextKeys({ context: "maman", tone: "parent" }), ["parent"]);
   assert.deepEqual(contextKeys({ context: "grands-parents", tone: "grands-parents" }), ["grands-parents"]);
-  assert.deepEqual(contextKeys({ context: "mari", tone: "couple" }), ["mari"]);
+  assert.deepEqual(contextKeys({ context: "mari", tone: "couple" }), []);
+  assert.equal(
+    funnelImageIfPresent("histoire-detail", "son-rire", {
+      label: "Son rire",
+      tone: "ami",
+      context: "meilleure-amie",
+    }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("histoire-detail", "son-regard", { label: "Son regard", tone: "autre", context: "autre" }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("histoire-detail", "imprevu", { label: "Un imprévu", tone: "ami" }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("present-detail", "soirees-jeux", { label: "Soirées jeux", tone: "autre" }),
+    null,
+  );
+  assert.ok(
+    funnelImageIfPresent("histoire-detail", "son-rire", { label: "Son rire", tone: "couple", context: "mari" }),
+  );
+  assert.doesNotMatch(
+    resolveFunnelImageSrc("univers", "etoiles", { label: "Étoiles", tone: "couple", context: "mari" }),
+    /etoiles--/,
+  );
+  assert.equal(
+    funnelImageIfPresent("univers", "etoiles", { label: "Étoiles", tone: "couple", context: "mari" }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("univers", "etoiles", { label: "Étoiles", tone: "enfant", context: "enfants" }),
+    "/funnel/univers/enfant-etoiles.webp",
+  );
   assert.equal(
     resolveFunnelImageSrc("histoire-detail", "son-rire", {
       label: "Son rire",
