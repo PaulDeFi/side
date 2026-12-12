@@ -1,6 +1,6 @@
 /**
  * Identité de l'éditeur — à changer ici seulement.
- * Reste à compléter : médiateur de la consommation.
+ * Médiateur : mention neutre tant qu'aucune adhésion n'est faite.
  */
 export const COMPANY = {
   legalName: "Paul Laulan",
@@ -13,8 +13,8 @@ export const COMPANY = {
   vatIncluded: "TVA 20 % incluse",
   publication: "Paul Laulan",
   email: "paul@instatech.fr",
-  /** Pas de faux médiateur : coller nom + site après adhésion. */
-  mediateur: "[À COMPLÉTER : nom et site du médiateur de la consommation, après adhésion]",
+  /** Pas de nom inventé : coller nom + site après adhésion. */
+  mediateur: "Médiateur de la consommation : en cours de désignation, nous contacter à paul@instatech.fr",
   host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA",
   dpo: "paul@instatech.fr",
 } as const;

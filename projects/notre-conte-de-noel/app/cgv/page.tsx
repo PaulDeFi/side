@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "@/components/legal-page";
+import { LegalPage } from "@/components/legal-page";
 import {
   DELIVERY,
   EXPRESS_WINDOW,
@@ -61,8 +61,7 @@ export default function Page() {
       </p>
       <h2>Médiateur</h2>
       <p>
-        En cas de litige, vous pouvez recourir au médiateur de la consommation auquel le vendeur
-        adhère : <Ph>{C.mediateur}</Ph>. Droit français. Réclamations : {C.email}.
+        En cas de litige : {C.mediateur}. Droit français. Réclamations : {C.email}.
       </p>
     </LegalPage>
   );

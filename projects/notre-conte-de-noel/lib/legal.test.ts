@@ -41,13 +41,15 @@ test("l'éditeur est renseigné, SIRET et TVA intra remplis", () => {
   assert.doesNotMatch(blob, /\[À COMPLÉTER : SIRET\]/i);
 });
 
-test("régime de TVA renseigné, médiateur encore à compléter", () => {
+test("régime de TVA renseigné, médiateur sans nom inventé", () => {
   assert.doesNotMatch(COMPANY.vatRegime, /À COMPLÉTER/);
   assert.match(COMPANY.vatRegime, /Assujetti/);
   assert.match(COMPANY.vatRegime, /TVA 20 %/);
   assert.match(COMPANY.vatRegime, /FR53921062188/);
   assert.equal(COMPANY.vatIncluded, "TVA 20 % incluse");
-  assert.match(COMPANY.mediateur, /À COMPLÉTER/);
+  assert.doesNotMatch(COMPANY.mediateur, /À COMPLÉTER/);
+  assert.match(COMPANY.mediateur, /en cours de désignation/);
+  assert.match(COMPANY.mediateur, /paul@instatech\.fr/);
   assert.doesNotMatch(COMPANY.mediateur, /FEVAD|CM2C|Medicys|CNPM/i);
   const blob = [...pages, "components/offer-form.tsx"]
     .map((file) => readFileSync(path.join(process.cwd(), file), "utf8"))

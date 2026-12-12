@@ -5,6 +5,7 @@ import { EMPTY_DRAFT } from "./funnel.ts";
 import {
   composePreviewPoster,
   filmPosterTitle,
+  characterPrompt,
   imagePrompt,
   overlayPoster,
   posterProviderMode,
@@ -24,6 +25,14 @@ test("titre d'affiche : Prénom et la magie de Noël", () => {
   assert.deepEqual(wrapPosterTitle("Léa et la magie de Noël"), ["Léa et la magie de Noël"]);
   assert.ok(wrapPosterTitle("Jean-Baptiste-Marie et la magie de Noël", 20).length >= 2);
   assert.match(imagePrompt(draft), /Aucun texte/);
+});
+
+test("les portraits demandent un rendu 3D Pixar, pas de l'aquarelle", () => {
+  const prompt = characterPrompt(EMPTY_DRAFT, "recipient", "Léa");
+  assert.match(prompt, /Pixar/i);
+  assert.match(prompt, /3D/);
+  assert.match(prompt, /pas d'aquarelle/i);
+  assert.doesNotMatch(prompt, /style aquarelle/i);
 });
 
 test("overlay : JPEG 3:4 et pas d'appel réseau", async () => {

@@ -18,6 +18,7 @@ import { expressOfferCopy, expressShouldPreselect, isExpressOpen, isStandardOpen
 import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
 import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
 import { pixelInitiateCheckout } from "@/lib/meta-events";
+import { PaymentMarks } from "@/components/payment-marks";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 import type { Order } from "@/lib/orders";
@@ -100,50 +101,42 @@ export function OfferForm({
     }
   }
 
+  function durationCard(id: DurationId) {
+    const offer = DURATIONS[id];
+    const selected = duration === id;
+    return (
+      <label
+        key={id}
+        className={`block cursor-pointer rounded-3xl border p-4 ${selected ? "border-primary bg-card ring-2 ring-primary" : "border-border bg-card"}`}
+      >
+        <input
+          type="radio"
+          name="duration"
+          className="sr-only"
+          data-testid={`duration-${id}`}
+          checked={selected}
+          onChange={() => setDuration(id)}
+        />
+        <span className="font-medium">
+          {offer.minutesLabel} — {euros(offer.priceCents)}
+        </span>
+        <span className="mt-1 block text-sm text-muted-foreground">{offer.pitch}</span>
+      </label>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      <p
+        className="rounded-3xl border border-border bg-card px-4 py-3 text-sm font-medium"
+        data-testid="offer-guarantee"
+      >
+        Aperçu gratuit · Satisfait ou on refait le film
+      </p>
       <fieldset className="space-y-3">
         <legend className="font-serif text-2xl">Durée</legend>
-        {FILM_DURATIONS.map((id) => {
-          const offer = DURATIONS[id];
-          return (
-            <label
-              key={offer.id}
-              className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 ${duration === offer.id ? "border-primary" : "border-border"}`}
-            >
-              <input
-                type="radio"
-                name="duration"
-                data-testid={`duration-${offer.id}`}
-                checked={duration === offer.id}
-                onChange={() => setDuration(offer.id)}
-              />
-              <span>
-                <span className="font-medium">
-                  {offer.minutesLabel} — {euros(offer.priceCents)}
-                </span>
-                <span className="mt-1 block text-sm text-muted-foreground">{offer.pitch}</span>
-              </span>
-            </label>
-          );
-        })}
-        <label
-          className={`flex cursor-pointer items-start gap-3 rounded-3xl border p-4 ${duration === "pack" ? "border-primary" : "border-border"}`}
-        >
-          <input
-            type="radio"
-            name="duration"
-            data-testid="duration-pack"
-            checked={duration === "pack"}
-            onChange={() => setDuration("pack")}
-          />
-          <span>
-            <span className="font-medium">
-              {DURATIONS.pack.minutesLabel} — {euros(DURATIONS.pack.priceCents)}
-            </span>
-            <span className="mt-1 block text-sm text-muted-foreground">{DURATIONS.pack.pitch}</span>
-          </span>
-        </label>
+        {FILM_DURATIONS.map((id) => durationCard(id))}
+        {durationCard("pack")}
       </fieldset>
 
       <fieldset className="space-y-3">
@@ -189,8 +182,9 @@ export function OfferForm({
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>
       <p className="text-sm text-muted-foreground">
-        Vous payez une fois. En cliquant, vous commandez avec obligation de payer. Carte ou Klarna sur la page Stripe (PayPal dès qu’il est activé sur le compte).
+        Vous payez une fois. En cliquant, vous commandez avec obligation de payer. Carte, Apple Pay ou Google Pay sur la page Stripe (Klarna / PayPal selon le compte).
       </p>
+      <PaymentMarks />
       {!standardOk && !expressOk ? (
         <p className="text-sm text-primary">Nous avons clos les commandes depuis le {ORDER_DEADLINE.label}.</p>
       ) : null}

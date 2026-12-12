@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "@/components/legal-page";
+import { LegalPage } from "@/components/legal-page";
 import { COMPANY as C, companyLine } from "@/lib/legal";
 import { RetractForm } from "@/components/retract-form";
 
@@ -19,7 +19,7 @@ export default function Page() {
         {C.adresse}, SIRET {C.siret}.
       </p>
       <p>
-        Médiateur de la consommation : <Ph>{C.mediateur}</Ph>.
+        {C.mediateur}.
       </p>
       <RetractForm />
     </LegalPage>
