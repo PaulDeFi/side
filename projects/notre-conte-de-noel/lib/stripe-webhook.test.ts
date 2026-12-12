@@ -144,6 +144,22 @@ test("async_payment_failed : échec, pas de CAPI", async () => {
   assert.equal(orderIsPaid(order), false);
 });
 
+test("un e-mail de confirmation qui jette n'empêche pas le webhook", async () => {
+  const order = pendingOrder();
+  const deps = depsFor(order);
+  deps.sendMail = async () => {
+    throw new Error("Resend down");
+  };
+  const result = await handleCheckoutSessionEvent(
+    "checkout.session.completed",
+    { id: "cs_test_1", payment_status: "paid", payment_intent: "pi_mail" },
+    deps,
+  );
+  assert.equal(result.action, "paid");
+  assert.ok(orderIsPaid(order));
+  assert.equal(deps.purchases, 1);
+});
+
 test("un second événement payé n'envoie pas un second Purchase CAPI", async () => {
   const order = pendingOrder();
   const deps = depsFor(order);

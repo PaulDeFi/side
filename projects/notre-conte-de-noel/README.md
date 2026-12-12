@@ -24,7 +24,7 @@ npm test
 npm run dev
 ```
 
-Sans `STRIPE_SECRET_KEY`, le checkout **simule** un paiement **seulement hors production** (`NODE_ENV !== "production"`) et envoie vers `/merci`. En production sans clé : **503**. Sans `RESEND_API_KEY`, les e-mails sont en dry-run dans les logs. Sans Supabase, les commandes sont dans `.data/orders.json`. Le hero de la home est une image fixe (`public/stills/hero-living-room.jpg`) tant qu'un nouveau film de démo n'est pas validé.
+Sans `STRIPE_SECRET_KEY`, le checkout **simule** un paiement **seulement hors production** (`NODE_ENV !== "production"`) et envoie vers `/merci`. En production sans clé : **503**. Sans `RESEND_API_KEY`, l'envoi passe par SMTP (`INSTATECH_SMTP_PASSWORD` / `SMTP_PASS`, défauts OVH). Sans les deux, dry-run dans les logs. Sans Supabase, les commandes sont dans `.data/orders.json`. Le hero de la home est une image fixe (`public/stills/hero-living-room.jpg`) tant qu'un nouveau film de démo n'est pas validé.
 
 ## Ce que Paul doit faire ce soir pour aller en ligne sur instatech.fr
 
@@ -42,7 +42,8 @@ Ne pas merger à l'aveugle : relire les pages légales (médiateur encore à `[�
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | idem | oui |
 | `STRIPE_WEBHOOK_SECRET` | Endpoint `https://www.instatech.fr/api/stripe-webhook`, event `checkout.session.completed` | oui |
 | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | Projet Supabase **région UE**, coller `sql/schema.sql` | oui |
-| `RESEND_API_KEY` | Resend, domaine `instatech.fr`, from `paul@instatech.fr` | oui |
+| `RESEND_API_KEY` | Resend, domaine `instatech.fr`, from `paul@instatech.fr` | non si SMTP OVH est là |
+| `INSTATECH_SMTP_PASSWORD` (ou `SMTP_PASS`) | mot de passe de `paul@instatech.fr` ; host/user par défaut OVH | oui, l'un des deux transporteurs |
 | `EMAIL_FROM` / `EMAIL_REPLY_TO` | `paul@instatech.fr` | oui |
 | `ADMIN_PASSWORD` + `ADMIN_SESSION_SECRET` | mot de passe long, secret aléatoire | oui |
 | `NEXT_PUBLIC_META_PIXEL_ID` + `META_CAPI_TOKEN` | Events Manager, CAPI | oui pour les pubs |
