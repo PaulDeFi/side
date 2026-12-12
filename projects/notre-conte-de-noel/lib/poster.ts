@@ -51,7 +51,7 @@ export function characterPrompt(draft: Draft, role: PortraitRole, name: string):
         : draft.appearance;
   const who = role === "pet" ? `animal de compagnie (${draft.petKind || "chien ou chat"}) nommé ${name}` : `personnage de conte nommé ${name}`;
   return [
-    "Portrait vertical de personnage de conte de Noël, format 3:4, style aquarelle papier, pas de photoréalisme.",
+    "Portrait vertical de personnage de conte de Noël, format 3:4, animation 3D style Pixar, CGI stylisé, peau subsurface, éclairage cinéma, pas d'aquarelle, pas de 2D plat, pas de photoréalisme.",
     `Sujet : ${who}. Cheveux ${looks.hair || "bruns"}, yeux ${looks.eyes || "marron"}, ${looks.extra || "silhouette simple"}.`,
     "Neige douce, lumière dorée. Aucun texte dans l'image, aucune marque déposée.",
   ].join(" ");

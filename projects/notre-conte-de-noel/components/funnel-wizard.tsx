@@ -281,30 +281,51 @@ export function FunnelWizard({
   const titleClass = "font-serif text-[1.85rem] leading-tight sm:text-4xl";
   const occasionIds = occasionsFor(draft.recipient);
 
+  const compactBar = (
+    <div className="sticky top-0 z-20 -mx-4 mb-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur" data-testid="funnel-chrome">
+      <div className="flex items-center gap-3">
+        {step !== FUNNEL_STEPS[0] ? (
+          <button
+            type="button"
+            data-testid="funnel-back"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm font-medium"
+            onClick={goBack}
+          >
+            Retour
+          </button>
+        ) : (
+          <span className="inline-flex min-h-11 min-w-11" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold tabular-nums" data-testid="step-progress">
+            Étape {progress.current} sur {progress.total}
+          </p>
+          <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-2.5 rounded-full bg-primary transition-all"
+              style={{ width: `${Math.min(100, (progress.current / progress.total) * 100)}%` }}
+              data-testid="step-progress-bar"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   if (!hydrated) {
     return (
-      <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-lg flex-col px-4 pb-8 pt-4" data-testid={`step-${step}`}>
+      <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-8" data-testid={`step-${step}`}>
+        {compactBar}
         <p className="text-sm text-muted-foreground">Chargement…</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-lg flex-col px-4 pb-8 pt-4" data-testid={`step-${step}`}>
-      <p
-        className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
-        data-testid="step-progress"
-      >
-        Gratuit · ~7 min · Étape {progress.current} sur {progress.total}
-      </p>
-      <div className="mt-2 h-1.5 rounded-full bg-muted">
-        <div
-          className="h-1.5 rounded-full bg-primary transition-all"
-          style={{ width: `${(progress.current / progress.total) * 100}%` }}
-        />
-      </div>
+    <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-8" data-testid={`step-${step}`}>
+      {compactBar}
 
-      <div className="mt-6 flex-1">
+      <div className="mt-4 flex-1">
         <FunnelIllustration step={step} />
         {step === "destinataire" && (
           <fieldset>
@@ -495,7 +516,19 @@ export function FunnelWizard({
         {step === "photo" && (
           <fieldset>
             <legend className={titleClass}>Une photo, si vous voulez</legend>
-            <p className="mt-3 text-sm text-muted-foreground">{CONSENT_COPY.photo}</p>
+            <p className="mt-3 text-base leading-snug text-foreground" data-testid="photo-privacy">
+              {CONSENT_COPY.photo}
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-3" data-testid="photo-example">
+              <div className="flex aspect-[3/4] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card p-3 text-center">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Votre photo</p>
+                <p className="mt-2 text-sm text-muted-foreground">Un visage net suffit.</p>
+              </div>
+              <div className="flex aspect-[3/4] flex-col items-center justify-center rounded-2xl border border-border bg-muted p-3 text-center">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Personnage 3D</p>
+                <p className="mt-2 text-sm text-muted-foreground">Rendu Pixar, plus tard.</p>
+              </div>
+            </div>
             <input
               ref={photoInput}
               data-testid="input-photo"
@@ -714,11 +747,11 @@ export function FunnelWizard({
             <p className="mt-3 text-sm text-muted-foreground">
               {EXTRAS.song.pitch} {euros(EXTRAS.song.priceCents)} TTC.
             </p>
-            <div className="mt-6 grid gap-2">
+            <div className="mt-6 grid gap-3">
               <button
                 type="button"
                 data-testid="upsell-song-yes"
-                className={draft.extras.song ? CHIP_ON : CHIP}
+                className="min-h-12 w-full rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground"
                 onClick={() => pick({ extras: { ...draft.extras, song: true } })}
               >
                 Oui, avec nos prénoms — {euros(EXTRAS.song.priceCents)}
@@ -726,10 +759,10 @@ export function FunnelWizard({
               <button
                 type="button"
                 data-testid="upsell-song-no"
-                className={!draft.extras.song ? CHIP_ON : CHIP}
+                className="min-h-12 text-sm underline"
                 onClick={() => pick({ extras: { ...draft.extras, song: false } })}
               >
-                Non, pas cette fois
+                Non merci
               </button>
             </div>
           </fieldset>
@@ -745,11 +778,11 @@ export function FunnelWizard({
               <p className="font-serif text-2xl">{draft.recipientFirstName || "Votre"} conte</p>
               <p className="mt-2 text-sm text-muted-foreground">Pages illustrées après l'achat, pas avant.</p>
             </div>
-            <div className="mt-6 grid gap-2">
+            <div className="mt-6 grid gap-3">
               <button
                 type="button"
                 data-testid="upsell-book-yes"
-                className={draft.extras.book ? CHIP_ON : CHIP}
+                className="min-h-12 w-full rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground"
                 onClick={() => pick({ extras: { ...draft.extras, book: true } })}
               >
                 Oui — {euros(EXTRAS.book.priceCents)}
@@ -757,7 +790,7 @@ export function FunnelWizard({
               <button
                 type="button"
                 data-testid="upsell-book-no"
-                className={!draft.extras.book ? CHIP_ON : CHIP}
+                className="min-h-12 text-sm underline"
                 onClick={() => pick({ extras: { ...draft.extras, book: false } })}
               >
                 Non merci
@@ -776,26 +809,23 @@ export function FunnelWizard({
 
         {step === "email" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>Le conte peut commencer</legend>
-            <p className="text-sm text-muted-foreground">L'affiche arrive à cette adresse. Pas de newsletter.</p>
+            <legend className={titleClass}>Votre e-mail</legend>
+            <p className="text-sm text-muted-foreground">Pour l'affiche. Pas de newsletter.</p>
             <input
               data-testid="input-email"
               type="email"
               className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
               value={draft.email}
-              onChange={(e) => patch({ email: e.target.value })}
+              onChange={(e) => patch({ email: e.target.value, emailConfirm: e.target.value })}
               autoComplete="email"
               inputMode="email"
+              placeholder="vous@email.fr"
             />
             <input
               data-testid="input-email-confirm"
-              type="email"
-              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              type="hidden"
               value={draft.emailConfirm}
               onChange={(e) => patch({ emailConfirm: e.target.value })}
-              placeholder="Confirmez l'e-mail"
-              autoComplete="email"
-              inputMode="email"
             />
             <label className="flex items-start gap-3 text-sm">
               <input
@@ -805,9 +835,9 @@ export function FunnelWizard({
                 checked={draft.previewOptIn}
                 onChange={(e) => patch({ previewOptIn: e.target.checked })}
               />
-              <span>{CONSENT_COPY.previewEmail}</span>
+              <span>Envoyez-moi l'affiche à cette adresse.</span>
             </label>
-            <label className="flex items-start gap-3 text-sm">
+            <label className="flex items-start gap-3 text-xs text-muted-foreground">
               <input
                 data-testid="consent-reminders"
                 className="mt-1 h-5 w-5"
@@ -815,7 +845,7 @@ export function FunnelWizard({
                 checked={draft.reminderOptIn}
                 onChange={(e) => patch({ reminderOptIn: e.target.checked })}
               />
-              <span>{CONSENT_COPY.reminders}</span>
+              <span>Jusqu'à 4 rappels avant le 21 décembre (désinscription dans chaque mail).</span>
             </label>
             {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
               <div ref={turnstileBox} className="mt-2" data-testid="turnstile" />
@@ -841,16 +871,6 @@ export function FunnelWizard({
       ) : null}
 
       <div className="mt-6 flex gap-3">
-        {step !== FUNNEL_STEPS[0] ? (
-          <button
-            type="button"
-            data-testid="funnel-back"
-            className="min-h-12 rounded-full border border-border px-4 text-sm"
-            onClick={goBack}
-          >
-            Retour
-          </button>
-        ) : null}
         {(custom ||
           ![
             "destinataire",
@@ -988,33 +1008,58 @@ function PortraitsStep({
   }, []);
 
   const names = characters.map((c) => c.name).join(" et ");
+  const done = characters.filter((c) => Boolean(draft.portraits[c.role])).length;
+  const currentIndex = busyRole ? characters.findIndex((c) => c.role === busyRole) + 1 : done;
 
   return (
     <fieldset className="space-y-4">
       <legend className={titleClass}>Voici {names || "vos personnages"}</legend>
-      <p className="text-sm text-muted-foreground">Ce n'est pas un portrait photo. Retoucher relance le dessin.</p>
+      <p className="text-sm font-medium tabular-nums" data-testid="portrait-progress-label">
+        {done} / {characters.length} personnages
+      </p>
+      <p className="text-sm text-muted-foreground">Ce n'est pas un portrait photo. Style 3D Pixar. Retoucher relance le dessin.</p>
       <div className="grid gap-4">
-        {characters.map((c) => (
-          <article key={c.role} className="rounded-3xl border border-border bg-card p-4" data-testid={`portrait-${c.role}`}>
-            {draft.portraits[c.role] ? (
-              <img src={draft.portraits[c.role]} alt="" className="mx-auto h-48 w-36 object-cover" />
-            ) : (
-              <p className="text-sm text-muted-foreground">{busyRole === c.role ? "Dessin…" : "Portrait en attente"}</p>
-            )}
-            <p className="mt-2 font-serif text-xl">{c.name}</p>
-            <button
-              type="button"
-              data-testid={`retouch-${c.role}`}
-              className="mt-2 min-h-12 rounded-full border border-border px-4 text-sm"
-              disabled={busyRole !== null}
-              onClick={() => void generate(c.role, c.name)}
-            >
-              Retoucher
-            </button>
-          </article>
-        ))}
+        {characters.map((c) => {
+          const src = draft.portraits[c.role];
+          const active = busyRole === c.role;
+          return (
+            <article key={c.role} className="overflow-hidden rounded-3xl border border-border bg-card" data-testid={`portrait-${c.role}`}>
+              <div className="relative aspect-[3/4] w-full bg-muted" data-testid={`portrait-frame-${c.role}`}>
+                {src ? (
+                  <img src={src} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <p className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
+                    {active ? `Dessin de ${c.name}…` : `${c.name}, en attente`}
+                  </p>
+                )}
+                <div className="absolute inset-x-0 bottom-0 h-2 bg-black/20">
+                  <div
+                    className={`h-2 bg-primary transition-all ${active ? "animate-pulse" : ""}`}
+                    style={{ width: src ? "100%" : active ? "62%" : "8%" }}
+                    data-testid={`portrait-bar-${c.role}`}
+                  />
+                </div>
+              </div>
+              <div className="p-4">
+                <p className="font-serif text-xl">{c.name}</p>
+                <button
+                  type="button"
+                  data-testid={`retouch-${c.role}`}
+                  className="mt-2 min-h-12 rounded-full border border-border px-4 text-sm"
+                  disabled={busyRole !== null}
+                  onClick={() => void generate(c.role, c.name)}
+                >
+                  Retoucher
+                </button>
+              </div>
+            </article>
+          );
+        })}
       </div>
       {error ? <p className="text-sm text-primary">{error}</p> : null}
+      <p className="sr-only">
+        Personnage {Math.max(currentIndex, 1)} sur {Math.max(characters.length, 1)}
+      </p>
     </fieldset>
   );
 }

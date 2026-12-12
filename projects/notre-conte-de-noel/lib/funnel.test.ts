@@ -117,16 +117,15 @@ test("figures sautée : on passe à livre, pas au début", () => {
   assert.equal(nextStep("livre", EMPTY_DRAFT), "portraits");
 });
 
-test("compteur d'étapes : numéros consécutifs, sans saut si photo", () => {
-  const photo = stepIndex("photo", EMPTY_DRAFT);
-  const afterPhoto = stepIndex("prenom-destinataire", { ...EMPTY_DRAFT, hasPhoto: true });
-  const nextVisible = nextStep("prenom-destinataire", { ...EMPTY_DRAFT, hasPhoto: true });
+test("compteur d'étapes : dénominateur fixe, même après une photo", () => {
+  const couple = { ...EMPTY_DRAFT, recipient: "mari" as const };
+  const photo = stepIndex("photo", couple);
+  const afterPhoto = stepIndex("prenom-destinataire", { ...couple, hasPhoto: true });
   assert.equal(afterPhoto.current, photo.current + 1);
-  assert.ok(afterPhoto.total < photo.total);
-  if (nextVisible !== "apercu") {
-    const following = stepIndex(nextVisible, { ...EMPTY_DRAFT, hasPhoto: true });
-    assert.equal(following.current, afterPhoto.current + 1);
-  }
+  assert.equal(afterPhoto.total, photo.total);
+  const skippedLooks = stepIndex("prenom-acheteur", { ...couple, hasPhoto: true });
+  assert.equal(skippedLooks.total, photo.total);
+  assert.ok(skippedLooks.current > afterPhoto.current);
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {

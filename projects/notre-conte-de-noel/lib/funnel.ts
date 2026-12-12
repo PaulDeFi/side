@@ -378,9 +378,22 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
   return before ?? null;
 }
 
-/** Compteur sur les seules étapes visibles : 14, 15, 16… sans saut. */
+/**
+ * Dénominateur fixe : une photo ne fait plus passer de 24 à 22.
+ * Les sauts d'apparence restent des sauts de numérateur, pas du total.
+ */
+export function progressPool(draft: Draft): FunnelStep[] {
+  return visibleSteps({
+    ...draft,
+    hasPhoto: false,
+    skipAppearance: false,
+    place: draft.place || "_",
+    originStory: draft.originStory || "_",
+  });
+}
+
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
-  const pool = visibleSteps(draft);
+  const pool = progressPool(draft);
   const total = Math.max(1, pool.length);
   const idx = pool.indexOf(current);
   if (idx < 0) {

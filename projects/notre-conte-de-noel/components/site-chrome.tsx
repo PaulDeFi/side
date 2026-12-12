@@ -144,6 +144,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const hideCta = HIDE_CTA.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const funnel = pathname === "/creer" || pathname.startsWith("/questions/");
+  if (funnel) {
+    return <div className="min-h-dvh bg-background">{children}</div>;
+  }
 
   return (
     <div className="page-frame min-h-screen px-3 py-3 sm:px-5 sm:py-5">
