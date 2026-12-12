@@ -132,10 +132,11 @@ test("apparence : chips texte, aucune image 404", async ({ page }) => {
 });
 
 test("qui est qui : Continuer sans attribution ne saute pas les traits", async ({ page }) => {
+  const face = { id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" };
   await seedDraft(page, {
     hasPhoto: true,
     photoConsent: true,
-    photoFaces: [{ id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }],
+    photoFaces: [face, { ...face, id: "f2" }],
     photoAssign: {},
   });
   await page.goto("/questions/photo-qui");
@@ -150,6 +151,21 @@ test("qui est qui : Continuer sans attribution ne saute pas les traits", async (
   );
   await expect(page.getByTestId("step-photo-qui")).toBeVisible();
   await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-apparence-1")).toBeVisible();
+});
+
+test("qui est qui : un seul visage, continuer sans photo mène aux traits", async ({ page }) => {
+  await seedDraft(page, {
+    hasPhoto: true,
+    photoConsent: true,
+    photoFaces: [{ id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }],
+    photoAssign: {},
+  });
+  await page.goto("/questions/photo-qui");
+  await dismissCookies(page);
+  await expect(page.getByTestId("photo-who-too-few")).toBeVisible();
+  await expect(page.getByTestId("who-assign-buyer-0")).toHaveCount(0);
+  await page.getByTestId("photo-who-skip").click();
   await expect(page.getByTestId("step-apparence-1")).toBeVisible();
 });
 
