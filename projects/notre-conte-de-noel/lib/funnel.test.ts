@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { chipId, chipImageSrc } from "./chip-id.ts";
-import { funnelOptionManifest } from "./funnel-options.ts";
+import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
 import {
   EMPTY_DRAFT,
+  EXTRA_TRAIT_CHIPS,
   FUNNEL_STEPS,
+  petBreedsFor,
   OCCASION_LABELS,
   RECIPIENT_CHOICES,
   chipsFor,
@@ -145,18 +147,25 @@ test("e-mail : opt-in d'aperçu non pré-coché", () => {
 });
 
 test("les précisions sont des vignettes, pas un texte obligatoire", () => {
-  assert.ok(chipsFor("lieu-detail", "mari").includes("Un open space"));
+  assert.ok(chipsFor("lieu-detail", "mari", { place: "Au travail" }).includes("Dans la même équipe"));
+  assert.ok(chipsFor("lieu-detail", "mari", { place: "En soirée" }).includes("Au bar"));
   assert.ok(chipsFor("rire-detail", "mari").includes("Nous deux"));
   assert.ok(chipsFor("lieu-detail", "enfants").includes("Sous le sapin"));
-  assert.equal(validateStep("rire-detail", { ...EMPTY_DRAFT, funnyDetail: "Autre" }), null);
-  assert.equal(validateStep("lieu-detail", { ...EMPTY_DRAFT, placeDetail: "Un open space" }), null);
-  assert.match(validateStep("rire-detail", EMPTY_DRAFT) ?? "", /Autre/);
+  assert.ok(chipsFor("present-detail", "mari").includes("Le café du matin"));
+  assert.equal(
+    validateStep("rire-detail", { ...EMPTY_DRAFT, funnyWho: "Nous deux", funnyDetail: "Autre" }),
+    null,
+  );
+  assert.equal(validateStep("lieu-detail", { ...EMPTY_DRAFT, placeDetail: "Dans la même équipe" }), null);
+  assert.match(validateStep("rire-detail", EMPTY_DRAFT) ?? "", /qui était là/);
 });
 
 test("chaque option a un fichier /funnel/<étape>/<id>.webp", () => {
   assert.equal(chipId("Mon mari"), "mari");
   assert.equal(chipId("Aimé(e)"), "aime");
   assert.equal(chipId("Nous deux"), "nous-deux");
+  assert.equal(chipId("Taches de rousseur"), "taches-de-rousseur");
+  assert.equal(chipId("Personne d'autre"), "personne-dautre");
   assert.equal(chipImageSrc("rire-detail", "nous-deux"), "/funnel/rire-detail/nous-deux.webp");
   const rows = funnelOptionManifest();
   assert.ok(rows.length > 40);
@@ -168,4 +177,15 @@ test("chaque option a un fichier /funnel/<étape>/<id>.webp", () => {
     options: { step: string; option: string; file: string }[];
   };
   assert.deepEqual(disk.options, rows);
+  const missing = missingFunnelImages();
+  assert.equal(missing.length, rows.length);
+});
+
+test("apparence et animaux : taches de rousseur, chiens et chats séparés", () => {
+  assert.equal(EXTRA_TRAIT_CHIPS.includes("Freckles"), false);
+  assert.ok(EXTRA_TRAIT_CHIPS.includes("Taches de rousseur"));
+  assert.ok(petBreedsFor("Chien").includes("Labrador"));
+  assert.equal(petBreedsFor("Chien").includes("Siamois"), false);
+  assert.ok(petBreedsFor("Chat").includes("Siamois"));
+  assert.equal(petBreedsFor("Chat").includes("Labrador"), false);
 });

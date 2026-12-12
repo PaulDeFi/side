@@ -230,28 +230,118 @@
     },
     {
       "step": "lieu-detail",
-      "option": "un-open-space",
-      "file": "lieu-detail/un-open-space.webp"
+      "option": "meme-equipe",
+      "file": "lieu-detail/meme-equipe.webp"
     },
     {
       "step": "lieu-detail",
-      "option": "un-train",
-      "file": "lieu-detail/un-train.webp"
+      "option": "premier-jour",
+      "file": "lieu-detail/premier-jour.webp"
     },
     {
       "step": "lieu-detail",
-      "option": "un-cafe",
-      "file": "lieu-detail/un-cafe.webp"
+      "option": "services-differents",
+      "file": "lieu-detail/services-differents.webp"
     },
     {
       "step": "lieu-detail",
-      "option": "mariage",
-      "file": "lieu-detail/mariage.webp"
+      "option": "soiree-entreprise",
+      "file": "lieu-detail/soiree-entreprise.webp"
     },
     {
       "step": "lieu-detail",
-      "option": "je-ne-sais-plus",
-      "file": "lieu-detail/je-ne-sais-plus.webp"
+      "option": "au-bar",
+      "file": "lieu-detail/au-bar.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "sur-la-piste",
+      "file": "lieu-detail/sur-la-piste.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "par-un-ami",
+      "file": "lieu-detail/par-un-ami.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "des-cette-soiree",
+      "file": "lieu-detail/des-cette-soiree.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-message",
+      "file": "lieu-detail/un-message.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-ami-commun",
+      "file": "lieu-detail/un-ami-commun.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-groupe",
+      "file": "lieu-detail/un-groupe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-profil",
+      "file": "lieu-detail/un-profil.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-le-train",
+      "file": "lieu-detail/dans-le-train.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "a-lhotel",
+      "file": "lieu-detail/a-lhotel.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-une-gare",
+      "file": "lieu-detail/dans-une-gare.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "une-randonnee",
+      "file": "lieu-detail/une-randonnee.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "au-cafe-du-coin",
+      "file": "lieu-detail/au-cafe-du-coin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "au-marche",
+      "file": "lieu-detail/au-marche.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-la-rue",
+      "file": "lieu-detail/dans-la-rue.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "chez-des-voisins",
+      "file": "lieu-detail/chez-des-voisins.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "en-classe",
+      "file": "lieu-detail/en-classe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-la-cour",
+      "file": "lieu-detail/dans-la-cour.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-projet",
+      "file": "lieu-detail/un-projet.webp"
     },
     {
       "step": "lieu-detail",
@@ -285,28 +375,38 @@
     },
     {
       "step": "histoire-detail",
-      "option": "une-phrase",
-      "file": "histoire-detail/une-phrase.webp"
+      "option": "on-se-croisait",
+      "file": "histoire-detail/on-se-croisait.webp"
     },
     {
       "step": "histoire-detail",
-      "option": "un-objet",
-      "file": "histoire-detail/un-objet.webp"
+      "option": "coup-de-pouce",
+      "file": "histoire-detail/coup-de-pouce.webp"
     },
     {
       "step": "histoire-detail",
-      "option": "le-silence",
-      "file": "histoire-detail/le-silence.webp"
+      "option": "chemins-recroises",
+      "file": "histoire-detail/chemins-recroises.webp"
     },
     {
       "step": "histoire-detail",
-      "option": "la-lumiere",
-      "file": "histoire-detail/la-lumiere.webp"
+      "option": "message-egare",
+      "file": "histoire-detail/message-egare.webp"
     },
     {
       "step": "histoire-detail",
-      "option": "je-ne-sais-plus",
-      "file": "histoire-detail/je-ne-sais-plus.webp"
+      "option": "son-rire",
+      "file": "histoire-detail/son-rire.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "son-regard",
+      "file": "histoire-detail/son-regard.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "imprevu",
+      "file": "histoire-detail/imprevu.webp"
     },
     {
       "step": "histoire-detail",
@@ -320,8 +420,8 @@
     },
     {
       "step": "rire",
-      "option": "un-cadeau-rate",
-      "file": "rire/un-cadeau-rate.webp"
+      "option": "cadeau-rate",
+      "file": "rire/cadeau-rate.webp"
     },
     {
       "step": "rire",
@@ -345,23 +445,33 @@
     },
     {
       "step": "rire-detail",
+      "option": "les-enfants",
+      "file": "rire-detail/les-enfants.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "grands-parents",
+      "file": "rire-detail/grands-parents.webp"
+    },
+    {
+      "step": "rire-detail",
       "option": "toute-la-famille",
       "file": "rire-detail/toute-la-famille.webp"
     },
     {
       "step": "rire-detail",
-      "option": "les-copains",
-      "file": "rire-detail/les-copains.webp"
+      "option": "des-amis",
+      "file": "rire-detail/des-amis.webp"
     },
     {
       "step": "rire-detail",
-      "option": "un-inconnu",
-      "file": "rire-detail/un-inconnu.webp"
+      "option": "notre-animal",
+      "file": "rire-detail/notre-animal.webp"
     },
     {
       "step": "rire-detail",
-      "option": "je-ne-sais-plus",
-      "file": "rire-detail/je-ne-sais-plus.webp"
+      "option": "invites-reveillon",
+      "file": "rire-detail/invites-reveillon.webp"
     },
     {
       "step": "rire-detail",
@@ -395,28 +505,38 @@
     },
     {
       "step": "present-detail",
-      "option": "le-cafe-du-dimanche",
-      "file": "present-detail/le-cafe-du-dimanche.webp"
+      "option": "soirees-jeux",
+      "file": "present-detail/soirees-jeux.webp"
     },
     {
       "step": "present-detail",
-      "option": "un-message-chaque-soir",
-      "file": "present-detail/un-message-chaque-soir.webp"
+      "option": "vieilles-histoires",
+      "file": "present-detail/vieilles-histoires.webp"
     },
     {
       "step": "present-detail",
-      "option": "une-promenade",
-      "file": "present-detail/une-promenade.webp"
+      "option": "nos-blagues",
+      "file": "present-detail/nos-blagues.webp"
     },
     {
       "step": "present-detail",
-      "option": "la-cuisine-ensemble",
-      "file": "present-detail/la-cuisine-ensemble.webp"
+      "option": "enfants-animaux",
+      "file": "present-detail/enfants-animaux.webp"
     },
     {
       "step": "present-detail",
-      "option": "je-ne-sais-plus",
-      "file": "present-detail/je-ne-sais-plus.webp"
+      "option": "cafe-du-matin",
+      "file": "present-detail/cafe-du-matin.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "promenade-dimanche",
+      "file": "present-detail/promenade-dimanche.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "cuisiner-ensemble",
+      "file": "present-detail/cuisiner-ensemble.webp"
     },
     {
       "step": "present-detail",
@@ -544,6 +664,61 @@
       "file": "lieu-detail/le-salon.webp"
     },
     {
+      "step": "lieu-detail",
+      "option": "la-classe",
+      "file": "lieu-detail/la-classe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cour",
+      "file": "lieu-detail/la-cour.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-portail",
+      "file": "lieu-detail/le-portail.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cantine",
+      "file": "lieu-detail/la-cantine.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-jardin",
+      "file": "lieu-detail/le-jardin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-table-du-24",
+      "file": "lieu-detail/la-table-du-24.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-fauteuil",
+      "file": "lieu-detail/le-fauteuil.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-bac-a-sable",
+      "file": "lieu-detail/le-bac-a-sable.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-sapin",
+      "file": "lieu-detail/le-sapin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cabane",
+      "file": "lieu-detail/la-cabane.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-pelouse",
+      "file": "lieu-detail/la-pelouse.webp"
+    },
+    {
       "step": "histoire",
       "option": "le-24-decembre",
       "file": "histoire/le-24-decembre.webp"
@@ -589,26 +764,6 @@
       "file": "rire/un-deguisement.webp"
     },
     {
-      "step": "rire-detail",
-      "option": "maman-et-papa",
-      "file": "rire-detail/maman-et-papa.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "grands-parents",
-      "file": "rire-detail/grands-parents.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "un-copain",
-      "file": "rire-detail/un-copain.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "le-doudou",
-      "file": "rire-detail/le-doudou.webp"
-    },
-    {
       "step": "present",
       "option": "les-pyjamas",
       "file": "present/les-pyjamas.webp"
@@ -647,21 +802,6 @@
       "step": "essentiel",
       "option": "le-doudou",
       "file": "essentiel/le-doudou.webp"
-    },
-    {
-      "step": "lieu-detail",
-      "option": "une-fete",
-      "file": "lieu-detail/une-fete.webp"
-    },
-    {
-      "step": "lieu-detail",
-      "option": "lecole",
-      "file": "lieu-detail/lecole.webp"
-    },
-    {
-      "step": "lieu-detail",
-      "option": "en-voyage",
-      "file": "lieu-detail/en-voyage.webp"
     },
     {
       "step": "histoire",
@@ -710,8 +850,8 @@
     },
     {
       "step": "lieu-detail",
-      "option": "a-la-maison",
-      "file": "lieu-detail/a-la-maison.webp"
+      "option": "a-table",
+      "file": "lieu-detail/a-table.webp"
     },
     {
       "step": "histoire",
@@ -770,18 +910,33 @@
     },
     {
       "step": "lieu-detail",
-      "option": "le-fauteuil",
-      "file": "lieu-detail/le-fauteuil.webp"
+      "option": "le-potager",
+      "file": "lieu-detail/le-potager.webp"
     },
     {
       "step": "lieu-detail",
-      "option": "le-jardin",
-      "file": "lieu-detail/le-jardin.webp"
+      "option": "le-banc",
+      "file": "lieu-detail/le-banc.webp"
     },
     {
       "step": "lieu-detail",
-      "option": "la-table-du-24",
-      "file": "lieu-detail/la-table-du-24.webp"
+      "option": "le-cerisier",
+      "file": "lieu-detail/le-cerisier.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-stand-de-fruits",
+      "file": "lieu-detail/le-stand-de-fruits.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-rotisserie",
+      "file": "lieu-detail/la-rotisserie.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-sapin-de-la-place",
+      "file": "lieu-detail/le-sapin-de-la-place.webp"
     },
     {
       "step": "histoire",
@@ -814,16 +969,6 @@
       "file": "rire/un-chien-trop-present.webp"
     },
     {
-      "step": "rire-detail",
-      "option": "les-petits-enfants",
-      "file": "rire-detail/les-petits-enfants.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "le-chien",
-      "file": "rire-detail/le-chien.webp"
-    },
-    {
       "step": "present",
       "option": "on-raconte",
       "file": "present/on-raconte.webp"
@@ -837,6 +982,26 @@
       "step": "essentiel",
       "option": "les-petits-enfants",
       "file": "essentiel/les-petits-enfants.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "plat-brule",
+      "file": "rire-detail/plat-brule.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "verre-renverse",
+      "file": "rire-detail/verre-renverse.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "en-retard",
+      "file": "rire-detail/en-retard.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "cadeau-rate",
+      "file": "rire-detail/cadeau-rate.webp"
     },
     {
       "step": "apparence-1",
@@ -1030,13 +1195,13 @@
     },
     {
       "step": "apparence-1",
-      "option": "freckles",
-      "file": "apparence-1/freckles.webp"
+      "option": "taches-de-rousseur",
+      "file": "apparence-1/taches-de-rousseur.webp"
     },
     {
       "step": "apparence-2",
-      "option": "freckles",
-      "file": "apparence-2/freckles.webp"
+      "option": "taches-de-rousseur",
+      "file": "apparence-2/taches-de-rousseur.webp"
     },
     {
       "step": "apparence-1",
@@ -1057,6 +1222,11 @@
       "step": "apparence-2",
       "option": "petite-silhouette",
       "file": "apparence-2/petite-silhouette.webp"
+    },
+    {
+      "step": "autres",
+      "option": "personne-dautre",
+      "file": "autres/personne-dautre.webp"
     },
     {
       "step": "autres",
@@ -1127,6 +1297,11 @@
       "step": "autres",
       "option": "roux",
       "file": "autres/roux.webp"
+    },
+    {
+      "step": "autres",
+      "option": "persan",
+      "file": "autres/persan.webp"
     },
     {
       "step": "autres",

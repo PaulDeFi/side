@@ -61,8 +61,10 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   expect(nAfter).toBe(nPhoto + 1);
 
   await page.goto("/questions/rire-detail");
+  await expect(page.getByTestId("chips-rire-who")).toBeVisible();
   await expect(page.getByTestId("chips-rire-detail")).toBeVisible();
   await expect(page.locator("textarea")).toHaveCount(0);
+  await page.getByTestId("chip-Nous deux").click();
   await expect(page.getByTestId("chip-Autre")).toBeVisible();
   await page.getByTestId("chip-Autre").click();
   await expect(page.getByTestId("input-rire-detail")).toBeVisible();

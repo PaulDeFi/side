@@ -12,9 +12,12 @@ import {
   HAIR_CHIPS,
   MOOD_LABELS,
   OCCASION_LABELS,
-  PET_BREED_CHIPS,
   PET_COAT_CHIPS,
   PET_KIND_CHIPS,
+  RIRE_WHAT_CHIPS,
+  noOtherCast,
+  petBreedsFor,
+  toggleChip,
   RECIPIENT_CHOICES,
   RECIPIENT_LABELS,
   UTM_STORAGE_KEY,
@@ -418,7 +421,7 @@ export function FunnelWizard({
             <h1 className={titleClass}>{stepQuestion("lieu-detail", draft.recipient)}</h1>
             <IllustratedChips
               step="lieu-detail"
-              options={chipsFor("lieu-detail", draft.recipient)}
+              options={chipsFor("lieu-detail", draft.recipient, { place: draft.place })}
               value={draft.placeDetail}
               onPick={(label) => pick({ placeDetail: label })}
               autre
@@ -470,11 +473,20 @@ export function FunnelWizard({
         )}
 
         {step === "rire-detail" && (
-          <fieldset>
-            <h1 className={titleClass}>{nbspFr('Qui était dans la scène ?')}</h1>
+          <fieldset className="space-y-2">
+            <h1 className={titleClass}>{nbspFr("Qui était là ?")}</h1>
+            <IllustratedChips
+              step="rire-who"
+              imageStep="rire-detail"
+              options={chipsFor("rire-detail", draft.recipient)}
+              value={draft.funnyWho}
+              onPick={(label) => patch({ funnyWho: toggleChip(draft.funnyWho, label) })}
+              multiple
+            />
+            <h2 className="pt-4 font-serif text-2xl leading-tight">{nbspFr("Que s'est-il passé ?")}</h2>
             <IllustratedChips
               step="rire-detail"
-              options={chipsFor("rire-detail", draft.recipient)}
+              options={RIRE_WHAT_CHIPS}
               value={draft.funnyDetail}
               onPick={(label) => pick({ funnyDetail: label })}
               autre
@@ -499,7 +511,7 @@ export function FunnelWizard({
 
         {step === "present-detail" && (
           <fieldset>
-            <h1 className={titleClass}>Un geste, une habitude</h1>
+            <h1 className={titleClass}>{nbspFr("Quel geste ou quelle habitude vous ressemble ?")}</h1>
             <IllustratedChips
               step="present-detail"
               options={chipsFor("present-detail", draft.recipient)}
@@ -675,9 +687,16 @@ export function FunnelWizard({
               step="autres"
               options={PET_KIND_CHIPS}
               value={draft.petKind}
-              onPick={(label) => patch({ petKind: label })}
+              onPick={(label) =>
+                patch({
+                  petKind: label,
+                  petName: noOtherCast(label) ? "" : draft.petName,
+                  petBreed: noOtherCast(label) ? "" : draft.petBreed,
+                  petCoat: noOtherCast(label) ? "" : draft.petCoat,
+                })
+              }
             />
-            {draft.petKind ? (
+            {draft.petKind && !noOtherCast(draft.petKind) ? (
               <>
                 <input
                   data-testid="input-pet-name"
@@ -687,10 +706,10 @@ export function FunnelWizard({
                   value={draft.petName}
                   onChange={(e) => patch({ petName: e.target.value })}
                 />
-                <p className="text-sm font-medium">Race</p>
+                <p className="text-sm font-medium">{draft.petKind === "Chat" ? "Races de chats" : draft.petKind === "Chien" ? "Races de chiens" : "Race"}</p>
                 <IllustratedChips
                   step="autres"
-                  options={PET_BREED_CHIPS}
+                  options={petBreedsFor(draft.petKind)}
                   value={draft.petBreed}
                   onPick={(label) => patch({ petBreed: label })}
                 />
@@ -763,9 +782,18 @@ export function FunnelWizard({
               step="essentiel"
               options={chipsFor("essentiel", draft.recipient)}
               value={draft.mustInclude === "surprise" ? "Surprise" : draft.mustInclude}
-              onPick={(label) => pick({ mustInclude: label === "Surprise" ? "surprise" : label })}
+              onPick={(label) =>
+                patch({
+                  mustInclude: toggleChip(
+                    draft.mustInclude === "surprise" ? "Surprise" : draft.mustInclude,
+                    label === "Surprise" ? "Surprise" : label,
+                  ),
+                })
+              }
               autre
               onAutre={(v) => patch({ mustInclude: v })}
+              multiple
+              plus
             />
           </fieldset>
         )}

@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chipId } from "./chip-id.ts";
 import {
   EYES_CHIPS,
@@ -10,6 +13,7 @@ import {
   PET_BREED_CHIPS,
   PET_COAT_CHIPS,
   PET_KIND_CHIPS,
+  RIRE_WHAT_CHIPS,
   RECIPIENT_CHOICES,
   RECIPIENT_LABELS,
   STEPS_WITH_AUTRE,
@@ -60,10 +64,19 @@ export function funnelOptionManifest(): FunnelOptionFile[] {
   const recipients: Array<RecipientId | null> = [null, ...RECIPIENT_CHOICES];
   for (const recipient of recipients) {
     for (const step of CHIP_STEPS) {
+      if (step === "lieu-detail") {
+        for (const place of chipsFor("lieu", recipient)) {
+          for (const label of chipsFor("lieu-detail", recipient, { place })) add(step, label);
+        }
+        for (const label of chipsFor("lieu-detail", recipient, {})) add(step, label);
+        add(step, "Autre");
+        continue;
+      }
       for (const label of chipsFor(step, recipient)) add(step, label);
       if (STEPS_WITH_AUTRE.has(step)) add(step, "Autre");
     }
   }
+  for (const label of RIRE_WHAT_CHIPS) add("rire-detail", label);
 
   for (const label of HAIR_CHIPS) {
     add("apparence-1", label);
@@ -86,4 +99,9 @@ export function funnelOptionManifest(): FunnelOptionFile[] {
   }
 
   return rows;
+}
+
+export function missingFunnelImages(): FunnelOptionFile[] {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../public/funnel");
+  return funnelOptionManifest().filter((row) => !existsSync(join(root, row.file)));
 }
