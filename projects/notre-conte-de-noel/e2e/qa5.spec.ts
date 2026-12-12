@@ -50,9 +50,15 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   const font = await page.getByTestId("photo-privacy").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(font).toBeGreaterThanOrEqual(14);
   await expect(page.getByTestId("photo-example")).toBeVisible();
-
+  await expect(page.getByTestId("photo-privacy-pills")).toBeVisible();
+  await expect(page.getByTestId("photo-example").locator("img").first()).toHaveAttribute("src", /example-lea-photo/);
+  await expect(page.getByTestId("photo-example").locator("img").nth(1)).toHaveAttribute("src", /example-lea-3d/);
+  await expect(page.getByTestId("choose-photo")).toBeVisible();
+  await expect(page.getByTestId("skip-photo")).toHaveClass(/underline/);
+  await expect(page.getByTestId("photo-tips")).toBeVisible();
+  await expect(page.getByTestId("photo-slots")).toBeVisible();
   await page.getByTestId("skip-photo").click();
-  await expect(page.getByTestId("step-prenom-destinataire")).toBeVisible();
+  await expect(page.getByTestId("step-apparence-1").or(page.getByTestId("step-autres"))).toBeVisible();
   const afterPhoto = await page.getByTestId("step-progress").innerText();
   const totalAfter = Number(afterPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   expect(totalAfter).toBe(totalPhoto);
@@ -106,6 +112,25 @@ test("portraits : cadre plein et barre par personnage", async ({ page }) => {
   await expect(page.getByTestId("portrait-frame-recipient")).toBeVisible();
   await expect(page.getByTestId("portrait-bar-recipient")).toBeVisible();
   await expect(page.getByTestId("portrait-recipient").locator("img")).toBeVisible({ timeout: 15_000 });
+});
+
+test("portraits desktop : retour et continuer au-dessus du pli", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route("**/api/portraits", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        svg: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><rect width='10' height='10' fill='#c8102e'/></svg>",
+      }),
+    });
+  });
+  await seedDraft(page, { recipientFirstName: "Léa", buyerFirstName: "Paul" });
+  await page.goto("/questions/portraits");
+  await dismissCookies(page);
+  await expect(page.getByTestId("funnel-logo")).toBeInViewport();
+  await expect(page.getByTestId("funnel-back")).toBeInViewport();
+  await expect(page.getByTestId("funnel-next")).toBeInViewport();
 });
 
 test("/offre : cartes, logos de paiement, garantie", async ({ page, request }) => {

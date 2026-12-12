@@ -63,26 +63,33 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "On se taquine", "present-detail");
   await chip(page, "Le café du matin", "sentiment");
   await expect(page.getByTestId("step-sentiment")).toBeVisible();
-  await chip(page, "Aimé(e)", "photo");
+  await chip(page, "Aimé(e)", "prenom-destinataire");
+  await page.getByTestId("input-recipient-name").fill("Léa");
+  await next(page);
+  await expect(page.getByTestId("step-prenom-acheteur")).toBeVisible();
+  await page.getByTestId("input-buyer-name").fill("Paul");
+  await next(page);
+  await expect(page.getByTestId("step-photo")).toBeVisible();
+  await expect(page.getByTestId("photo-example").locator("img").first()).toHaveAttribute("src", /example-lea-photo/);
+  await expect(page.getByTestId("photo-slot-name-recipient")).toHaveText("Léa");
+  await expect(page.getByTestId("photo-slot-name-buyer")).toHaveText("Paul");
 
+  await page.getByTestId("consent-photo").check();
   await page.getByTestId("input-photo").setInputFiles({
     name: "portrait.png",
     mimeType: "image/png",
     buffer: PNG,
   });
   await expect(page.getByTestId("photo-stored")).toBeVisible();
-  await page.getByTestId("consent-photo").check();
+  await expect(page.getByTestId("photo-preview-recipient")).toBeVisible();
+  await expect(page.getByTestId("photo-change-0")).toBeVisible();
+  await expect(page.getByTestId("photo-remove-0")).toBeVisible();
   await page.screenshot({ path: path.join(shotDir, `${tag}-photo.png`) });
+  await page.getByTestId("photo-continue").click();
+  await expect(page.getByTestId("step-photo-qui")).toBeVisible();
+  await page.getByTestId("who-assign-recipient-0").click();
   await next(page);
-
-  await expect(page.getByTestId("step-prenom-destinataire")).toBeVisible();
-  await page.getByTestId("input-recipient-name").fill("Léa");
-  await next(page);
-  await maybeAppearance(page, "apparence-1", "prenom-acheteur");
-  await expect(page.getByTestId("step-prenom-acheteur")).toBeVisible();
-  await page.getByTestId("input-buyer-name").fill("Paul");
-  await next(page);
-  await maybeAppearance(page, "apparence-2", "autres");
+  await maybeAppearance(page, "apparence-1", "autres");
   if (await page.getByTestId("step-autres").isVisible().catch(() => false)) {
     await next(page);
   }

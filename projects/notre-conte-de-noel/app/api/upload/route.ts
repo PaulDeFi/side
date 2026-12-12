@@ -1,4 +1,4 @@
-import { CLIENT_ERROR, jsonError, withJson } from "@/lib/http";
+import { jsonError, withJson } from "@/lib/http";
 import { assertImageFile, storePhoto } from "@/lib/photos";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export const POST = withJson(async (request: Request) => {
   if (!(file instanceof File)) {
     return Response.json({ error: "Aucune photo reçue." }, { status: 400 });
   }
-  const problem = assertImageFile(file.type || "application/octet-stream", file.size);
+  const problem = assertImageFile(file.type || "application/octet-stream", file.size, file.name);
   if (problem) return Response.json({ error: problem }, { status: 400 });
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -25,6 +25,6 @@ export const POST = withJson(async (request: Request) => {
       backend: stored.backend,
     });
   } catch (error) {
-    return jsonError(error instanceof Error ? new Error(CLIENT_ERROR) : error, 500);
+    return jsonError(error, 500);
   }
 });

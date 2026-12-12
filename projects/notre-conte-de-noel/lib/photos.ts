@@ -2,21 +2,39 @@ import { unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { PHOTO_RETENTION } from "./brand.ts";
-import { CLIENT_ERROR } from "./http.ts";
 import { ensureDataDir, supabaseConfigured, warnIfNoSupabase } from "./storage.ts";
 
-const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
-const MAX_BYTES = 5_000_000;
+const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"]);
+const HEIC = new Set(["image/heic", "image/heif"]);
+const MAX_BYTES = 25_000_000;
 export const PHOTO_BUCKET = "photos";
 
 async function localPhotoDir(): Promise<string> {
   return ensureDataDir("photos");
 }
 
-export function assertImageFile(type: string, size: number): string | null {
-  if (!ALLOWED.has(type)) return "Format accepté : JPEG, PNG, WebP ou GIF.";
-  if (size > MAX_BYTES) return "Photo trop lourde (5 Mo maximum).";
+export function assertImageFile(type: string, size: number, filename = ""): string | null {
+  const heicName = /\.hei[cf]$/i.test(filename);
+  if (!ALLOWED.has(type) && !heicName) return "Format accepté : JPEG, PNG, WebP, GIF ou HEIC.";
+  if (size > MAX_BYTES) return "Photo trop lourde (25 Mo maximum).";
   return null;
+}
+
+export async function normalizePhotoBuffer(
+  buffer: Buffer,
+  contentType: string,
+  filename: string,
+): Promise<{ buffer: Buffer; contentType: string }> {
+  const heic = HEIC.has(contentType) || /\.hei[cf]$/i.test(filename);
+  if (!heic) return { buffer, contentType: contentType || "image/jpeg" };
+  try {
+    const sharp = (await import("sharp")).default;
+    const jpeg = await sharp(buffer).rotate().jpeg({ quality: 88 }).toBuffer();
+    return { buffer: jpeg, contentType: "image/jpeg" };
+  } catch (error) {
+    console.error("[photos] HEIC", error);
+    throw new Error("Nous n'avons pas pu lire cette photo iPhone. Réessayez en JPEG.");
+  }
 }
 
 function storageKey(originalName: string): string {
@@ -30,6 +48,8 @@ export async function storePhoto(params: {
   contentType: string;
   filename: string;
 }): Promise<{ path: string; backend: "supabase" | "local" }> {
+  const normalized = await normalizePhotoBuffer(params.buffer, params.contentType, params.filename);
+  params = { ...params, buffer: normalized.buffer, contentType: normalized.contentType, filename: params.filename.replace(/\.hei[cf]$/i, ".jpg") };
   const key = storageKey(params.filename);
   if (supabaseConfigured()) {
     const { getSupabase } = await import("./supabase.ts");
@@ -38,7 +58,7 @@ export async function storePhoto(params: {
       contentType: params.contentType,
       upsert: false,
     });
-    if (error) throw new Error(CLIENT_ERROR);
+    if (error) throw new Error("Envoi de la photo impossible. Réessayez.");
     return { path: key, backend: "supabase" };
   }
   warnIfNoSupabase("photos.upload");
@@ -51,7 +71,7 @@ export async function storePhoto(params: {
     return { path: key, backend: "local" };
   } catch (error) {
     console.error("[photos] fallback local", error);
-    throw new Error(CLIENT_ERROR);
+    throw new Error("Envoi de la photo impossible. Réessayez.");
   }
 }
 

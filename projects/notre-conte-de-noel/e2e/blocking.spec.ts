@@ -22,11 +22,16 @@ test("1. l'étape photo envoie le fichier et affiche photo-stored", async ({ pag
   await page.getByTestId("chip-Mon mari").click();
   await expect(page.getByTestId("step-occasion")).toBeVisible();
   await page.goto("/questions/photo");
+  await page.getByTestId("consent-photo").check();
   await page.getByTestId("input-photo").setInputFiles({
     name: "portrait.png",
     mimeType: "image/png",
     buffer: PNG,
   });
+  await expect(page.getByTestId("photo-stored")).toBeVisible();
+  await expect(page.getByTestId("photo-change-0")).toBeVisible();
+  await expect(page.getByTestId("photo-remove-0")).toBeVisible();
+  await page.reload();
   await expect(page.getByTestId("photo-stored")).toBeVisible();
 });
 

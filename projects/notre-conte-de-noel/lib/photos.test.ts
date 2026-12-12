@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertImageFile, purgeExpiredPhotos } from "./photos.ts";
 
-test("refuse une photo trop lourde ou un PDF", () => {
-  assert.match(assertImageFile("image/png", 6_000_000) ?? "", /5 Mo/);
+test("refuse une photo trop lourde ou un PDF, accepte HEIC", () => {
+  assert.match(assertImageFile("image/png", 26_000_000) ?? "", /25 Mo/);
+  assert.equal(assertImageFile("image/png", 9_000_000), null);
   assert.match(assertImageFile("application/pdf", 100) ?? "", /Format/);
   assert.equal(assertImageFile("image/jpeg", 100), null);
+  assert.equal(assertImageFile("image/heic", 100, "IMG_1.HEIC"), null);
+  assert.equal(assertImageFile("application/octet-stream", 100, "IMG_1.heic"), null);
 });
 
 test("ne purge la photo qu'après la date de rétention post-livraison", async () => {
