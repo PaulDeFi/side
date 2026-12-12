@@ -5,66 +5,25 @@ import type { MoodId } from "../funnel.ts";
 import type { Order } from "../orders.ts";
 import { DURATIONS } from "../pricing.ts";
 import { writableDataDir } from "../storage.ts";
-import { allowPaidPipeline, PROVIDERS } from "./providers.ts";
+import { allowPaidPipeline } from "./providers.ts";
 
 export const TARGET_LUFS = -16;
 
-export const MOOD_BEDS: Record<MoodId | "default", { id: string; prompt: string; freq: number }> = {
-  romantique: {
-    id: "romantique",
-    prompt: "Soft Christmas piano and warm strings, tender, instrumental, no vocals, private film score.",
-    freq: 220,
-  },
-  drole: {
-    id: "drole",
-    prompt: "Playful pizzicato and light bells, warm humour, instrumental, no vocals.",
-    freq: 330,
-  },
-  aventure: {
-    id: "aventure",
-    prompt: "Gentle winter adventure, low strings and woodwinds, instrumental, no vocals.",
-    freq: 146,
-  },
-  douce: {
-    id: "douce",
-    prompt: "Lullaby music box and soft pad, very quiet, instrumental, no vocals.",
-    freq: 174,
-  },
-  default: {
-    id: "romantique",
-    prompt: "Soft Christmas piano and warm strings, tender, instrumental, no vocals.",
-    freq: 220,
-  },
+export const MOOD_BEDS: Record<MoodId | "default", { id: string; prompt: string }> = {
+  romantique: { id: "romantique", prompt: "Soft Christmas waltz, tender, instrumental." },
+  drole: { id: "drole", prompt: "Playful carol, warm humour, instrumental." },
+  aventure: { id: "aventure", prompt: "Winter adventure, orchestral, instrumental." },
+  douce: { id: "douce", prompt: "Lullaby music box, very quiet, instrumental." },
+  default: { id: "romantique", prompt: "Soft Christmas waltz, tender, instrumental." },
 };
 
 export function moodBed(mood: MoodId | null | undefined) {
   return (mood && MOOD_BEDS[mood]) || MOOD_BEDS.default;
 }
 
-/** WAV PCM 16 bit mono — tapis de secours, original, pas une piste tierce. */
-export function sineWav(seconds: number, freq = 220, sampleRate = 22050, amplitude = 0.06): Buffer {
-  const n = Math.max(1, Math.floor(seconds * sampleRate));
-  const dataSize = n * 2;
-  const buf = Buffer.alloc(44 + dataSize);
-  buf.write("RIFF", 0);
-  buf.writeUInt32LE(36 + dataSize, 4);
-  buf.write("WAVE", 8);
-  buf.write("fmt ", 12);
-  buf.writeUInt32LE(16, 16);
-  buf.writeUInt16LE(1, 20);
-  buf.writeUInt16LE(1, 22);
-  buf.writeUInt32LE(sampleRate, 24);
-  buf.writeUInt32LE(sampleRate * 2, 28);
-  buf.writeUInt16LE(2, 32);
-  buf.writeUInt16LE(16, 34);
-  buf.write("data", 36);
-  buf.writeUInt32LE(dataSize, 40);
-  for (let i = 0; i < n; i++) {
-    const t = i / sampleRate;
-    const sample = Math.sin(2 * Math.PI * freq * t) * amplitude * (0.85 + 0.15 * Math.sin(2 * Math.PI * 0.25 * t));
-    buf.writeInt16LE(Math.round(sample * 32767), 44 + i * 2);
-  }
-  return buf;
+/** ElevenLabs Music is opt-in only — terms may exclude films we sell. */
+export function elevenLabsMusicEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.ELEVENLABS_MUSIC === "1" || env.ELEVENLABS_MUSIC === "true";
 }
 
 export function licensedBedPath(mood: MoodId | null | undefined, cwd = process.cwd()): string | undefined {
@@ -119,13 +78,11 @@ export async function generateMusic(
   const dir = path.join(writableDataDir(), "films", order.id);
   await mkdir(dir, { recursive: true });
   const bed = moodBed(order.draft.mood);
-  const seconds = DURATIONS[order.duration].seconds;
 
   const wantPaid =
+    elevenLabsMusicEnabled() &&
     allowPaidPipeline() &&
-    PROVIDERS.music === "elevenlabs" &&
-    Boolean(process.env.ELEVENLABS_API_KEY) &&
-    process.env.ELEVENLABS_MUSIC !== "0";
+    Boolean(process.env.ELEVENLABS_API_KEY);
 
   if (wantPaid) {
     const dest = path.join(dir, "music.mp3");
@@ -134,7 +91,7 @@ export async function generateMusic(
       if (made.ok) {
         return {
           ok: true,
-          detail: `Musique ElevenLabs (${bed.id}), ducking + loudnorm ${TARGET_LUFS} LUFS à l'assemblage`,
+          detail: `Musique ElevenLabs (${bed.id}, opt-in ELEVENLABS_MUSIC), ducking + loudnorm ${TARGET_LUFS} LUFS à l'assemblage`,
           costUsd: 0.3,
           file: made.file,
         };
@@ -149,18 +106,15 @@ export async function generateMusic(
   if (licensed) {
     return {
       ok: true,
-      detail: `Tapis ${bed.id} (fichier public/music), ducking + loudnorm ${TARGET_LUFS} LUFS à l'assemblage`,
+      detail: `Tapis ${bed.id} (public/music), ducking + loudnorm ${TARGET_LUFS} LUFS à l'assemblage`,
       costUsd: 0,
       file: licensed,
     };
   }
 
-  const dest = path.join(dir, "music.wav");
-  await writeFile(dest, sineWav(Math.min(12, Math.max(6, seconds / 10)), bed.freq));
   return {
-    ok: true,
-    detail: `Tapis ${bed.id} généré (secours royalty-free), ducking + loudnorm ${TARGET_LUFS} LUFS à l'assemblage${order.extras.song ? ", extra chanson en attente" : ""}`,
+    ok: false,
+    detail: `Pas de tapis public/music/${bed.id}.mp3 : QA refusée (pas de sine, pas d'ElevenLabs Music par défaut).`,
     costUsd: 0,
-    file: dest,
   };
 }

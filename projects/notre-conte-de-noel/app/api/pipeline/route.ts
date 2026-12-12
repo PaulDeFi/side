@@ -2,6 +2,7 @@ import { isAdminRequest } from "@/lib/admin-auth";
 import { verifyFilmAccess } from "@/lib/film-access";
 import { readRequestJson, withJson } from "@/lib/http";
 import { assertTransition, getOrder, invalidOrderIdResponse, isOrderId, saveOrder } from "@/lib/orders";
+import { assemblyRunsHere } from "@/lib/pipeline/ffmpeg";
 import { runApprovedToQa, runPaidToScenario } from "@/lib/pipeline";
 import { writableDataDir } from "@/lib/storage";
 import { createReadStream } from "node:fs";
@@ -58,6 +59,9 @@ export const POST = withJson(async (request: Request) => {
       return Response.json({ error: `Attendu paid, reçu ${order.status}` }, { status: 400 });
     }
     const result = await runPaidToScenario(order);
+    if (result.blockedReason || !result.scenario) {
+      return Response.json({ error: result.blockedReason || "Scénario bloqué." }, { status: 409 });
+    }
     order.scenario = result.scenario;
     assertTransition(order.status, "scenario_ready");
     order.status = "scenario_ready";
@@ -69,12 +73,26 @@ export const POST = withJson(async (request: Request) => {
     if (order.status !== "scenario_approved") {
       return Response.json({ error: `Attendu scenario_approved, reçu ${order.status}` }, { status: 400 });
     }
+    if (!assemblyRunsHere()) {
+      return Response.json(
+        {
+          error:
+            "L'assemblage ffmpeg ne tourne pas dans la fonction Vercel. Lancez : npm run fulfill -- render " +
+            order.id,
+        },
+        { status: 409 },
+      );
+    }
     order.status = "rendering";
     const result = await runApprovedToQa(order);
     order.filmPath = result.filmPath;
-    order.status = "qa_pending";
+    order.status = result.blockedReason ? "rendering" : "qa_pending";
     await saveOrder(order);
-    return Response.json({ ok: true, detail: result.events.map((e) => e.detail).join(" · ") });
+    return Response.json({
+      ok: !result.blockedReason,
+      detail: result.events.map((e) => e.detail).join(" · "),
+      blockedReason: result.blockedReason,
+    });
   }
 
   return Response.json({ error: "Action inconnue." }, { status: 400 });

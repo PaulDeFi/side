@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { ffmpegBin } from "./ffmpeg.ts";
 
 export type CommandResult = {
   ok: boolean;
@@ -6,6 +7,11 @@ export type CommandResult = {
   stdout: string;
   stderr: string;
 };
+
+export async function runFfmpeg(args: string[]): Promise<CommandResult> {
+  const bin = await ffmpegBin();
+  return runCommand(bin, args);
+}
 
 export function runCommand(cmd: string, args: string[]): Promise<CommandResult> {
   return new Promise((resolve) => {

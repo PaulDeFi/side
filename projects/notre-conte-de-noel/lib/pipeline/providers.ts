@@ -21,7 +21,7 @@ export function pipelineProviders(env: NodeJS.ProcessEnv = process.env) {
     image: env.IMAGE_PROVIDER || "fal",
     imageModel: env.IMAGE_MODEL || NANO_BANANA_PRO,
     llm: env.LLM_PROVIDER || "anthropic",
-    music: env.MUSIC_PROVIDER || "elevenlabs",
+    music: env.MUSIC_PROVIDER || "files",
   };
 }
 

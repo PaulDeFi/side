@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { writableDataDir } from "../storage.ts";
+import { parseFfmpegDuration } from "./ffmpeg.ts";
 import { TARGET_LUFS } from "./music.ts";
-import { runCommand } from "./run.ts";
+import { runFfmpeg } from "./run.ts";
 
 export const DURATION_TOLERANCE_SEC = 12;
 export const SILENT_GAP_MAX_SEC = 1.5;
@@ -23,6 +24,7 @@ export type QualityInput = {
   silentGapsSec: number[];
   shotsPresent: number;
   shotsExpected: number;
+  musicBedPresent?: boolean;
 };
 
 export function evaluateQuality(input: QualityInput): QualityReport {
@@ -59,6 +61,14 @@ export function evaluateQuality(input: QualityInput): QualityReport {
       id: "shots",
       ok: shotsOk,
       detail: `plans ${input.shotsPresent}/${input.shotsExpected}`,
+    },
+    {
+      id: "music",
+      ok: input.musicBedPresent !== false,
+      detail:
+        input.musicBedPresent === false
+          ? "pas de tapis public/music/{mood}.mp3"
+          : "tapis présent",
     },
   ];
   return { ok: checks.every((check) => check.ok), checks };
@@ -112,18 +122,11 @@ export async function probeQuality(params: {
   expectedDurationSec: number;
   shotsPresent: number;
   shotsExpected: number;
+  musicBedPresent?: boolean;
 }): Promise<QualityReport> {
-  const duration = await runCommand("ffprobe", [
-    "-v",
-    "error",
-    "-show_entries",
-    "format=duration",
-    "-of",
-    "default=nw=1:nk=1",
-    params.file,
-  ]);
-  const durationSec = duration.ok ? Number(duration.stdout.trim()) : 0;
-  const silence = await runCommand("ffmpeg", [
+  const duration = await runFfmpeg(["-i", params.file, "-f", "null", "-"]);
+  const durationSec = parseFfmpegDuration(duration.stderr + duration.stdout);
+  const silence = await runFfmpeg([
     "-i",
     params.file,
     "-af",
@@ -132,7 +135,7 @@ export async function probeQuality(params: {
     "null",
     "-",
   ]);
-  const loud = await runCommand("ffmpeg", [
+  const loud = await runFfmpeg([
     "-i",
     params.file,
     "-af",
@@ -148,6 +151,7 @@ export async function probeQuality(params: {
     silentGapsSec: parseSilenceDurations(silence.stderr + silence.stdout),
     shotsPresent: params.shotsPresent,
     shotsExpected: params.shotsExpected,
+    musicBedPresent: params.musicBedPresent,
   });
 }
 

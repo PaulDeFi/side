@@ -105,10 +105,6 @@ export function scenarioPrompt(order: Order): string {
   ].join("\n");
 }
 
-function phonetic(name: string): string {
-  return name.trim();
-}
-
 function chapter(
   heading: string,
   narration: string,
@@ -173,35 +169,61 @@ export function fallbackChapters(draft: Draft): Scenario["chapters"] {
   return chapters;
 }
 
-export async function buildFallbackScenario(order: Order): Promise<Scenario> {
-  if (allowPaidPipeline() && (process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY)) {
+export const LLM_SCENARIO_ATTEMPTS = 3;
+export const FALLBACK_SCENARIO_MODEL = "fallback-template";
+
+export function isDeliverableScenario(scenario?: Scenario | null): boolean {
+  return Boolean(scenario?.chapters?.length && scenario.model !== FALLBACK_SCENARIO_MODEL);
+}
+
+export type ScenarioBuild = {
+  scenario?: Scenario;
+  blockedReason?: string;
+  attempts: number;
+};
+
+/** Le gabarit de secours n'est jamais livré : retry LLM, puis blocage revue humaine. */
+export async function buildScenario(
+  order: Order,
+  opts?: { fetchImpl?: typeof fetch; attempts?: number },
+): Promise<ScenarioBuild> {
+  const attempts = opts?.attempts ?? LLM_SCENARIO_ATTEMPTS;
+  if (!allowPaidPipeline() || (!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY)) {
+    return {
+      attempts: 0,
+      blockedReason: "Scénario LLM indisponible (pas de clé, ou mode mock). Revue manuelle — le gabarit de secours n'est pas livré.",
+    };
+  }
+  let lastError = "";
+  for (let i = 1; i <= attempts; i++) {
     try {
-      return await buildLlmScenario(order);
+      const scenario = await buildLlmScenario(order, opts?.fetchImpl);
+      if (isDeliverableScenario(scenario)) return { scenario, attempts: i };
+      lastError = "JSON scénario incomplet";
     } catch (error) {
-      console.error("LLM scenario failed, using fallback", error);
+      lastError = error instanceof Error ? error.message : "erreur LLM";
+      console.error(`[scenario] tentative ${i}/${attempts}`, error);
     }
   }
-  const draft = order.draft;
-  const title = titleFromDraft(draft);
-  const who = trim(draft.recipientFirstName) || "le héros";
   return {
-    title: `${title} — un conte de Noël`,
-    synopsis: `${who} traverse une veille de Noël tissée des souvenirs envoyés par ${trim(draft.buyerFirstName) || "un proche"}.`,
-    chapters: fallbackChapters(draft),
-    phoneticNames: [draft.buyerFirstName, draft.recipientFirstName, draft.recipientSecondName]
-      .map(phonetic)
-      .filter(Boolean),
-    generatedAt: new Date().toISOString(),
-    model: "fallback-template",
+    attempts,
+    blockedReason: `Scénario LLM en échec après ${attempts} essais (${lastError}). Revue manuelle — le gabarit de secours n'est pas livré.`,
   };
 }
 
-async function buildLlmScenario(order: Order): Promise<Scenario> {
+/** @deprecated Le gabarit n'est plus attaché à une commande. Gardé pour les tests de faits. */
+export async function buildFallbackScenario(order: Order): Promise<Scenario> {
+  const built = await buildScenario(order);
+  if (built.scenario) return built.scenario;
+  throw new Error(built.blockedReason || "Scénario refusé.");
+}
+
+async function buildLlmScenario(order: Order, fetchImpl: typeof fetch = fetch): Promise<Scenario> {
   const provider = PROVIDERS.llm;
   const prompt = scenarioPrompt(order);
 
   if (provider === "openai" && process.env.OPENAI_API_KEY) {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetchImpl("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -219,7 +241,7 @@ async function buildLlmScenario(order: Order): Promise<Scenario> {
   }
 
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("Pas de clé LLM");
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+  const res = await fetchImpl("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "x-api-key": process.env.ANTHROPIC_API_KEY,

@@ -6,10 +6,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { EMPTY_DRAFT } from "./funnel.ts";
 import { applyDeliveryRetention, assertTransition, canDeliver, createOrderInput } from "./orders.ts";
-import { duckingFilterComplex, TARGET_LUFS } from "./pipeline/assemble.ts";
+import { concatArgs, concatFilterGraph, duckingFilterComplex, TARGET_LUFS } from "./pipeline/assemble.ts";
+import { assemblyRunsHere } from "./pipeline/ffmpeg.ts";
 import { generateReferenceImages, identityReferenceBuffers, shotPrompt } from "./pipeline/images.ts";
 import { deliverOrThrow, runPaidToScenario } from "./pipeline/index.ts";
-import { generateMusic, licensedBedPath, moodBed, sineWav } from "./pipeline/music.ts";
+import { elevenLabsMusicEnabled, generateMusic, licensedBedPath, moodBed } from "./pipeline/music.ts";
 import {
   HAPPY_WAN_I2V,
   SEEDANCE_I2V,
@@ -17,12 +18,22 @@ import {
   pipelineProviders,
 } from "./pipeline/providers.ts";
 import { evaluateQuality, parseLoudnormJson, parseSilenceDurations } from "./pipeline/quality.ts";
-import { fallbackChapters, funnelFacts, scenarioPrompt, wordBudget } from "./pipeline/scenario.ts";
+import {
+  FALLBACK_SCENARIO_MODEL,
+  buildScenario,
+  fallbackChapters,
+  funnelFacts,
+  isDeliverableScenario,
+  scenarioPrompt,
+  wordBudget,
+} from "./pipeline/scenario.ts";
 import { clipCount, generateClips, happyWanBody, seedanceBody } from "./pipeline/video.ts";
 import {
   DEFAULT_ELEVENLABS_MODEL,
   generateVoiceover,
   narrationForTts,
+  shotTtsPlan,
+  shotVoiceSettings,
   tagNarration,
   ttsRequestBody,
   voiceConfig,
@@ -47,6 +58,14 @@ test("la livraison sans QA humaine est refusée", () => {
 test("qa_approved est le seul statut livrable", () => {
   const order = sampleOrder();
   order.status = "qa_approved";
+  order.scenario = {
+    title: "Léa",
+    synopsis: "",
+    chapters: [{ heading: "a", narration: "b", visual: "c" }],
+    phoneticNames: ["Léa"],
+    generatedAt: "2026-12-12T00:00:00.000Z",
+    model: "anthropic",
+  };
   assert.equal(canDeliver(order), true);
   assert.doesNotThrow(() => deliverOrThrow(order));
 });
@@ -57,13 +76,33 @@ test("on ne saute pas l'approbation du scénario", () => {
   assert.doesNotThrow(() => assertTransition("scenario_ready", "scenario_approved"));
 });
 
-test("sans clés IA, le scénario de secours reste français", async () => {
+test("sans clés IA, le gabarit de secours n'est pas livré", async () => {
   const order = sampleOrder();
   order.status = "paid";
   const result = await runPaidToScenario(order);
-  assert.ok(result.scenario?.title.includes("Léa"));
-  assert.equal(result.scenario?.model, "fallback-template");
-  assert.ok((result.totalCostUsd ?? 0) === 0);
+  assert.equal(result.scenario, undefined);
+  assert.match(result.blockedReason || "", /Revue manuelle|gabarit/);
+  assert.equal(
+    isDeliverableScenario({
+      title: "x",
+      synopsis: "",
+      chapters: [{ heading: "a", narration: "b", visual: "c" }],
+      phoneticNames: [],
+      generatedAt: "",
+      model: FALLBACK_SCENARIO_MODEL,
+    }),
+    false,
+  );
+  order.status = "qa_approved";
+  order.scenario = {
+    title: "Léa",
+    synopsis: "",
+    chapters: [{ heading: "a", narration: "b", visual: "c" }],
+    phoneticNames: [],
+    generatedAt: "2026-12-12T00:00:00.000Z",
+    model: FALLBACK_SCENARIO_MODEL,
+  };
+  assert.throws(() => deliverOrThrow(order), /gabarit/);
 });
 
 test("le film est demandé en 3D Pixar, pas en aquarelle", () => {
@@ -220,6 +259,18 @@ test("voix : modèle v3, pas d'id hardcodé, env, tags, français", () => {
     const spoken = narrationForTts(order, cfg);
     assert.match(spoken, /\[warmly\]/);
     assert.match(spoken, /Il neige/);
+    const plan = shotTtsPlan(order, cfg);
+    assert.equal(plan.length, 2);
+    assert.equal(plan[0].next_text, plan[1].text);
+    assert.equal(plan[1].previous_text, plan[0].text);
+    const shotBody = ttsRequestBody(plan[1].text, plan[1].settings, {
+      previous_text: plan[1].previous_text,
+      next_text: plan[1].next_text,
+    });
+    assert.equal(shotBody.previous_text, plan[0].text);
+    process.env.ELEVENLABS_STABILITY_HOOK = "0.9";
+    assert.equal(shotVoiceSettings("hook", process.env).stability, 0.9);
+    assert.equal(shotVoiceSettings("humour", process.env).stability, 0.4);
   } finally {
     for (const key of [
       "ELEVENLABS_MODEL",
@@ -228,6 +279,7 @@ test("voix : modèle v3, pas d'id hardcodé, env, tags, français", () => {
       "ELEVENLABS_SIMILARITY",
       "ELEVENLABS_STYLE",
       "ELEVENLABS_SPEED",
+      "ELEVENLABS_STABILITY_HOOK",
     ]) {
       if (prev[key] !== undefined) process.env[key] = prev[key];
       else delete process.env[key];
@@ -235,20 +287,49 @@ test("voix : modèle v3, pas d'id hardcodé, env, tags, français", () => {
   }
 });
 
-test("musique : tapis par ambiance, ducking, -16 LUFS", () => {
+test("musique : tapis par ambiance, pas de sine, ElevenLabs opt-in, ducking -16 LUFS", () => {
   assert.equal(TARGET_LUFS, -16);
   assert.equal(moodBed("drole").id, "drole");
   assert.equal(moodBed("romantique").id, "romantique");
   assert.equal(moodBed(null).id, "romantique");
-  const wav = sineWav(0.2, 220);
-  assert.equal(wav.toString("ascii", 0, 4), "RIFF");
-  assert.equal(wav.toString("ascii", 8, 12), "WAVE");
-  assert.ok(wav.length > 44);
+  const src = readFileSync(new URL("./pipeline/music.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /sineWav/);
+  const prev = process.env.ELEVENLABS_MUSIC;
+  delete process.env.ELEVENLABS_MUSIC;
+  assert.equal(elevenLabsMusicEnabled(process.env), false);
+  process.env.ELEVENLABS_MUSIC = "1";
+  assert.equal(elevenLabsMusicEnabled(process.env), true);
+  if (prev) process.env.ELEVENLABS_MUSIC = prev;
+  else delete process.env.ELEVENLABS_MUSIC;
   const filter = duckingFilterComplex();
   assert.match(filter, /sidechaincompress/);
   assert.match(filter, /loudnorm=I=-16/);
   const dir = mkdtempSync(path.join(tmpdir(), "ncdn-music-"));
   assert.equal(licensedBedPath("drole", dir), undefined);
+  const projectRoot = path.join(import.meta.dirname);
+  const beds = path.join(projectRoot, "../public/music");
+  assert.ok(licensedBedPath("romantique", path.join(projectRoot, "..")));
+  assert.ok(licensedBedPath("drole", path.join(projectRoot, "..")));
+  assert.ok(licensedBedPath("aventure", path.join(projectRoot, "..")));
+  assert.ok(licensedBedPath("douce", path.join(projectRoot, "..")));
+  assert.ok(readFileSync(path.join(beds, "LICENSES.md"), "utf8").includes("public domain"));
+});
+
+test("concat : tous les plans, jamais clips[0] tout seul", () => {
+  const clips = ["/a.mp4", "/b.mp4", "/c.mp4"];
+  const args = concatArgs(clips, "/out.mp4");
+  assert.equal(args.filter((a) => a === "-i").length, 3);
+  assert.ok(args.includes("/a.mp4") && args.includes("/b.mp4") && args.includes("/c.mp4"));
+  assert.match(concatFilterGraph(3), /concat=n=3:v=1:a=0/);
+  assert.match(concatFilterGraph(1), /concat=n=1:v=1:a=0/);
+  const assembleSrc = readFileSync(new URL("./pipeline/assemble.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(assembleSrc, /clips\[0\].*-c.*copy/);
+});
+
+test("assemblage hors Vercel par défaut", () => {
+  assert.equal(assemblyRunsHere({}), true);
+  assert.equal(assemblyRunsHere({ VERCEL: "1" }), false);
+  assert.equal(assemblyRunsHere({ VERCEL: "1", ALLOW_VERCEL_ASSEMBLE: "1" }), true);
 });
 
 test("scénario : brief de ton, slots, budget, pas de faits inventés", () => {
@@ -284,8 +365,20 @@ test("qualité : durée, loudness, silences, plans", () => {
     silentGapsSec: [0.2],
     shotsPresent: 5,
     shotsExpected: 5,
+    musicBedPresent: true,
   });
   assert.equal(good.ok, true);
+  const noMusic = evaluateQuality({
+    durationSec: 92,
+    expectedDurationSec: 90,
+    integratedLufs: -16.2,
+    silentGapsSec: [0.2],
+    shotsPresent: 5,
+    shotsExpected: 5,
+    musicBedPresent: false,
+  });
+  assert.equal(noMusic.ok, false);
+  assert.equal(noMusic.checks.find((c) => c.id === "music")?.ok, false);
   const bad = evaluateQuality({
     durationSec: 6,
     expectedDurationSec: 90,
@@ -293,6 +386,7 @@ test("qualité : durée, loudness, silences, plans", () => {
     silentGapsSec: [3.2],
     shotsPresent: 1,
     shotsExpected: 5,
+    musicBedPresent: true,
   });
   assert.equal(bad.ok, false);
   assert.equal(bad.checks.find((c) => c.id === "duration")?.ok, false);
@@ -301,6 +395,14 @@ test("qualité : durée, loudness, silences, plans", () => {
   assert.equal(bad.checks.find((c) => c.id === "shots")?.ok, false);
   const order = sampleOrder();
   order.status = "qa_approved";
+  order.scenario = {
+    title: "Léa",
+    synopsis: "",
+    chapters: [{ heading: "a", narration: "b", visual: "c" }],
+    phoneticNames: ["Léa"],
+    generatedAt: "2026-12-12T00:00:00.000Z",
+    model: "anthropic",
+  };
   assert.throws(() => deliverOrThrow(order, bad), /qualité/);
   assert.doesNotThrow(() => deliverOrThrow(order, good));
   assert.deepEqual(parseSilenceDurations("silence_duration: 2.5\nsilence_duration: 0.4"), [2.5, 0.4]);
@@ -356,6 +458,9 @@ test("aucune génération payante : fetch interdit, mocks locaux", async () => {
     assert.equal(music.ok, true);
     assert.ok(music.file);
     assert.equal(music.costUsd, 0);
+    const built = await buildScenario(order, { fetchImpl: boom });
+    assert.equal(built.scenario, undefined);
+    assert.match(built.blockedReason || "", /Revue manuelle/);
   } finally {
     if (prev.mock) process.env.PREVIEW_IMAGE_PROVIDER = prev.mock;
     else delete process.env.PREVIEW_IMAGE_PROVIDER;
