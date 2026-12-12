@@ -32,13 +32,13 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     locale: "fr_FR",
     type: "website",
-    images: [{ url: "/stills/hero-living-room.jpg", alt: `${BRAND.name} — extrait` }],
+    images: [{ url: "/funnel/home/hero.webp", alt: `${BRAND.name} — extrait` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND.name} — ${BRAND.tagline}`,
     description,
-    images: ["/stills/hero-living-room.jpg"],
+    images: ["/funnel/home/hero.webp"],
   },
 };
 

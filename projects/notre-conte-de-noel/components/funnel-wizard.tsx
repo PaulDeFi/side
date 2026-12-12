@@ -24,6 +24,7 @@ import {
   applyCharacterPhoto,
   chipsFor,
   funnelCharacters,
+  funnelTone,
   isChildRecipient,
   moodsFor,
   needsSecondName,
@@ -299,6 +300,7 @@ export function FunnelWizard({
 
   const titleClass = "font-serif text-[1.85rem] leading-tight sm:text-4xl";
   const occasionIds = occasionsFor(draft.recipient);
+  const tone = funnelTone(draft.recipient);
   const autreOpen =
     STEPS_WITH_AUTRE.has(step) &&
     Boolean(choiceValue(step, draft)) &&
@@ -356,11 +358,12 @@ export function FunnelWizard({
       {compactBar}
 
       <div className="mt-4 flex-1">
-        {step !== "portraits" ? <FunnelIllustration step={step} /> : null}
+        {step === "chanson" || step === "livre" ? <FunnelIllustration step={step} /> : null}
         {step === "destinataire" && (
           <fieldset>
             <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce conte ?')}</h1>
             <IllustratedChips
+              tone={tone}
               step="destinataire"
               options={RECIPIENT_CHOICES.map((id) => RECIPIENT_LABELS[id])}
               value={draft.recipient ? RECIPIENT_LABELS[draft.recipient] : ""}
@@ -381,6 +384,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr('Pour quelle occasion ?')}</h1>
             <IllustratedChips
+              tone={tone}
               step="occasion"
               options={occasionIds.map((id) => OCCASION_LABELS[id])}
               value={draft.occasion}
@@ -393,6 +397,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{stepQuestion("duree", draft.recipient)}</h1>
             <IllustratedChips
+              tone={tone}
               step="duree"
               options={chipsFor("duree", draft.recipient)}
               value={draft.durationLabel}
@@ -405,6 +410,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{stepQuestion("univers", draft.recipient)}</h1>
             <IllustratedChips
+              tone={tone}
               step="univers"
               options={chipsFor("univers", draft.recipient)}
               value={draft.universe}
@@ -417,6 +423,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{stepQuestion("doudou", draft.recipient)}</h1>
             <IllustratedChips
+              tone={tone}
               step="doudou"
               options={chipsFor("doudou", draft.recipient)}
               value={draft.companion}
@@ -429,6 +436,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{stepQuestion("lieu", draft.recipient)}</h1>
             <IllustratedChips
+              tone={tone}
               step="lieu"
               options={chipsFor("lieu", draft.recipient)}
               value={draft.place}
@@ -443,6 +451,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{stepQuestion("lieu-detail", draft.recipient)}</h1>
             <IllustratedChips
+              tone={tone}
               step="lieu-detail"
               options={chipsFor("lieu-detail", draft.recipient, { place: draft.place })}
               value={draft.placeDetail}
@@ -457,6 +466,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{stepQuestion("histoire", draft.recipient)}</h1>
             <IllustratedChips
+              tone={tone}
               step="histoire"
               options={chipsFor("histoire", draft.recipient)}
               value={draft.originStory}
@@ -471,6 +481,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr("Qu'est-ce qui vous a frappé ?")}</h1>
             <IllustratedChips
+              tone={tone}
               step="histoire-detail"
               options={chipsFor("histoire-detail", draft.recipient)}
               value={draft.originDetail}
@@ -485,6 +496,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr('De quoi riez-vous encore ?')}</h1>
             <IllustratedChips
+              tone={tone}
               step="rire"
               options={chipsFor("rire", draft.recipient)}
               value={draft.funnyMemory}
@@ -499,6 +511,7 @@ export function FunnelWizard({
           <fieldset className="space-y-2">
             <h1 className={titleClass}>{nbspFr("Qui était là ?")}</h1>
             <IllustratedChips
+              tone={tone}
               step="rire-who"
               imageStep="rire-detail"
               options={chipsFor("rire-detail", draft.recipient)}
@@ -508,6 +521,7 @@ export function FunnelWizard({
             />
             <h2 className="pt-4 font-serif text-2xl leading-tight">{nbspFr("Que s'est-il passé ?")}</h2>
             <IllustratedChips
+              tone={tone}
               step="rire-detail"
               options={RIRE_WHAT_CHIPS}
               value={draft.funnyDetail}
@@ -522,6 +536,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr("Qu'est-ce qui vous définit aujourd'hui ?")}</h1>
             <IllustratedChips
+              tone={tone}
               step="present"
               options={chipsFor("present", draft.recipient)}
               value={draft.present}
@@ -536,6 +551,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr("Quel geste ou quelle habitude vous ressemble ?")}</h1>
             <IllustratedChips
+              tone={tone}
               step="present-detail"
               options={chipsFor("present-detail", draft.recipient)}
               value={draft.presentDetail}
@@ -550,6 +566,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr('Que doit-on ressentir à la fin ?')}</h1>
             <IllustratedChips
+              tone={tone}
               step="sentiment"
               options={chipsFor("sentiment", draft.recipient)}
               value={draft.feeling}
@@ -635,6 +652,7 @@ export function FunnelWizard({
             step="apparence-1"
             title="Traits de la personne à l'écran"
             value={draft.appearance}
+            tone={tone}
             onChange={(appearance) => patch({ appearance })}
           />
         )}
@@ -659,6 +677,7 @@ export function FunnelWizard({
             step="apparence-2"
             title="Vos traits, si vous êtes dans le film"
             value={draft.appearanceBuyer}
+            tone={tone}
             onChange={(appearanceBuyer) => patch({ appearanceBuyer })}
           />
         )}
@@ -669,6 +688,7 @@ export function FunnelWizard({
             <p className="text-sm text-muted-foreground">Un animal est gratuit. Chaque enfant ajouté : {euros(EXTRAS.extraPerson.priceCents)} TTC.</p>
             <p className="text-sm font-medium">{nbspFr("Un animal ?")}</p>
             <IllustratedChips
+              tone={tone}
               step="autres"
               options={PET_KIND_CHIPS}
               value={draft.petKind}
@@ -693,6 +713,7 @@ export function FunnelWizard({
                 />
                 <p className="text-sm font-medium">{draft.petKind === "Chat" ? "Races de chats" : draft.petKind === "Chien" ? "Races de chiens" : "Race"}</p>
                 <IllustratedChips
+                  tone={tone}
                   step="autres"
                   options={petBreedsFor(draft.petKind)}
                   value={draft.petBreed}
@@ -700,6 +721,7 @@ export function FunnelWizard({
                 />
                 <p className="text-sm font-medium">Pelage</p>
                 <IllustratedChips
+                  tone={tone}
                   step="autres"
                   options={PET_COAT_CHIPS}
                   value={draft.petCoat}
@@ -749,6 +771,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>{nbspFr('Quelle ambiance ?')}</h1>
             <IllustratedChips
+              tone={tone}
               step="ambiance"
               options={moodsFor(draft.recipient).map((id) => MOOD_LABELS[id])}
               value={draft.mood ? MOOD_LABELS[draft.mood] : ""}
@@ -764,6 +787,7 @@ export function FunnelWizard({
           <fieldset>
             <h1 className={titleClass}>Ce qui doit absolument apparaître</h1>
             <IllustratedChips
+              tone={tone}
               step="essentiel"
               options={chipsFor("essentiel", draft.recipient)}
               value={draft.mustInclude === "surprise" ? "Surprise" : draft.mustInclude}
@@ -959,11 +983,13 @@ function AppearanceFields({
   step,
   title,
   value,
+  tone,
   onChange,
 }: {
   step: "apparence-1" | "apparence-2";
   title: string;
   value: Draft["appearance"];
+  tone: ReturnType<typeof funnelTone>;
   onChange: (v: Draft["appearance"]) => void;
 }) {
   return (
@@ -971,12 +997,25 @@ function AppearanceFields({
       <h1 className="font-serif text-[1.85rem] leading-tight">{title}</h1>
       <p className="text-sm text-muted-foreground">Un trait suffit.</p>
       <p className="text-sm font-medium">Cheveux</p>
-      <IllustratedChips step={step} options={HAIR_CHIPS} value={value.hair} onPick={(hair) => onChange({ ...value, hair })} />
+      <IllustratedChips
+        tone={tone}
+        step={step}
+        options={HAIR_CHIPS}
+        value={value.hair}
+        onPick={(hair) => onChange({ ...value, hair })}
+      />
       <input data-testid="input-hair" className="hidden" value={value.hair} readOnly />
       <p className="text-sm font-medium">Yeux</p>
-      <IllustratedChips step={step} options={EYES_CHIPS} value={value.eyes} onPick={(eyes) => onChange({ ...value, eyes })} />
+      <IllustratedChips
+        tone={tone}
+        step={step}
+        options={EYES_CHIPS}
+        value={value.eyes}
+        onPick={(eyes) => onChange({ ...value, eyes })}
+      />
       <p className="text-sm font-medium">Un détail</p>
       <IllustratedChips
+        tone={tone}
         step={step}
         options={EXTRA_TRAIT_CHIPS}
         value={value.extra}

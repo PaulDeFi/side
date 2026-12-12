@@ -2,8 +2,8 @@ export function HeroStill() {
   return (
     <figure>
       <img
-        src="/stills/hero-living-room.jpg"
-        alt="Une famille regarde son film de Noël sur la télé"
+        src="/funnel/home/hero.webp"
+        alt="Un couple sur son canapé regarde son propre film de Noël animé à la télévision"
         className="aspect-video w-full rounded-[32px] object-cover"
         data-testid="hero-still"
       />

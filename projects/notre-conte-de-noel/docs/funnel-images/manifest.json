@@ -1,0 +1,1233 @@
+{
+ "step_option_files": {
+  "destinataire": {
+   "mari": {
+    "file": "funnel/destinataire/mari.webp",
+    "label": "mari",
+    "alt": "Un homme souriant enlacé près du sapin",
+    "tone": "all"
+   },
+   "femme": {
+    "file": "funnel/destinataire/femme.webp",
+    "label": "femme",
+    "alt": "Une femme qui rit sous la neige",
+    "tone": "all"
+   },
+   "enfants": {
+    "file": "funnel/destinataire/enfants.webp",
+    "label": "enfants",
+    "alt": "Deux enfants émerveillés devant le sapin",
+    "tone": "all"
+   },
+   "petit-enfant": {
+    "file": "funnel/destinataire/petit-enfant.webp",
+    "label": "petit-enfant",
+    "alt": "Une grand-mère serre son petit-enfant dans ses bras",
+    "tone": "all"
+   },
+   "meilleure-amie": {
+    "file": "funnel/destinataire/meilleure-amie.webp",
+    "label": "meilleure-amie",
+    "alt": "Deux amies qui rient au marché de Noël",
+    "tone": "all"
+   },
+   "meilleur-ami": {
+    "file": "funnel/destinataire/meilleur-ami.webp",
+    "label": "meilleur-ami",
+    "alt": "Deux amis qui trinquent au coin du feu",
+    "tone": "all"
+   },
+   "parents": {
+    "file": "funnel/destinataire/parents.webp",
+    "label": "parents",
+    "alt": "Des parents qui dansent dans leur cuisine",
+    "tone": "all"
+   },
+   "couple-amis": {
+    "file": "funnel/destinataire/couple-amis.webp",
+    "label": "couple-amis",
+    "alt": "Un couple d'amis qui arrive pour le dîner de Noël",
+    "tone": "all"
+   },
+   "grands-parents": {
+    "file": "funnel/destinataire/grands-parents.webp",
+    "label": "grands-parents",
+    "alt": "Des grands-parents au coin du feu",
+    "tone": "all"
+   },
+   "maman": {
+    "file": "funnel/destinataire/maman.webp",
+    "label": "maman",
+    "alt": "Une maman qui serre sa fille dans ses bras",
+    "tone": "all"
+   },
+   "papa": {
+    "file": "funnel/destinataire/papa.webp",
+    "label": "papa",
+    "alt": "Un papa qui pose l'étoile en haut du sapin",
+    "tone": "all"
+   },
+   "autre": {
+    "file": "funnel/destinataire/autre.webp",
+    "label": "autre",
+    "alt": "Un chiot qui sort d'un paquet cadeau",
+    "tone": "all"
+   }
+  },
+  "occasion": {
+   "noel": {
+    "file": "funnel/occasion/noel.webp",
+    "label": "Noel",
+    "alt": "Une famille qui ouvre les cadeaux le matin de Noël",
+    "tone": "all"
+   },
+   "amour": {
+    "file": "funnel/occasion/amour.webp",
+    "label": "Amour",
+    "alt": "Un couple tendrement front contre front",
+    "tone": "all"
+   },
+   "anniversaire": {
+    "file": "funnel/occasion/anniversaire.webp",
+    "label": "Anniversaire",
+    "alt": "Une maman qui souffle ses bougies d'anniversaire",
+    "tone": "all"
+   },
+   "couple": {
+    "file": "funnel/occasion/couple.webp",
+    "label": "Couple",
+    "alt": "Un couple qui feuillette un album photo",
+    "tone": "all"
+   },
+   "mariage": {
+    "file": "funnel/occasion/mariage.webp",
+    "label": "Mariage",
+    "alt": "Un couple de mariés sous la neige",
+    "tone": "all"
+   },
+   "comme-ca": {
+    "file": "funnel/occasion/comme-ca.webp",
+    "label": "Comme-ca",
+    "alt": "Deux amis qui rient sans raison dans la rue",
+    "tone": "all"
+   }
+  },
+  "ambiance": {
+   "romantique": {
+    "file": "funnel/ambiance/romantique.webp",
+    "label": "romantique",
+    "alt": "Un couple qui danse lentement près du sapin",
+    "tone": "all"
+   },
+   "drole": {
+    "file": "funnel/ambiance/drole.webp",
+    "label": "drole",
+    "alt": "Un homme emmêlé dans les guirlandes, sa compagne éclate de rire",
+    "tone": "all"
+   },
+   "aventure": {
+    "file": "funnel/ambiance/aventure.webp",
+    "label": "aventure",
+    "alt": "Un couple qui dévale une pente en luge",
+    "tone": "all"
+   },
+   "douce": {
+    "file": "funnel/ambiance/douce.webp",
+    "label": "douce",
+    "alt": "Un enfant qui s'endort avec son doudou",
+    "tone": "all"
+   }
+  },
+  "autres": {
+   "chien": {
+    "file": "funnel/autres/chien.webp",
+    "label": "Chien",
+    "alt": "Un chiot golden retriever dans la neige",
+    "tone": "all"
+   },
+   "chat": {
+    "file": "funnel/autres/chat.webp",
+    "label": "Chat",
+    "alt": "Un chat roux sous le sapin",
+    "tone": "all"
+   },
+   "lapin": {
+    "file": "funnel/autres/lapin.webp",
+    "label": "Lapin",
+    "alt": "Un lapin blanc près des cadeaux",
+    "tone": "all"
+   },
+   "cheval": {
+    "file": "funnel/autres/cheval.webp",
+    "label": "Cheval",
+    "alt": "Un poney sous la neige",
+    "tone": "all"
+   },
+   "oiseau": {
+    "file": "funnel/autres/oiseau.webp",
+    "label": "Oiseau",
+    "alt": "Un rouge-gorge sur une branche enneigée",
+    "tone": "all"
+   },
+   "autre": {
+    "file": "funnel/autres/autre.webp",
+    "label": "Autre",
+    "alt": "Un hérisson avec une petite écharpe",
+    "tone": "all"
+   }
+  },
+  "chanson": {
+   "oui": {
+    "file": "funnel/chanson/oui.webp",
+    "label": "oui",
+    "alt": "Un couple qui chante près du piano",
+    "tone": "all"
+   }
+  },
+  "livre": {
+   "oui": {
+    "file": "funnel/livre/oui.webp",
+    "label": "oui",
+    "alt": "Des enfants qui lisent un livre de conte illustré",
+    "tone": "all"
+   }
+  },
+  "essentiel": {
+   "surprise": {
+    "file": "funnel/shared/surprise.webp",
+    "label": "Surprise",
+    "alt": "Un cadeau mystère qui scintille",
+    "tone": "all"
+   },
+   "couple-un-lieu": {
+    "file": "funnel/essentiel/couple-un-lieu.webp",
+    "label": "Un lieu",
+    "alt": "Un chalet dans la montagne enneigée",
+    "tone": "couple"
+   },
+   "couple-un-objet": {
+    "file": "funnel/essentiel/couple-un-objet.webp",
+    "label": "Un objet",
+    "alt": "Une boîte à musique entre leurs mains",
+    "tone": "couple"
+   },
+   "couple-un-animal": {
+    "file": "funnel/essentiel/couple-un-animal.webp",
+    "label": "Un animal",
+    "alt": "Un couple qui joue avec son chiot",
+    "tone": "couple"
+   },
+   "couple-une-phrase": {
+    "file": "funnel/essentiel/couple-une-phrase.webp",
+    "label": "Une phrase",
+    "alt": "Un mot doux murmuré à l'oreille",
+    "tone": "couple"
+   },
+   "ami-un-lieu": {
+    "file": "funnel/essentiel/ami-un-lieu.webp",
+    "label": "Un lieu",
+    "alt": "Deux amis sur un toit de Paris",
+    "tone": "ami"
+   },
+   "ami-un-objet": {
+    "file": "funnel/essentiel/ami-un-objet.webp",
+    "label": "Un objet",
+    "alt": "Des bracelets d'amitié",
+    "tone": "ami"
+   },
+   "ami-un-animal": {
+    "file": "funnel/essentiel/ami-un-animal.webp",
+    "label": "Un animal",
+    "alt": "Deux amis avec un chat roux",
+    "tone": "ami"
+   },
+   "ami-une-phrase": {
+    "file": "funnel/essentiel/ami-une-phrase.webp",
+    "label": "Une phrase",
+    "alt": "Une confidence entre amis",
+    "tone": "ami"
+   },
+   "parent-un-lieu": {
+    "file": "funnel/essentiel/parent-un-lieu.webp",
+    "label": "Un lieu",
+    "alt": "La maison de famille sous la neige",
+    "tone": "parent"
+   },
+   "parent-un-objet": {
+    "file": "funnel/essentiel/parent-un-objet.webp",
+    "label": "Un objet",
+    "alt": "Une vieille boule de Noël entre les mains",
+    "tone": "parent"
+   },
+   "parent-un-animal": {
+    "file": "funnel/essentiel/parent-un-animal.webp",
+    "label": "Un animal",
+    "alt": "Des parents avec leur chat",
+    "tone": "parent"
+   },
+   "parent-une-phrase": {
+    "file": "funnel/essentiel/parent-une-phrase.webp",
+    "label": "Une phrase",
+    "alt": "Une maman qui murmure à sa fille",
+    "tone": "parent"
+   },
+   "enfant-le-doudou": {
+    "file": "funnel/essentiel/enfant-le-doudou.webp",
+    "label": "Le doudou",
+    "alt": "Le doudou lapin",
+    "tone": "enfant"
+   },
+   "enfant-une-phrase": {
+    "file": "funnel/essentiel/enfant-une-phrase.webp",
+    "label": "Une phrase",
+    "alt": "Une maman qui murmure un secret au coucher",
+    "tone": "enfant"
+   },
+   "enfant-un-animal": {
+    "file": "funnel/essentiel/enfant-un-animal.webp",
+    "label": "Un animal",
+    "alt": "Des enfants qui jouent avec un chiot",
+    "tone": "enfant"
+   },
+   "enfant-un-objet": {
+    "file": "funnel/essentiel/enfant-un-objet.webp",
+    "label": "Un objet",
+    "alt": "Un enfant qui contemple une boule à neige",
+    "tone": "enfant"
+   },
+   "grands-parents-un-objet-de-la-maison": {
+    "file": "funnel/essentiel/grands-parents-un-objet-de-la-maison.webp",
+    "label": "Un objet de la maison",
+    "alt": "La vieille horloge de la maison",
+    "tone": "grands-parents"
+   },
+   "grands-parents-une-phrase": {
+    "file": "funnel/essentiel/grands-parents-une-phrase.webp",
+    "label": "Une phrase",
+    "alt": "Une grand-mère qui murmure à sa petite-fille",
+    "tone": "grands-parents"
+   },
+   "grands-parents-un-animal": {
+    "file": "funnel/essentiel/grands-parents-un-animal.webp",
+    "label": "Un animal",
+    "alt": "Des grands-parents avec leur vieux beagle",
+    "tone": "grands-parents"
+   },
+   "grands-parents-les-petits-enfants": {
+    "file": "funnel/essentiel/grands-parents-les-petits-enfants.webp",
+    "label": "Les petits-enfants",
+    "alt": "Des grands-parents entourés de leurs petits-enfants",
+    "tone": "grands-parents"
+   }
+  },
+  "duree": {
+   "couple-moins-d-un-an": {
+    "file": "funnel/duree/couple-moins-d-un-an.webp",
+    "label": "Moins d'un an",
+    "alt": "Un premier rendez-vous dans un café",
+    "tone": "couple"
+   },
+   "couple-1-a-5-ans": {
+    "file": "funnel/duree/couple-1-a-5-ans.webp",
+    "label": "1 à 5 ans",
+    "alt": "Un couple qui emménage avec un petit sapin",
+    "tone": "couple"
+   },
+   "couple-5-a-15-ans": {
+    "file": "funnel/duree/couple-5-a-15-ans.webp",
+    "label": "5 à 15 ans",
+    "alt": "Un couple qui décore le sapin avec son chien",
+    "tone": "couple"
+   },
+   "couple-15-a-30-ans": {
+    "file": "funnel/duree/couple-15-a-30-ans.webp",
+    "label": "15 à 30 ans",
+    "alt": "Un couple qui regarde ses photos souvenirs",
+    "tone": "couple"
+   },
+   "couple-plus-de-30-ans": {
+    "file": "funnel/duree/couple-plus-de-30-ans.webp",
+    "label": "Plus de 30 ans",
+    "alt": "Un couple âgé main dans la main sur un banc enneigé",
+    "tone": "couple"
+   },
+   "ami-moins-d-un-an": {
+    "file": "funnel/duree/ami-moins-d-un-an.webp",
+    "label": "Moins d'un an",
+    "alt": "Deux amis qui se rencontrent au café",
+    "tone": "ami"
+   },
+   "ami-1-a-5-ans": {
+    "file": "funnel/duree/ami-1-a-5-ans.webp",
+    "label": "1 à 5 ans",
+    "alt": "Deux amis en road trip avec un sapin sur le toit",
+    "tone": "ami"
+   },
+   "ami-5-a-15-ans": {
+    "file": "funnel/duree/ami-5-a-15-ans.webp",
+    "label": "5 à 15 ans",
+    "alt": "Deux amis qui jouent aux jeux vidéo en bonnet de Noël",
+    "tone": "ami"
+   },
+   "ami-15-a-30-ans": {
+    "file": "funnel/duree/ami-15-a-30-ans.webp",
+    "label": "15 à 30 ans",
+    "alt": "Deux amis de longue date au chalet",
+    "tone": "ami"
+   },
+   "ami-plus-de-30-ans": {
+    "file": "funnel/duree/ami-plus-de-30-ans.webp",
+    "label": "Plus de 30 ans",
+    "alt": "Deux vieux amis qui rient sur un banc",
+    "tone": "ami"
+   },
+   "parent-toujours": {
+    "file": "funnel/duree/parent-toujours.webp",
+    "label": "Toujours",
+    "alt": "Des jeunes parents avec leur bébé près du sapin",
+    "tone": "parent"
+   },
+   "parent-depuis-l-enfance": {
+    "file": "funnel/duree/parent-depuis-l-enfance.webp",
+    "label": "Depuis l'enfance",
+    "alt": "Un papa qui tire sa fille en luge",
+    "tone": "parent"
+   },
+   "parent-quelques-annees": {
+    "file": "funnel/duree/parent-quelques-annees.webp",
+    "label": "Quelques années",
+    "alt": "Un dîner de Noël avec sa fille adulte",
+    "tone": "parent"
+   },
+   "parent-cette-annee": {
+    "file": "funnel/duree/parent-cette-annee.webp",
+    "label": "Cette année",
+    "alt": "Des parents qui accueillent leur fille à la porte",
+    "tone": "parent"
+   },
+   "enfant-1-a-3-ans": {
+    "file": "funnel/duree/enfant-1-a-3-ans.webp",
+    "label": "1 à 3 ans",
+    "alt": "Un tout-petit qui file vers les cadeaux",
+    "tone": "enfant"
+   },
+   "enfant-4-a-6-ans": {
+    "file": "funnel/duree/enfant-4-a-6-ans.webp",
+    "label": "4 à 6 ans",
+    "alt": "Un enfant de 4 ans devant le sapin",
+    "tone": "enfant"
+   },
+   "enfant-7-a-10-ans": {
+    "file": "funnel/duree/enfant-7-a-10-ans.webp",
+    "label": "7 à 10 ans",
+    "alt": "Une enfant de 8 ans qui lit sous le sapin",
+    "tone": "enfant"
+   },
+   "enfant-11-ans-et-plus": {
+    "file": "funnel/duree/enfant-11-ans-et-plus.webp",
+    "label": "11 ans et plus",
+    "alt": "Une préado qui fait du patin sur un lac gelé",
+    "tone": "enfant"
+   },
+   "grands-parents-le-premier-noel": {
+    "file": "funnel/duree/grands-parents-le-premier-noel.webp",
+    "label": "Le premier Noël",
+    "alt": "Des grands-parents avec leur premier petit-enfant",
+    "tone": "grands-parents"
+   },
+   "grands-parents-quelques-noels": {
+    "file": "funnel/duree/grands-parents-quelques-noels.webp",
+    "label": "Quelques Noëls",
+    "alt": "Des grands-parents qui décorent le sapin avec leur petit-fils",
+    "tone": "grands-parents"
+   },
+   "grands-parents-beaucoup-de-noels": {
+    "file": "funnel/duree/grands-parents-beaucoup-de-noels.webp",
+    "label": "Beaucoup de Noëls",
+    "alt": "Une grande tablée familiale à Noël",
+    "tone": "grands-parents"
+   },
+   "grands-parents-toujours": {
+    "file": "funnel/duree/grands-parents-toujours.webp",
+    "label": "Toujours",
+    "alt": "Les grands-parents jeunes, à leur premier Noël",
+    "tone": "grands-parents"
+   }
+  },
+  "lieu": {
+   "couple-au-travail": {
+    "file": "funnel/lieu/couple-au-travail.webp",
+    "label": "Au travail",
+    "alt": "Une rencontre à la machine à café du bureau",
+    "tone": "couple"
+   },
+   "couple-en-soiree": {
+    "file": "funnel/lieu/couple-en-soiree.webp",
+    "label": "En soirée",
+    "alt": "Une rencontre à une soirée de Noël",
+    "tone": "couple"
+   },
+   "couple-en-ligne": {
+    "file": "funnel/lieu/couple-en-ligne.webp",
+    "label": "En ligne",
+    "alt": "Deux personnes qui se sourient à travers leur téléphone",
+    "tone": "couple"
+   },
+   "couple-en-voyage": {
+    "file": "funnel/lieu/couple-en-voyage.webp",
+    "label": "En voyage",
+    "alt": "Une rencontre dans un train sous la neige",
+    "tone": "couple"
+   },
+   "couple-dans-le-quartier": {
+    "file": "funnel/lieu/couple-dans-le-quartier.webp",
+    "label": "Dans le quartier",
+    "alt": "Une rencontre devant la boulangerie du quartier",
+    "tone": "couple"
+   },
+   "couple-a-l-ecole": {
+    "file": "funnel/lieu/couple-a-l-ecole.webp",
+    "label": "À l'école",
+    "alt": "Deux adolescents qui se sourient au lycée",
+    "tone": "couple"
+   },
+   "ami-en-soiree": {
+    "file": "funnel/lieu/ami-en-soiree.webp",
+    "label": "En soirée",
+    "alt": "Deux amis qui dansent à une soirée",
+    "tone": "ami"
+   },
+   "ami-a-l-ecole": {
+    "file": "funnel/lieu/ami-a-l-ecole.webp",
+    "label": "À l'école",
+    "alt": "Deux enfants qui deviennent amis à l'école",
+    "tone": "ami"
+   },
+   "ami-en-voyage": {
+    "file": "funnel/lieu/ami-en-voyage.webp",
+    "label": "En voyage",
+    "alt": "Deux amis en voyage à la montagne",
+    "tone": "ami"
+   },
+   "ami-dans-le-quartier": {
+    "file": "funnel/lieu/ami-dans-le-quartier.webp",
+    "label": "Dans le quartier",
+    "alt": "Deux voisins qui se saluent de leurs balcons",
+    "tone": "ami"
+   },
+   "ami-en-ligne": {
+    "file": "funnel/lieu/ami-en-ligne.webp",
+    "label": "En ligne",
+    "alt": "Deux amis qui rient en appel vidéo",
+    "tone": "ami"
+   },
+   "parent-a-la-maison": {
+    "file": "funnel/lieu/parent-a-la-maison.webp",
+    "label": "À la maison",
+    "alt": "Des parents qui décorent le sapin",
+    "tone": "parent"
+   },
+   "parent-dans-la-cuisine": {
+    "file": "funnel/lieu/parent-dans-la-cuisine.webp",
+    "label": "Dans la cuisine",
+    "alt": "Une maman qui apprend la bûche à sa fille",
+    "tone": "parent"
+   },
+   "parent-en-voyage": {
+    "file": "funnel/lieu/parent-en-voyage.webp",
+    "label": "En voyage",
+    "alt": "Des parents en voyage",
+    "tone": "parent"
+   },
+   "parent-a-l-ecole": {
+    "file": "funnel/lieu/parent-a-l-ecole.webp",
+    "label": "À l'école",
+    "alt": "Un papa qui accompagne sa fille à l'école",
+    "tone": "parent"
+   },
+   "enfant-a-la-maison": {
+    "file": "funnel/lieu/enfant-a-la-maison.webp",
+    "label": "À la maison",
+    "alt": "Des enfants en pyjama près du sapin",
+    "tone": "enfant"
+   },
+   "enfant-a-l-ecole": {
+    "file": "funnel/lieu/enfant-a-l-ecole.webp",
+    "label": "À l'école",
+    "alt": "Une petite fille qui bricole des décorations à l'école",
+    "tone": "enfant"
+   },
+   "enfant-chez-les-grands-parents": {
+    "file": "funnel/lieu/enfant-chez-les-grands-parents.webp",
+    "label": "Chez les grands-parents",
+    "alt": "Des enfants qui arrivent chez leurs grands-parents",
+    "tone": "enfant"
+   },
+   "enfant-dans-le-jardin": {
+    "file": "funnel/lieu/enfant-dans-le-jardin.webp",
+    "label": "Dans le jardin",
+    "alt": "Des enfants qui font un bonhomme de neige",
+    "tone": "enfant"
+   },
+   "grands-parents-a-la-maison": {
+    "file": "funnel/lieu/grands-parents-a-la-maison.webp",
+    "label": "À la maison",
+    "alt": "Le salon chaleureux des grands-parents",
+    "tone": "grands-parents"
+   },
+   "grands-parents-au-jardin": {
+    "file": "funnel/lieu/grands-parents-au-jardin.webp",
+    "label": "Au jardin",
+    "alt": "Un grand-père dans son jardin enneigé",
+    "tone": "grands-parents"
+   },
+   "grands-parents-au-marche": {
+    "file": "funnel/lieu/grands-parents-au-marche.webp",
+    "label": "Au marché",
+    "alt": "Des grands-parents au marché de Noël",
+    "tone": "grands-parents"
+   },
+   "grands-parents-le-fauteuil-pres-de-la-fenetre": {
+    "file": "funnel/lieu/grands-parents-le-fauteuil-pres-de-la-fenetre.webp",
+    "label": "Le fauteuil près de la fenêtre",
+    "alt": "Une grand-mère qui tricote dans son fauteuil près de la fenêtre",
+    "tone": "grands-parents"
+   }
+  },
+  "histoire": {
+   "couple-un-regard": {
+    "file": "funnel/histoire/couple-un-regard.webp",
+    "label": "Un regard",
+    "alt": "Un regard échangé au marché de Noël",
+    "tone": "couple"
+   },
+   "couple-une-aide-inattendue": {
+    "file": "funnel/histoire/couple-une-aide-inattendue.webp",
+    "label": "Une aide inattendue",
+    "alt": "Un homme aide une femme à ramasser ses cadeaux",
+    "tone": "couple"
+   },
+   "couple-un-malentendu": {
+    "file": "funnel/histoire/couple-un-malentendu.webp",
+    "label": "Un malentendu",
+    "alt": "Deux personnes qui se disputent le dernier sapin en riant",
+    "tone": "couple"
+   },
+   "couple-une-fete": {
+    "file": "funnel/histoire/couple-une-fete.webp",
+    "label": "Une fête",
+    "alt": "Un couple qui danse à une fête",
+    "tone": "couple"
+   },
+   "ami-une-blague": {
+    "file": "funnel/histoire/ami-une-blague.webp",
+    "label": "Une blague",
+    "alt": "Deux amis pliés de rire",
+    "tone": "ami"
+   },
+   "ami-un-voyage": {
+    "file": "funnel/histoire/ami-un-voyage.webp",
+    "label": "Un voyage",
+    "alt": "Deux amis devant un refuge",
+    "tone": "ami"
+   },
+   "ami-une-aide-inattendue": {
+    "file": "funnel/histoire/ami-une-aide-inattendue.webp",
+    "label": "Une aide inattendue",
+    "alt": "Un ami qui aide à porter un énorme sapin",
+    "tone": "ami"
+   },
+   "ami-une-fete": {
+    "file": "funnel/histoire/ami-une-fete.webp",
+    "label": "Une fête",
+    "alt": "Deux amis au karaoké",
+    "tone": "ami"
+   },
+   "parent-un-manteau-trop-grand": {
+    "file": "funnel/histoire/parent-un-manteau-trop-grand.webp",
+    "label": "Un manteau trop grand",
+    "alt": "Une petite fille dans le manteau trop grand de son papa",
+    "tone": "parent"
+   },
+   "parent-la-radio-du-24": {
+    "file": "funnel/histoire/parent-la-radio-du-24.webp",
+    "label": "La radio du 24",
+    "alt": "Un papa qui danse devant la radio du réveillon",
+    "tone": "parent"
+   },
+   "parent-une-lettre-jamais-envoyee": {
+    "file": "funnel/histoire/parent-une-lettre-jamais-envoyee.webp",
+    "label": "Une lettre jamais envoyée",
+    "alt": "Une maman qui retrouve une vieille lettre",
+    "tone": "parent"
+   },
+   "parent-un-surnom": {
+    "file": "funnel/histoire/parent-un-surnom.webp",
+    "label": "Un surnom",
+    "alt": "Un papa qui murmure un surnom à sa fille",
+    "tone": "parent"
+   },
+   "enfant-le-24-decembre": {
+    "file": "funnel/histoire/enfant-le-24-decembre.webp",
+    "label": "Le 24 décembre",
+    "alt": "Des enfants qui guettent les cadeaux dans l'escalier",
+    "tone": "enfant"
+   },
+   "enfant-le-doudou": {
+    "file": "funnel/histoire/enfant-le-doudou.webp",
+    "label": "Le doudou",
+    "alt": "Un enfant qui serre son doudou",
+    "tone": "enfant"
+   },
+   "enfant-les-chaussons-trop-grands": {
+    "file": "funnel/histoire/enfant-les-chaussons-trop-grands.webp",
+    "label": "Les chaussons trop grands",
+    "alt": "Un enfant dans des chaussons trop grands",
+    "tone": "enfant"
+   },
+   "enfant-la-fenetre-aux-lumieres": {
+    "file": "funnel/histoire/enfant-la-fenetre-aux-lumieres.webp",
+    "label": "La fenêtre aux lumières",
+    "alt": "Des enfants le nez collé à la fenêtre",
+    "tone": "enfant"
+   },
+   "grands-parents-le-jardin": {
+    "file": "funnel/histoire/grands-parents-le-jardin.webp",
+    "label": "Le jardin",
+    "alt": "Le jardin d'hiver du grand-père",
+    "tone": "grands-parents"
+   },
+   "grands-parents-la-tarte-trop-cuite": {
+    "file": "funnel/histoire/grands-parents-la-tarte-trop-cuite.webp",
+    "label": "La tarte trop cuite",
+    "alt": "Une tarte trop cuite",
+    "tone": "grands-parents"
+   },
+   "grands-parents-la-boite-a-photos": {
+    "file": "funnel/histoire/grands-parents-la-boite-a-photos.webp",
+    "label": "La boîte à photos",
+    "alt": "La boîte à photos des grands-parents",
+    "tone": "grands-parents"
+   },
+   "grands-parents-le-chien-des-noels": {
+    "file": "funnel/histoire/grands-parents-le-chien-des-noels.webp",
+    "label": "Le chien des Noëls",
+    "alt": "Le chien des Noëls avec un bonnet de Père Noël",
+    "tone": "grands-parents"
+   }
+  },
+  "rire": {
+   "couple-quelqu-un-de-trop-nerveux": {
+    "file": "funnel/rire/couple-quelqu-un-de-trop-nerveux.webp",
+    "label": "Quelqu'un de trop nerveux",
+    "alt": "Un homme trop nerveux qui fait tomber un cadeau",
+    "tone": "couple"
+   },
+   "couple-un-cadeau-rate": {
+    "file": "funnel/rire/couple-un-cadeau-rate.webp",
+    "label": "Un cadeau raté",
+    "alt": "Un pull de Noël raté qui fait rire",
+    "tone": "couple"
+   },
+   "couple-un-voyage-de-travers": {
+    "file": "funnel/rire/couple-un-voyage-de-travers.webp",
+    "label": "Un voyage de travers",
+    "alt": "Une voiture en panne dans la neige",
+    "tone": "couple"
+   },
+   "couple-une-recette": {
+    "file": "funnel/rire/couple-une-recette.webp",
+    "label": "Une recette",
+    "alt": "Des biscuits brûlés et de la farine partout",
+    "tone": "couple"
+   },
+   "ami-quelqu-un-de-trop-nerveux": {
+    "file": "funnel/rire/ami-quelqu-un-de-trop-nerveux.webp",
+    "label": "Quelqu'un de trop nerveux",
+    "alt": "Un ami trop nerveux avant un discours",
+    "tone": "ami"
+   },
+   "ami-un-cadeau-rate": {
+    "file": "funnel/rire/ami-un-cadeau-rate.webp",
+    "label": "Un cadeau raté",
+    "alt": "Des chaussettes géantes en cadeau",
+    "tone": "ami"
+   },
+   "ami-un-voyage-de-travers": {
+    "file": "funnel/rire/ami-un-voyage-de-travers.webp",
+    "label": "Un voyage de travers",
+    "alt": "Une tente effondrée dans la neige",
+    "tone": "ami"
+   },
+   "ami-une-recette": {
+    "file": "funnel/rire/ami-une-recette.webp",
+    "label": "Une recette",
+    "alt": "Une bûche de Noël brûlée",
+    "tone": "ami"
+   },
+   "parent-quelqu-un-de-trop-nerveux": {
+    "file": "funnel/rire/parent-quelqu-un-de-trop-nerveux.webp",
+    "label": "Quelqu'un de trop nerveux",
+    "alt": "Un papa paniqué devant la dinde",
+    "tone": "parent"
+   },
+   "parent-un-cadeau-rate": {
+    "file": "funnel/rire/parent-un-cadeau-rate.webp",
+    "label": "Un cadeau raté",
+    "alt": "Une lampe affreuse en cadeau",
+    "tone": "parent"
+   },
+   "parent-un-voyage-de-travers": {
+    "file": "funnel/rire/parent-un-voyage-de-travers.webp",
+    "label": "Un voyage de travers",
+    "alt": "Une voiture pleine de cadeaux coincée dans la neige",
+    "tone": "parent"
+   },
+   "parent-une-recette": {
+    "file": "funnel/rire/parent-une-recette.webp",
+    "label": "Une recette",
+    "alt": "Un soufflé raté",
+    "tone": "parent"
+   },
+   "enfant-un-gateau-vole": {
+    "file": "funnel/rire/enfant-un-gateau-vole.webp",
+    "label": "Un gâteau volé",
+    "alt": "Un enfant qui vole un biscuit",
+    "tone": "enfant"
+   },
+   "enfant-un-mot-invente": {
+    "file": "funnel/rire/enfant-un-mot-invente.webp",
+    "label": "Un mot inventé",
+    "alt": "Toute la famille rit d'un mot inventé",
+    "tone": "enfant"
+   },
+   "enfant-un-deguisement": {
+    "file": "funnel/rire/enfant-un-deguisement.webp",
+    "label": "Un déguisement",
+    "alt": "Des enfants déguisés en lutin et en renne",
+    "tone": "enfant"
+   },
+   "enfant-une-recette": {
+    "file": "funnel/rire/enfant-une-recette.webp",
+    "label": "Une recette",
+    "alt": "Des enfants qui font des biscuits, farine partout",
+    "tone": "enfant"
+   },
+   "grands-parents-une-recette": {
+    "file": "funnel/rire/grands-parents-une-recette.webp",
+    "label": "Une recette",
+    "alt": "Une grand-mère et ses petits-enfants dans un nuage de farine",
+    "tone": "grands-parents"
+   },
+   "grands-parents-une-histoire-racontee-trop-souvent": {
+    "file": "funnel/rire/grands-parents-une-histoire-racontee-trop-souvent.webp",
+    "label": "Une histoire racontée trop souvent",
+    "alt": "Un grand-père qui raconte encore la même histoire",
+    "tone": "grands-parents"
+   },
+   "grands-parents-un-chien-trop-present": {
+    "file": "funnel/rire/grands-parents-un-chien-trop-present.webp",
+    "label": "Un chien trop présent",
+    "alt": "Le chien qui vole à table",
+    "tone": "grands-parents"
+   },
+   "grands-parents-un-cadeau-rate": {
+    "file": "funnel/rire/grands-parents-un-cadeau-rate.webp",
+    "label": "Un cadeau raté",
+    "alt": "Un grand-père perplexe devant un cadeau high-tech",
+    "tone": "grands-parents"
+   }
+  },
+  "present": {
+   "couple-on-se-soutient": {
+    "file": "funnel/present/couple-on-se-soutient.webp",
+    "label": "On se soutient",
+    "alt": "Un couple blotti au coin du feu",
+    "tone": "couple"
+   },
+   "couple-on-se-taquine": {
+    "file": "funnel/present/couple-on-se-taquine.webp",
+    "label": "On se taquine",
+    "alt": "Une bataille de boules de neige",
+    "tone": "couple"
+   },
+   "couple-on-construit": {
+    "file": "funnel/present/couple-on-construit.webp",
+    "label": "On construit",
+    "alt": "Un couple qui construit une maison en pain d'épices",
+    "tone": "couple"
+   },
+   "couple-on-se-retrouve": {
+    "file": "funnel/present/couple-on-se-retrouve.webp",
+    "label": "On se retrouve",
+    "alt": "Des retrouvailles sur un quai de gare enneigé",
+    "tone": "couple"
+   },
+   "ami-on-se-taquine": {
+    "file": "funnel/present/ami-on-se-taquine.webp",
+    "label": "On se taquine",
+    "alt": "Une amie qui glisse de la neige dans le col de son ami",
+    "tone": "ami"
+   },
+   "ami-on-se-soutient": {
+    "file": "funnel/present/ami-on-se-soutient.webp",
+    "label": "On se soutient",
+    "alt": "Un ami qui réconforte son amie",
+    "tone": "ami"
+   },
+   "ami-on-se-retrouve": {
+    "file": "funnel/present/ami-on-se-retrouve.webp",
+    "label": "On se retrouve",
+    "alt": "Des retrouvailles à l'aéroport",
+    "tone": "ami"
+   },
+   "ami-on-part-ensemble": {
+    "file": "funnel/present/ami-on-part-ensemble.webp",
+    "label": "On part ensemble",
+    "alt": "Deux amis qui partent en train",
+    "tone": "ami"
+   },
+   "parent-on-s-appelle": {
+    "file": "funnel/present/parent-on-s-appelle.webp",
+    "label": "On s'appelle",
+    "alt": "Une maman au téléphone près de la fenêtre",
+    "tone": "parent"
+   },
+   "parent-on-se-soutient": {
+    "file": "funnel/present/parent-on-se-soutient.webp",
+    "label": "On se soutient",
+    "alt": "Une fille qui soutient son papa",
+    "tone": "parent"
+   },
+   "parent-on-se-taquine": {
+    "file": "funnel/present/parent-on-se-taquine.webp",
+    "label": "On se taquine",
+    "alt": "Une maman qui met un bonnet de Père Noël à son mari",
+    "tone": "parent"
+   },
+   "parent-on-se-retrouve": {
+    "file": "funnel/present/parent-on-se-retrouve.webp",
+    "label": "On se retrouve",
+    "alt": "Des retrouvailles sur le pas de la porte",
+    "tone": "parent"
+   },
+   "enfant-les-pyjamas": {
+    "file": "funnel/present/enfant-les-pyjamas.webp",
+    "label": "Les pyjamas",
+    "alt": "Toute la famille en pyjama de Noël assorti",
+    "tone": "enfant"
+   },
+   "enfant-le-doudou": {
+    "file": "funnel/present/enfant-le-doudou.webp",
+    "label": "Le doudou",
+    "alt": "Le doudou bordé dans le lit",
+    "tone": "enfant"
+   },
+   "enfant-on-se-retrouve": {
+    "file": "funnel/present/enfant-on-se-retrouve.webp",
+    "label": "On se retrouve",
+    "alt": "Des enfants qui courent embrasser leur papa",
+    "tone": "enfant"
+   },
+   "enfant-on-se-taquine": {
+    "file": "funnel/present/enfant-on-se-taquine.webp",
+    "label": "On se taquine",
+    "alt": "Une bataille de polochons",
+    "tone": "enfant"
+   },
+   "grands-parents-on-se-retrouve": {
+    "file": "funnel/present/grands-parents-on-se-retrouve.webp",
+    "label": "On se retrouve",
+    "alt": "Des petits-enfants qui courent dans les bras de leurs grands-parents",
+    "tone": "grands-parents"
+   },
+   "grands-parents-on-se-taquine": {
+    "file": "funnel/present/grands-parents-on-se-taquine.webp",
+    "label": "On se taquine",
+    "alt": "Une grand-mère qui taquine son mari avec un torchon",
+    "tone": "grands-parents"
+   },
+   "grands-parents-on-se-soutient": {
+    "file": "funnel/present/grands-parents-on-se-soutient.webp",
+    "label": "On se soutient",
+    "alt": "Des grands-parents main dans la main",
+    "tone": "grands-parents"
+   },
+   "grands-parents-on-raconte": {
+    "file": "funnel/present/grands-parents-on-raconte.webp",
+    "label": "On raconte",
+    "alt": "Un grand-père qui raconte une histoire au coin du feu",
+    "tone": "grands-parents"
+   }
+  },
+  "sentiment": {
+   "couple-aime-e": {
+    "file": "funnel/sentiment/couple-aime-e.webp",
+    "label": "Aimé(e)",
+    "alt": "Un couple front contre front",
+    "tone": "couple"
+   },
+   "couple-fier-fiere": {
+    "file": "funnel/sentiment/couple-fier-fiere.webp",
+    "label": "Fier / fière",
+    "alt": "Une femme fière, applaudie par son compagnon",
+    "tone": "couple"
+   },
+   "couple-emu-e": {
+    "file": "funnel/sentiment/couple-emu-e.webp",
+    "label": "Ému(e)",
+    "alt": "Un homme ému aux larmes par un cadeau",
+    "tone": "couple"
+   },
+   "couple-en-securite": {
+    "file": "funnel/sentiment/couple-en-securite.webp",
+    "label": "En sécurité",
+    "alt": "Un couple sous un plaid pendant la tempête de neige",
+    "tone": "couple"
+   },
+   "ami-aime-e": {
+    "file": "funnel/sentiment/ami-aime-e.webp",
+    "label": "Aimé(e)",
+    "alt": "Deux amis qui se serrent dans les bras",
+    "tone": "ami"
+   },
+   "ami-fier-fiere": {
+    "file": "funnel/sentiment/ami-fier-fiere.webp",
+    "label": "Fier / fière",
+    "alt": "Une amie fière à l'arrivée d'une course",
+    "tone": "ami"
+   },
+   "ami-emu-e": {
+    "file": "funnel/sentiment/ami-emu-e.webp",
+    "label": "Ému(e)",
+    "alt": "Une amie émue par une carte",
+    "tone": "ami"
+   },
+   "ami-en-securite": {
+    "file": "funnel/sentiment/ami-en-securite.webp",
+    "label": "En sécurité",
+    "alt": "Deux amis sous des couvertures près d'un feu de camp",
+    "tone": "ami"
+   },
+   "parent-aime-e": {
+    "file": "funnel/sentiment/parent-aime-e.webp",
+    "label": "Aimé(e)",
+    "alt": "Un câlin en famille près du sapin",
+    "tone": "parent"
+   },
+   "parent-fier-fiere": {
+    "file": "funnel/sentiment/parent-fier-fiere.webp",
+    "label": "Fier / fière",
+    "alt": "Des parents fiers de leur fille",
+    "tone": "parent"
+   },
+   "parent-emu-e": {
+    "file": "funnel/sentiment/parent-emu-e.webp",
+    "label": "Ému(e)",
+    "alt": "Une maman émue par une photo",
+    "tone": "parent"
+   },
+   "parent-en-securite": {
+    "file": "funnel/sentiment/parent-en-securite.webp",
+    "label": "En sécurité",
+    "alt": "Une petite fille endormie dans les bras de son papa",
+    "tone": "parent"
+   },
+   "enfant-aime": {
+    "file": "funnel/sentiment/enfant-aime.webp",
+    "label": "Aimé",
+    "alt": "Des parents qui serrent leurs enfants dans leurs bras",
+    "tone": "enfant"
+   },
+   "enfant-fier": {
+    "file": "funnel/sentiment/enfant-fier.webp",
+    "label": "Fier",
+    "alt": "Une petite fille fière de poser l'étoile",
+    "tone": "enfant"
+   },
+   "enfant-en-securite": {
+    "file": "funnel/sentiment/enfant-en-securite.webp",
+    "label": "En sécurité",
+    "alt": "Un enfant endormi sur les genoux de sa maman",
+    "tone": "enfant"
+   },
+   "enfant-emerveille": {
+    "file": "funnel/sentiment/enfant-emerveille.webp",
+    "label": "Émerveillé",
+    "alt": "Des enfants émerveillés par la neige magique",
+    "tone": "enfant"
+   },
+   "grands-parents-aime-e": {
+    "file": "funnel/sentiment/grands-parents-aime-e.webp",
+    "label": "Aimé(e)",
+    "alt": "Un grand câlin avec les petits-enfants",
+    "tone": "grands-parents"
+   },
+   "grands-parents-fier-fiere": {
+    "file": "funnel/sentiment/grands-parents-fier-fiere.webp",
+    "label": "Fier / fière",
+    "alt": "Des grands-parents fiers au spectacle de Noël",
+    "tone": "grands-parents"
+   },
+   "grands-parents-emu-e": {
+    "file": "funnel/sentiment/grands-parents-emu-e.webp",
+    "label": "Ému(e)",
+    "alt": "Une grand-mère émue par une carte faite main",
+    "tone": "grands-parents"
+   },
+   "grands-parents-en-securite": {
+    "file": "funnel/sentiment/grands-parents-en-securite.webp",
+    "label": "En sécurité",
+    "alt": "Un petit-fils endormi sur son grand-père",
+    "tone": "grands-parents"
+   }
+  },
+  "univers": {
+   "enfant-foret-sous-la-neige": {
+    "file": "funnel/univers/enfant-foret-sous-la-neige.webp",
+    "label": "Forêt sous la neige",
+    "alt": "Des enfants dans une forêt enneigée magique",
+    "tone": "enfant"
+   },
+   "enfant-chambre-aux-lumieres": {
+    "file": "funnel/univers/enfant-chambre-aux-lumieres.webp",
+    "label": "Chambre aux lumières",
+    "alt": "Une cabane de couvertures et de guirlandes",
+    "tone": "enfant"
+   },
+   "enfant-animaux-de-noel": {
+    "file": "funnel/univers/enfant-animaux-de-noel.webp",
+    "label": "Animaux de Noël",
+    "alt": "Des enfants avec un renne, un renard et une chouette",
+    "tone": "enfant"
+   },
+   "enfant-etoiles": {
+    "file": "funnel/univers/enfant-etoiles.webp",
+    "label": "Étoiles",
+    "alt": "Des enfants qui volent en traîneau parmi les étoiles",
+    "tone": "enfant"
+   }
+  },
+  "doudou": {
+   "enfant-doudou": {
+    "file": "funnel/doudou/enfant-doudou.webp",
+    "label": "Doudou",
+    "alt": "Un enfant et son doudou lapin",
+    "tone": "enfant"
+   },
+   "enfant-peluche": {
+    "file": "funnel/doudou/enfant-peluche.webp",
+    "label": "Peluche",
+    "alt": "Une petite fille et son ours en peluche",
+    "tone": "enfant"
+   },
+   "enfant-chien": {
+    "file": "funnel/doudou/enfant-chien.webp",
+    "label": "Chien",
+    "alt": "Un enfant et son chiot",
+    "tone": "enfant"
+   },
+   "enfant-chat": {
+    "file": "funnel/doudou/enfant-chat.webp",
+    "label": "Chat",
+    "alt": "Une petite fille et son chat roux",
+    "tone": "enfant"
+   },
+   "enfant-aucun": {
+    "file": "funnel/doudou/enfant-aucun.webp",
+    "label": "Aucun",
+    "alt": "Deux enfants main dans la main sous les étoiles",
+    "tone": "enfant"
+   }
+  },
+  "home": {
+   "hero": {
+    "file": "funnel/home/hero.webp",
+    "label": "hero",
+    "alt": "Un couple sur son canapé regarde son propre film de Noël animé à la télévision"
+   },
+   "carousel-01-couple-cafe": {
+    "file": "funnel/home/carousel-01-couple-cafe.webp",
+    "label": "01-couple-cafe",
+    "alt": "Un couple partage un chocolat chaud dans un café"
+   },
+   "carousel-02-diner-famille": {
+    "file": "funnel/home/carousel-02-diner-famille.webp",
+    "label": "02-diner-famille",
+    "alt": "Un dîner de Noël en famille"
+   },
+   "carousel-03-chien-dragon": {
+    "file": "funnel/home/carousel-03-chien-dragon.webp",
+    "label": "03-chien-dragon",
+    "alt": "Un chiot et un petit dragon devenus amis"
+   },
+   "carousel-04-feu-de-camp": {
+    "file": "funnel/home/carousel-04-feu-de-camp.webp",
+    "label": "04-feu-de-camp",
+    "alt": "Un feu de camp et une guitare sous les étoiles"
+   },
+   "carousel-05-baiser-neige": {
+    "file": "funnel/home/carousel-05-baiser-neige.webp",
+    "label": "05-baiser-neige",
+    "alt": "Un baiser dans une rue enneigée"
+   },
+   "carousel-06-enfants-animaux": {
+    "file": "funnel/home/carousel-06-enfants-animaux.webp",
+    "label": "06-enfants-animaux",
+    "alt": "Des enfants qui dansent avec des animaux magiques"
+   },
+   "carousel-07-plage-coucher": {
+    "file": "funnel/home/carousel-07-plage-coucher.webp",
+    "label": "07-plage-coucher",
+    "alt": "Un couple au coucher du soleil sur la plage"
+   },
+   "carousel-08-grands-parents-fenetre": {
+    "file": "funnel/home/carousel-08-grands-parents-fenetre.webp",
+    "label": "08-grands-parents-fenetre",
+    "alt": "Des grands-parents à la fenêtre d'un chalet"
+   },
+   "carousel-09-chiots-cheminee": {
+    "file": "funnel/home/carousel-09-chiots-cheminee.webp",
+    "label": "09-chiots-cheminee",
+    "alt": "Des chiots près de la cheminée"
+   },
+   "carousel-10-grands-parents-luge": {
+    "file": "funnel/home/carousel-10-grands-parents-luge.webp",
+    "label": "10-grands-parents-luge",
+    "alt": "Un grand-père tire ses petits-enfants en luge"
+   },
+   "carousel-11-parents-marche": {
+    "file": "funnel/home/carousel-11-parents-marche.webp",
+    "label": "11-parents-marche",
+    "alt": "Des parents au marché de Noël"
+   },
+   "carousel-12-sapin-famille": {
+    "file": "funnel/home/carousel-12-sapin-famille.webp",
+    "label": "12-sapin-famille",
+    "alt": "Une famille qui pose l'étoile sur le sapin"
+   }
+  },
+  "shared": {
+   "surprise": {
+    "file": "funnel/shared/surprise.webp",
+    "label": "surprise"
+   }
+  },
+  "examples": {
+   "couple-D": {
+    "photo": "examples/couple-D-photo.webp",
+    "pixar": "examples/couple-D-pixar.webp"
+   },
+   "couple-E": {
+    "photo": "examples/couple-E-photo.webp",
+    "pixar": "examples/couple-E-pixar.webp"
+   },
+   "couple-F": {
+    "photo": "examples/couple-F-photo.webp",
+    "pixar": "examples/couple-F-pixar.webp"
+   }
+  }
+ },
+ "missing": [],
+ "note": "paths relative to projects/notre-conte-de-noel/public/"
+}

@@ -108,7 +108,7 @@ test("hero : image fixe, pas de vidéo de démo", async ({ page }) => {
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
   await expect(page.locator("video")).toHaveCount(0);
   await expect(page.getByTestId("hero-still")).toBeVisible();
-  await expect(page.getByTestId("hero-still")).toHaveAttribute("src", "/stills/hero-living-room.jpg");
+  await expect(page.getByTestId("hero-still")).toHaveAttribute("src", "/funnel/home/hero.webp");
   await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-pair-lea")).toContainText("Léa");
   await expect(page.getByTestId("photo-to-3d-pair-paul")).toContainText("Paul");
