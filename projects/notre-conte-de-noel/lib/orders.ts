@@ -197,7 +197,10 @@ export function orderIsPaid(order: Pick<Order, "status" | "paidAt">): boolean {
 }
 
 /** Même e-mail + mêmes prénoms + destinataire dans les 2 minutes → même aperçu. */
-export function previewFingerprint(email: string, draft: Pick<Draft, "recipient" | "recipientFirstName" | "buyerFirstName" | "occasion">): string {
+export function previewFingerprint(
+  email: string,
+  draft: Pick<Draft, "recipient" | "recipientFirstName" | "buyerFirstName" | "occasion" | "extras" | "extraKids">,
+): string {
   return createHash("sha256")
     .update(
       JSON.stringify({
@@ -206,6 +209,13 @@ export function previewFingerprint(email: string, draft: Pick<Draft, "recipient"
         r: draft.recipientFirstName.trim().toLowerCase(),
         b: draft.buyerFirstName.trim().toLowerCase(),
         o: draft.occasion,
+        extras: {
+          song: Boolean(draft.extras?.song),
+          book: Boolean(draft.extras?.book),
+          letter: Boolean(draft.extras?.letter),
+          extraPerson: Boolean(draft.extras?.extraPerson),
+        },
+        extraKids: Number(draft.extraKids) || 0,
       }),
     )
     .digest("hex")

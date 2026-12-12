@@ -238,7 +238,13 @@ export async function composePreviewPoster(params: {
       return { kind: "template", svg, costUsd: 0, detail: "génération IA indisponible : template" };
     }
 
-    const titled = await overlayPoster(raw, params.overlayTitle || filmPosterTitle(draft));
+    let titled: Buffer;
+    try {
+      titled = await overlayPoster(raw, params.overlayTitle || filmPosterTitle(draft));
+    } catch (error) {
+      console.error("[poster] overlay Onest a échoué, JPEG sans titre", error);
+      titled = await sharp(raw).rotate().resize(POSTER_WIDTH, POSTER_HEIGHT, { fit: "cover" }).jpeg({ quality: 86 }).toBuffer();
+    }
     const stored = await storePhoto({
       buffer: titled,
       contentType: "image/jpeg",

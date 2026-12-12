@@ -72,4 +72,8 @@ test("deux clics Voir l'affiche partagent la même empreinte", () => {
     previewFingerprint("paul@instatech.fr", draft),
     previewFingerprint("paul@instatech.fr", { ...draft, recipientFirstName: "Marc" }),
   );
+  assert.notEqual(
+    previewFingerprint("paul@instatech.fr", draft),
+    previewFingerprint("paul@instatech.fr", { ...draft, extras: { ...draft.extras, song: true, book: true } }),
+  );
 });

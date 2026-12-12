@@ -3,7 +3,7 @@ import test from "node:test";
 import { existsSync } from "node:fs";
 import sharp from "sharp";
 import { EMPTY_DRAFT } from "./funnel.ts";
-import { POSTER_FONT_PATH, posterFontLoaded, renderPosterText } from "./poster-font.ts";
+import { POSTER_FONT_PATH, posterFontLoaded, renderPosterText, resolvePosterFont } from "./poster-font.ts";
 import {
   composePreviewPoster,
   filmPosterTitle,
@@ -43,6 +43,7 @@ test("les portraits demandent un rendu 3D Pixar, pas de l'aquarelle", () => {
 
 test("la police Onest est embarquée et sharp la charge", async () => {
   assert.equal(existsSync(POSTER_FONT_PATH), true);
+  assert.equal(existsSync(resolvePosterFont()), true);
   assert.equal(posterFontLoaded(), true);
   const lea = await renderPosterText("Léa", 200, "#F6EBD8");
   const brand = await renderPosterText("Notre Conte de Noël", 200, "#C4A35A");

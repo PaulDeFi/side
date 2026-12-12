@@ -1,12 +1,20 @@
 import { existsSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 /** Onest ExtraBold (OFL), la police de titre du site. Absente de l'image Vercel. */
 export const POSTER_FONT_PATH = fileURLToPath(new URL("../fonts/Onest-ExtraBold.ttf", import.meta.url));
 
+/** Next bundle `import.meta.url` vers `.next/server/…` : le TTF n'est plus à côté. */
+export function resolvePosterFont(): string {
+  const fromCwd = path.join(process.cwd(), "fonts", "Onest-ExtraBold.ttf");
+  if (existsSync(fromCwd)) return fromCwd;
+  return POSTER_FONT_PATH;
+}
+
 export function posterFontLoaded(): boolean {
-  return existsSync(POSTER_FONT_PATH);
+  return existsSync(resolvePosterFont());
 }
 
 function pangoEscape(value: string): string {
@@ -19,15 +27,16 @@ export async function renderPosterText(
   color: string,
   alpha = 1,
 ): Promise<{ buffer: Buffer; width: number; height: number }> {
-  if (!posterFontLoaded()) {
-    throw new Error("Police Onest introuvable (fonts/Onest-ExtraBold.ttf).");
+  const fontfile = resolvePosterFont();
+  if (!existsSync(fontfile)) {
+    throw new Error(`Police Onest introuvable (${fontfile}).`);
   }
   const alphaAttr = alpha < 1 ? ` alpha="${Math.round(alpha * 100)}%"` : "";
   const { data, info } = await sharp({
     text: {
       text: `<span foreground="${color}"${alphaAttr}>${pangoEscape(text)}</span>`,
       font: "Onest",
-      fontfile: POSTER_FONT_PATH,
+      fontfile,
       rgba: true,
       dpi,
     },
