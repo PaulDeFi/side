@@ -98,16 +98,13 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await expect(page.getByTestId("extra-book")).not.toBeChecked();
 });
 
-test("hero : démo IA, autoplay muet, bouton pour le son", async ({ page }) => {
+test("hero : image fixe, pas de vidéo de démo", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
-  const video = page.getByTestId("hero-video");
-  await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute("poster", "/stills/hero-living-room.jpg");
-  await expect(video).toHaveJSProperty("muted", true);
-  await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA").first()).toBeVisible();
-  await expect(page.getByTestId("hero-sound")).toHaveText("Activer le son");
-  await page.getByTestId("hero-sound").click();
-  await expect(page.getByTestId("hero-sound")).toHaveText("Couper le son");
-  await expect(video).toHaveJSProperty("muted", false);
+  await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.getByTestId("hero-still")).toBeVisible();
+  await expect(page.getByTestId("hero-still")).toHaveAttribute("src", "/stills/hero-living-room.jpg");
+  await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA")).toHaveCount(0);
+  await expect(page.getByTestId("photo-to-3d-pair-lea")).toContainText("Léa");
+  await expect(page.getByTestId("photo-to-3d-pair-paul")).toContainText("Paul");
 });

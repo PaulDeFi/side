@@ -11,6 +11,6 @@ Tokens light (registry `https://flavors.design/r/monzoo.json`) :
 - primary/accent/ring `#c8102e` (à la place de `#ff4f40`)
 - radius 32px · font Onest 400–800
 
-Mise en page : cadre rouge, grande carte blanche, nav dans la carte, hero 2 colonnes, carrousel hors carte, beaucoup d'espace. Pas de second bouton d'accent.
+Mise en page : cadre rouge, grande carte blanche, nav dans la carte, hero 2 colonnes avec image fixe (pas de film de démo), carrousel hors carte, trois paires photo → personnage, beaucoup d'espace. Pas de second bouton d'accent.
 
 Illustrations 3D : `public/illustrations/manifest.json` (branche `assets/funnel-illustrations`). Tant qu'un fichier manque, le carrousel reprend `public/stills/` et le questionnaire n'affiche pas d'image cassée.

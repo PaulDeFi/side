@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { BRAND, ORDER_DEADLINE } from "@/lib/brand";
 
 const NAV = [
-  { href: "/#exemple", label: "Film d'exemple" },
+  { href: "/#personnages", label: "Personnages" },
   { href: "/#etapes", label: "Comment ça marche" },
   { href: "/#prix", label: "Tarifs" },
 ];

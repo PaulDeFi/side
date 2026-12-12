@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
-import { HeroDemo } from "@/components/hero-demo";
+import { HeroStill } from "@/components/hero-still";
 import { PhotoTo3d } from "@/components/photo-to-3d";
 import { PricingGrid } from "@/components/pricing-grid";
 import { HeroSocialProof, TestimonialSection } from "@/components/social-proof";
@@ -56,7 +56,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
             <span className="mt-1 block text-primary">Vous en êtes les héros.</span>
           </h1>
           <div className="order-3 min-w-0 lg:order-2 lg:row-span-2" id="exemple">
-            <HeroDemo large autoPlay />
+            <HeroStill />
           </div>
           <div className="order-2 lg:order-3">
             <div className="mt-1 sm:mt-4">
@@ -93,22 +93,11 @@ export function HomePage({ proof }: { proof: SocialProof }) {
           À partir de votre photo, nous créons vos personnages
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici le style — pas encore un
-          film client.
+          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa et Paul — le style,
+          pas encore un film client. La 3e paire arrive.
         </p>
         <div className="mt-8">
           <PhotoTo3d />
-        </div>
-      </section>
-
-      <section className="sheet px-5 py-10 sm:px-10" id="demo">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Voici à quoi ressemblera votre film</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Nous avons généré un extrait pour la lumière, la neige, la voix. Tant qu'aucun client n'a reçu le sien, nous ne
-          prétendons pas le contraire.
-        </p>
-        <div className="mt-8">
-          <HeroDemo large autoPlay={false} testId="sample-video" soundTestId="sample-sound" />
         </div>
       </section>
 

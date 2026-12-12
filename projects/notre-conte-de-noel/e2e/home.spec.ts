@@ -6,13 +6,17 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   await page.goto("/");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
 
-  await expect(page.getByTestId("hero-video")).toBeVisible();
-  await expect(page.getByTestId("hero-video")).toHaveJSProperty("muted", true);
+  await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.getByTestId("hero-video")).toHaveCount(0);
+  await expect(page.getByTestId("hero-still")).toBeVisible();
+  await expect(page.getByTestId("hero-still")).toHaveAttribute("src", "/stills/hero-living-room.jpg");
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   const cta = page.getByTestId("cta-primary").first();
   await expect(cta).toContainText("Créer mon film");
   await expect(cta).toBeInViewport();
-  await expect(page.getByTestId("hero-video")).toBeInViewport();
+  await expect(page.getByTestId("hero-still")).toBeInViewport();
+  await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA")).toHaveCount(0);
+  await expect(page.getByText("Voici à quoi ressemblera votre film")).toHaveCount(0);
 
   await expect(page.getByText("sosie")).toHaveCount(0);
   await expect(page.getByText("figures de papier")).toHaveCount(0);
@@ -31,6 +35,10 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   }
 
   await expect(page.getByTestId("photo-to-3d")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-pair-lea")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-pair-paul")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-pair-soon")).toBeVisible();
+  await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(2);
   await expect(page.getByTestId("still-carousel")).toBeVisible();
   await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/stills\//);
   await expect(page.getByRole("heading", { name: "Nous livrons pour le 24", exact: true })).toBeVisible();
