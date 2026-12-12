@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { BRAND, FILM_PROMISE, SITE_URL } from "./brand.ts";
 import { helloLine } from "./greeting.ts";
@@ -5,6 +6,44 @@ import { giftCardPath, type Order } from "./orders.ts";
 import { euros } from "./pricing.ts";
 import { statusLabel } from "./status-labels.ts";
 import { voucherRedeemPath } from "./vouchers.ts";
+
+/** OVH pro (boîte paul@instatech.fr). Surcharge : SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS. */
+export const DEFAULT_SMTP_HOST = "pro3.mail.ovh.net";
+export const DEFAULT_SMTP_PORT = 587;
+
+export type SmtpConfig = {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+};
+
+export type MailTransportKind = "resend" | "smtp" | "dry-run";
+
+export function smtpConfig(env: NodeJS.ProcessEnv = process.env): SmtpConfig | null {
+  const pass = (env.SMTP_PASS || env.INSTATECH_SMTP_PASSWORD || "").trim();
+  if (!pass) return null;
+  const port = Number(env.SMTP_PORT || DEFAULT_SMTP_PORT);
+  const safePort = Number.isFinite(port) && port > 0 ? port : DEFAULT_SMTP_PORT;
+  const secure =
+    env.SMTP_SECURE === "1" ||
+    env.SMTP_SECURE === "true" ||
+    (env.SMTP_SECURE === undefined && safePort === 465);
+  return {
+    host: (env.SMTP_HOST || DEFAULT_SMTP_HOST).trim(),
+    port: safePort,
+    secure,
+    user: (env.SMTP_USER || BRAND.email).trim(),
+    pass,
+  };
+}
+
+export function mailTransportKind(env: NodeJS.ProcessEnv = process.env): MailTransportKind {
+  if (env.RESEND_API_KEY?.trim()) return "resend";
+  if (smtpConfig(env)) return "smtp";
+  return "dry-run";
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -23,6 +62,40 @@ function client(): Resend | null {
   return new Resend(process.env.RESEND_API_KEY);
 }
 
+export type SmtpTransportFactory = (opts: {
+  host: string;
+  port: number;
+  secure: boolean;
+  auth: { user: string; pass: string };
+  connectionTimeout: number;
+  greetingTimeout: number;
+  socketTimeout: number;
+}) => { sendMail: (mail: Record<string, unknown>) => Promise<unknown> };
+
+export async function sendViaSmtp(
+  params: { to: string; subject: string; html: string; text: string },
+  cfg: SmtpConfig,
+  createTransport: SmtpTransportFactory = (opts) => nodemailer.createTransport(opts),
+): Promise<void> {
+  const transporter = createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: cfg.secure,
+    auth: { user: cfg.user, pass: cfg.pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  await transporter.sendMail({
+    from: `${BRAND.name} <${fromAddress()}>`,
+    to: params.to,
+    replyTo: process.env.EMAIL_REPLY_TO || BRAND.email,
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+  });
+}
+
 export async function sendMail(params: {
   to: string;
   subject: string;
@@ -30,21 +103,29 @@ export async function sendMail(params: {
   text: string;
 }): Promise<{ ok: boolean; detail: string }> {
   try {
-    const resend = client();
-    if (!resend) {
-      console.info("[email:dry-run]", params.subject, params.to);
-      return { ok: true, detail: "RESEND_API_KEY absente : e-mail non envoyé (dry-run)." };
+    const kind = mailTransportKind();
+    if (kind === "resend") {
+      const resend = client();
+      if (!resend) return { ok: true, detail: "e-mail non envoyé (dry-run)." };
+      const { error } = await resend.emails.send({
+        from: `${BRAND.name} <${fromAddress()}>`,
+        to: params.to,
+        replyTo: process.env.EMAIL_REPLY_TO || BRAND.email,
+        subject: params.subject,
+        html: params.html,
+        text: params.text,
+      });
+      if (error) return { ok: false, detail: error.message };
+      return { ok: true, detail: "envoyé" };
     }
-    const { error } = await resend.emails.send({
-      from: `${BRAND.name} <${fromAddress()}>`,
-      to: params.to,
-      replyTo: process.env.EMAIL_REPLY_TO || BRAND.email,
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
-    });
-    if (error) return { ok: false, detail: error.message };
-    return { ok: true, detail: "envoyé" };
+    if (kind === "smtp") {
+      const cfg = smtpConfig();
+      if (!cfg) return { ok: true, detail: "e-mail non envoyé (dry-run)." };
+      await sendViaSmtp(params, cfg);
+      return { ok: true, detail: "envoyé (smtp)" };
+    }
+    console.info("[email:dry-run]", params.subject, params.to);
+    return { ok: true, detail: "RESEND_API_KEY et SMTP absents : e-mail non envoyé (dry-run)." };
   } catch (error) {
     const detail = error instanceof Error ? error.message : "erreur e-mail";
     console.error("[email]", detail);

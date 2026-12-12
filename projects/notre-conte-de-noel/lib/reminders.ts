@@ -68,9 +68,6 @@ export function shouldSendReminder(order: Order, slot: ReminderSlot, now = new D
 }
 
 export async function sendReminder(order: Order, slot: ReminderSlot): Promise<{ ok: boolean; detail: string }> {
-  if (!process.env.RESEND_API_KEY) {
-    return { ok: true, detail: "RESEND_API_KEY absente : relance non envoyée." };
-  }
   const mail = reminderCopy(slot, order);
   return sendMail({ to: order.email, ...mail });
 }

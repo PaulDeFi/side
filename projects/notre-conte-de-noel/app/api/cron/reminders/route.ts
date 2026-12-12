@@ -1,3 +1,4 @@
+import { mailTransportKind } from "@/lib/email";
 import { listOrders, saveOrder } from "@/lib/orders";
 import { purgePreviewPhotos } from "@/lib/photos";
 import { REMINDER_SLOTS, sendReminder, shouldSendReminder } from "@/lib/reminders";
@@ -21,7 +22,7 @@ async function runReminders(dry: boolean) {
         continue;
       }
       const result = await sendReminder(order, slot);
-      if (result.ok && process.env.RESEND_API_KEY) {
+      if (result.ok && result.detail.startsWith("envoyé")) {
         order.remindersSent = [...(order.remindersSent || []), slot];
         await saveOrder(order);
       }
@@ -34,8 +35,8 @@ async function runReminders(dry: boolean) {
     due: items.length,
     items,
     photosPurged: photos,
-    resend: Boolean(process.env.RESEND_API_KEY),
-    note: process.env.RESEND_API_KEY ? undefined : "RESEND_API_KEY absente : aucun envoi.",
+    transport: mailTransportKind(),
+    note: mailTransportKind() === "dry-run" ? "Aucun transporteur mail (Resend ou SMTP) : aucun envoi." : undefined,
   };
 }
 
