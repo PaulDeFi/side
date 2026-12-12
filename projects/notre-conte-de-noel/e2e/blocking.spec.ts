@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { isExpressOpen, isStandardOpen } from "../lib/calendar.ts";
 import { checkoutMode } from "../lib/checkout-policy.ts";
 import { DRAFT_STORAGE_KEY, EMPTY_DRAFT } from "../lib/funnel.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -19,7 +20,7 @@ test("1. l'étape photo envoie le fichier et affiche photo-stored", async ({ pag
   expect(body.path).toBeTruthy();
 
   await page.goto("/creer");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await page.getByTestId("chip-Mon mari").click();
   await expect(page.getByTestId("step-occasion")).toBeVisible();
   await page.goto("/questions/photo");
@@ -53,7 +54,7 @@ test("3. enfant : pas de « depuis combien de temps » ni « au travail »", asy
     },
   );
   await page.goto("/questions/duree");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await expect(page.getByTestId("step-duree")).toBeVisible();
   await expect(page.getByText("Quel âge a l'enfant ?")).toBeVisible();
   await expect(page.getByText("Depuis combien de temps ?")).toHaveCount(0);
@@ -90,7 +91,7 @@ test("8. Film sous 24 h, clôture le 21 à 23 h 59, pas d'Express affiché", asy
   await expect(page.getByText(/Vous recevez votre film sous 24 h/).first()).toBeVisible();
   await expect(page.getByText(/22 et 23 décembre/)).toHaveCount(0);
   await page.goto("/creer");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await page.getByTestId("chip-Mon mari").click();
   await page.goto("/questions/livre");
   await expect(page.getByTestId("step-portraits")).toBeVisible();
@@ -113,7 +114,7 @@ test("8. Film sous 24 h, clôture le 21 à 23 h 59, pas d'Express affiché", asy
 
 test("hero : vidéo autoplay muette ou poster", async ({ page }) => {
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await expect(page.getByTestId("hero-video").or(page.getByTestId("hero-still"))).toBeVisible();
   await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-pair-lea")).toContainText("Léa");

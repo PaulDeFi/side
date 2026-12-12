@@ -1,19 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi, ou bannière absente
-  }
-}
 
 async function chip(page: Page, label: string, nextStep: string) {
   await page.getByTestId(`chip-${label}`).click();

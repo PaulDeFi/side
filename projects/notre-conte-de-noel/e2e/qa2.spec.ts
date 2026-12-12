@@ -1,13 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { EMPTY_DRAFT } from "../lib/funnel.ts";
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
-}
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 test("N-01 : POST /api/preview sans Turnstile n'est pas un 403", async ({ request }) => {
   const empty = await request.post("/api/preview", {

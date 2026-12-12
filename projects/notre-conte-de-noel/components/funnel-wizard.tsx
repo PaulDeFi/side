@@ -114,10 +114,12 @@ export function FunnelWizard({
   step,
   initialRecipient,
   initialShort = false,
+  initialVoucher,
 }: {
   step: FunnelStep;
   initialRecipient?: RecipientId;
   initialShort?: boolean;
+  initialVoucher?: string;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -133,12 +135,20 @@ export function FunnelWizard({
     const loaded = loadDraft();
     if (initialRecipient) loaded.recipient = initialRecipient;
     if (initialShort) loaded.short = true;
+    const fromUrl = initialVoucher || new URLSearchParams(window.location.search).get("bon");
+    if (fromUrl) loaded.voucherCode = fromUrl.trim().replace(/\s+/g, "").toLowerCase();
     if (initialRecipient === "petit-enfant" && !loaded.buyerFirstName) {
       loaded.buyerFirstName = "Papi et Mamie";
     }
     setDraft(loaded);
     setHydrated(true);
-  }, [initialRecipient, initialShort]);
+  }, [initialRecipient, initialShort, initialVoucher]);
+
+  useEffect(() => {
+    if (step === "prenom-destinataire" || step === "prenom-acheteur" || step === "photo") {
+      void import("@/lib/faces-mediapipe").then((m) => m.warmFaceDetector());
+    }
+  }, [step]);
 
   useEffect(() => {
     if (!hydrated || !initialRecipient || step !== "destinataire") return;
@@ -350,7 +360,11 @@ export function FunnelWizard({
     !chipsFor(step, draft.recipient).includes(choiceValue(step, draft));
 
   const compactBar = (
-    <div className="sticky top-0 z-20 -mx-4 mb-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur" data-testid="funnel-chrome">
+    <nav
+      aria-label="Parcours du questionnaire"
+      className="sticky top-0 z-20 -mx-4 mb-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur"
+      data-testid="funnel-chrome"
+    >
       {step === "portraits" ? (
         <p className="mb-1 hidden font-serif text-sm sm:block" data-testid="funnel-logo">
           {BRAND.name}
@@ -382,14 +396,24 @@ export function FunnelWizard({
           </div>
         </div>
       </div>
-    </div>
+    </nav>
   );
 
   const shellClass = `mx-auto flex min-h-dvh flex-col px-4 pb-8 ${step === "portraits" ? "max-w-3xl" : "max-w-lg md:max-w-[720px]"}`;
 
+  const skipLink = (
+    <a
+      href="#funnel-main"
+      className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+    >
+      Aller au contenu
+    </a>
+  );
+
   if (!hydrated) {
     return (
       <div className={shellClass} data-testid={`step-${step}`}>
+        {skipLink}
         {compactBar}
         <p className="text-sm text-muted-foreground">Chargement…</p>
       </div>
@@ -398,9 +422,10 @@ export function FunnelWizard({
 
   return (
     <div className={shellClass} data-testid={`step-${step}`}>
+      {skipLink}
       {compactBar}
 
-      <div className="mt-4 flex-1">
+      <main className="mt-4 flex-1" id="funnel-main">
         {step === "chanson" || step === "livre" ? <FunnelIllustration step={step} /> : null}
         {step === "destinataire" && (
           <fieldset>
@@ -1068,7 +1093,7 @@ export function FunnelWizard({
             ) : null}
           </fieldset>
         )}
-      </div>
+      </main>
 
       {error && step !== "photo" ? (
         <p

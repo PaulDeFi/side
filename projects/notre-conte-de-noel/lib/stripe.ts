@@ -62,7 +62,7 @@ export function checkoutSessionParams(order: Order): Stripe.Checkout.SessionCrea
           name: item.name,
           description:
             kind === "voucher"
-              ? `${BRAND.name} — bon cadeau utilisable après le 21 décembre. ${COMPANY.vatIncluded}.`
+              ? `${BRAND.name} — bon cadeau : le destinataire crée le film avant le 21 décembre, 23 h 59. ${COMPANY.vatIncluded}.`
               : `${BRAND.name} — commande personnalisée. ${COMPANY.vatIncluded}.`,
         },
       },

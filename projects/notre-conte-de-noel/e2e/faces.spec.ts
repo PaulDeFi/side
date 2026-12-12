@@ -1,18 +1,12 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { DRAFT_STORAGE_KEY, EMPTY_DRAFT } from "../lib/funnel.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const THREE_FACES = path.join(process.cwd(), "e2e/fixtures/three-faces.jpg");
 
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
-}
-
 test("une photo de groupe à 3 visages en détecte 3", async ({ page, browserName }) => {
+  test.setTimeout(120_000);
   test.fixme(
     browserName === "firefox" && Boolean(process.env.CI),
     "headless Firefox CI without WebGL2 — MediaPipe WASM still creates a GPU context even with baseOptions.delegate=CPU. WebKit/Chromium are the ship target. See docs/firefox-faces-ci.md.",

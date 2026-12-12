@@ -25,12 +25,16 @@ const localEnv = {
   PREVIEW_AI_MAX_PER_IP: "50",
   PREVIEW_MAX_PER_IP: "200",
   NCDN_READONLY_FS: "1",
+  ADMIN_LOGIN_MAX_PER_IP: process.env.ADMIN_LOGIN_MAX_PER_IP || "50",
+  NEXT_PRIVATE_DISABLE_DEV_OVERLAY_UX: "1",
 };
 
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 180_000,
-  expect: { timeout: 20_000 },
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
+  // Cap the whole run so a stuck locator cannot sit until GitHub kills the job.
+  globalTimeout: process.env.CI ? 11 * 60 * 1000 : 0,
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
@@ -38,6 +42,8 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
   use: {
     baseURL,
+    actionTimeout: 15_000,
+    navigationTimeout: 20_000,
     trace: "on-first-retry",
   },
   webServer: isSmoke

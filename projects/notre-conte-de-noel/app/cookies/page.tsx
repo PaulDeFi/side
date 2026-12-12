@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Cookies" };
+export const metadata: Metadata = pageMeta({
+  title: "Cookies",
+  description: "Cookies utilisés sur Notre Conte de Noël.",
+  path: "/cookies",
+});
 
 export default function Page() {
   return (

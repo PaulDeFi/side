@@ -1,18 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { EMPTY_DRAFT } from "../lib/funnel.ts";
 import { signGiftAccess } from "../lib/film-access.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 process.env.FILM_TOKEN_SECRET = process.env.FILM_TOKEN_SECRET || "test-film-token-secret";
 
 const SQL_LEAK = /uuid|postgres|syntax|22P02|SQLSTATE|relation |column /i;
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
-}
 
 const MISSING_PAGES = [
   "/merci?id=pas-un-uuid",

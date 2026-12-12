@@ -1,17 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
-}
 
 const RECIPIENTS: { label: string; coupleOccasions: boolean; unique: string }[] = [
   { label: "Mon mari", coupleOccasions: true, unique: "Depuis combien de temps ?" },
@@ -128,7 +121,7 @@ test("cadeau, bon et pages légales", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sur la télé" })).toBeVisible();
   await page.getByTestId("cta-voucher").click();
   await expect(page.getByTestId("page-voucher")).toBeVisible();
-  await expect(page.getByText(/après le 21 décembre/)).toBeVisible();
+  await expect(page.getByText(/crée le film avant le 21 décembre/)).toBeVisible();
 
   await page.goto("/offrir/surprise?id=inconnu");
   await expect(page.getByTestId("page-surprise")).toHaveCount(0);

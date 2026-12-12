@@ -2,11 +2,10 @@ import { isAdminRequest } from "@/lib/admin-auth";
 import { verifyFilmAccess } from "@/lib/film-access";
 import { isLocalFilmPath, localFilmFile, persistOrderArtifacts, signedFilmUrl } from "@/lib/films";
 import { readRequestJson, withJson } from "@/lib/http";
+import { fileRangeResponse } from "@/lib/http-range";
 import { assertTransition, getOrder, invalidOrderIdResponse, isOrderId, saveOrder } from "@/lib/orders";
 import { assemblyRunsHere } from "@/lib/pipeline/ffmpeg";
 import { runApprovedToQa, runPaidToScenario, storeRenderOutput } from "@/lib/pipeline";
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
 
 export const GET = withJson(async (request: Request) => {
   const url = new URL(request.url);
@@ -36,16 +35,7 @@ export const GET = withJson(async (request: Request) => {
     const remote = await signedFilmUrl(orderForFile.filmPath);
     if (remote) return Response.redirect(remote, 302);
   }
-  const file = localFilmFile(orderId, orderForFile?.filmPath);
-  try {
-    await stat(file);
-  } catch {
-    return Response.json({ error: "Pas encore de film." }, { status: 404 });
-  }
-  const stream = createReadStream(file);
-  return new Response(stream as unknown as ReadableStream, {
-    headers: { "Content-Type": "video/mp4" },
-  });
+  return fileRangeResponse(localFilmFile(orderId, orderForFile?.filmPath), request);
 });
 
 export const POST = withJson(async (request: Request) => {
@@ -91,6 +81,7 @@ export const POST = withJson(async (request: Request) => {
     order.status = "rendering";
     const result = await runApprovedToQa(order);
     await storeRenderOutput(order, result);
+    await persistOrderArtifacts(order.id);
     await saveOrder(order);
     return Response.json({
       ok: !result.blockedReason,

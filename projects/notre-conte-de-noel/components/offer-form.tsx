@@ -15,7 +15,13 @@ import {
 import { FILM_PROMISE, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
 import { COMPANY } from "@/lib/legal";
 import { FilmPromiseBanner } from "@/components/film-promise";
-import { expressOfferCopy, expressShouldPreselect, isExpressOpen, isStandardOpen } from "@/lib/calendar";
+import {
+  CLOSED_ERROR,
+  expressOfferCopy,
+  expressShouldPreselect,
+  isExpressOpen,
+  isFunnelClosed,
+} from "@/lib/calendar";
 import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
 import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
 import { pixelInitiateCheckout } from "@/lib/meta-events";
@@ -32,7 +38,6 @@ export function OfferForm({
 }) {
   const [duration, setDuration] = useState<DurationId>(DEFAULT_DURATION);
   const expressOk = isExpressOpen();
-  const standardOk = isStandardOpen();
   const expressCopy = expressOfferCopy();
   const mustExpress = expressShouldPreselect();
   const [extras, setExtras] = useState(() => extrasFromQuestionnaire(order.extras, { expressPreselect: mustExpress }));
@@ -40,7 +45,8 @@ export function OfferForm({
   const [waive, setWaive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const closed = !standardOk && !expressOk;
+  const closed = isFunnelClosed();
+  const gift = Boolean(order.draft?.voucherCode);
   const extraKids = showUpsells() ? order.draft?.extraKids || 0 : 0;
   const chargedExpress = Boolean(showUpsells() && (extras.express || mustExpress) && expressOk);
   const effectiveExtras = showUpsells()
@@ -50,7 +56,7 @@ export function OfferForm({
         express: chargedExpress,
       }
     : { song: false, book: false, letter: false, extraPerson: false, express: false };
-  const total = computeTotalCents(duration, effectiveExtras, extraKids);
+  const total = gift ? 0 : computeTotalCents(duration, effectiveExtras, extraKids);
   const questionnaireYes = Boolean(order.extras.song || order.extras.book);
 
   function toggle(id: ExtraId) {
@@ -187,14 +193,29 @@ export function OfferForm({
       </fieldset>
       ) : null}
 
-      <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
-      <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>
-      <p className="text-base leading-snug text-foreground" data-testid="offer-payment-note">
-        Vous payez une fois. En cliquant, vous commandez avec obligation de payer. Carte, Apple Pay ou Google Pay sur la page Stripe (Klarna / PayPal selon le compte).
+      <p className="font-serif text-3xl" data-testid="offer-total">
+        Total {euros(total)} TTC
       </p>
-      <PaymentMarks />
-      {!standardOk && !expressOk ? (
-        <p className="text-sm text-primary">Nous avons clos les commandes depuis le {ORDER_DEADLINE.label}.</p>
+      {gift ? (
+        <p className="text-sm" data-testid="offer-gift">
+          Bon cadeau appliqué. Rien à payer.
+        </p>
+      ) : null}
+      <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>
+      {gift ? (
+        <p className="text-base leading-snug text-foreground" data-testid="offer-payment-note">
+          Le bon cadeau règle cette commande. En cliquant, vous lancez le film, sans paiement Stripe.
+        </p>
+      ) : (
+        <p className="text-base leading-snug text-foreground" data-testid="offer-payment-note">
+          Vous payez une fois. En cliquant, vous commandez avec obligation de payer. Carte, Apple Pay ou Google Pay sur la page Stripe (Klarna / PayPal selon le compte).
+        </p>
+      )}
+      {gift ? null : <PaymentMarks />}
+      {closed ? (
+        <p className="text-sm text-primary" data-testid="offer-closed">
+          {CLOSED_ERROR}
+        </p>
       ) : null}
       <p className="text-sm text-muted-foreground" data-testid="offer-calendar">
         {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. {FILM_PROMISE.banner}.
@@ -236,7 +257,7 @@ export function OfferForm({
         disabled={busy || closed}
         className="w-full min-h-12 rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-60"
       >
-        {busy ? "Redirection…" : "Commander avec obligation de paiement"}
+        {busy ? "Redirection…" : gift ? "Lancer le film avec le bon cadeau" : "Commander avec obligation de paiement"}
       </button>
     </div>
   );

@@ -4,11 +4,9 @@ import { REMINDER_SLOTS, sendReminder, shouldSendReminder } from "@/lib/reminder
 import { withJson } from "@/lib/http";
 
 function authorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET || process.env.ADMIN_PASSWORD;
+  const secret = process.env.CRON_SECRET;
   if (!secret) return false;
-  const header = request.headers.get("authorization") || "";
-  const query = new URL(request.url).searchParams.get("secret");
-  return header === `Bearer ${secret}` || query === secret;
+  return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
 async function runReminders(dry: boolean) {

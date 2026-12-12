@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import { COMPANY as C, companyLine } from "@/lib/legal";
 import { RetractForm } from "@/components/retract-form";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Rétractation et réclamation" };
+export const metadata: Metadata = pageMeta({
+  title: "Rétractation et réclamation",
+  description: "Droit de rétractation et réclamation pour Notre Conte de Noël.",
+  path: "/retractation",
+});
 
 export default function Page() {
   return (

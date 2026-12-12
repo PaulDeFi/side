@@ -1,7 +1,10 @@
 import { Resend } from "resend";
 import { BRAND, FILM_PROMISE, SITE_URL } from "./brand.ts";
+import { helloLine } from "./greeting.ts";
 import { giftCardPath, type Order } from "./orders.ts";
 import { euros } from "./pricing.ts";
+import { statusLabel } from "./status-labels.ts";
+import { voucherRedeemPath } from "./vouchers.ts";
 
 function escapeHtml(value: string): string {
   return value
@@ -45,25 +48,32 @@ export async function sendMail(params: {
 
 export function confirmationEmail(order: Order): { subject: string; html: string; text: string } {
   const subject = `Commande confirmée — ${BRAND.name}`;
+  const hello = helloLine(order.draft.buyerFirstName);
   if (order.productKind === "voucher") {
     const cardUrl = `${SITE_URL}${giftCardPath(order)}`;
-    const text = `Bonjour ${order.draft.buyerFirstName || ""},
+    const redeemUrl = `${SITE_URL}${voucherRedeemPath(order.voucherCode)}`;
+    const text = `${hello}
 
 Nous avons bien reçu votre bon cadeau (${euros(order.amountCents)} TTC).
 Numéro : ${order.id}
+Code : ${order.voucherCode}
 
-Télécharger la carte cadeau : ${cardUrl}
+Le destinataire crée le film avant le 21 décembre, 23 h 59 :
+${redeemUrl}
+
+Télécharger la carte cadeau (QR) : ${cardUrl}
 
 ${BRAND.name}
 ${BRAND.email}`;
-    const html = `<p>Bonjour ${escapeHtml(order.draft.buyerFirstName || "")},</p>
+    const html = `<p>${escapeHtml(hello)}</p>
 <p>Nous avons bien reçu votre bon cadeau (<strong>${euros(order.amountCents)} TTC</strong>).</p>
-<p>Numéro : <code>${escapeHtml(order.id)}</code></p>
+<p>Numéro : <code>${escapeHtml(order.id)}</code> — code : <code>${escapeHtml(order.voucherCode)}</code></p>
+<p>Le destinataire crée le film avant le 21 décembre, 23 h 59 : <a href="${redeemUrl}">ouvrir le questionnaire</a>.</p>
 <p><a href="${cardUrl}">Télécharger la carte cadeau</a></p>`;
     return { subject, html, text };
   }
   const scenarioUrl = `${SITE_URL}/commande/${order.id}/scenario?token=${encodeURIComponent(order.customerToken)}`;
-  const text = `Bonjour ${order.draft.buyerFirstName || ""},
+  const text = `${hello}
 
 Nous avons bien reçu votre commande (${euros(order.amountCents)} TTC).
 Numéro : ${order.id}
@@ -76,7 +86,7 @@ Satisfait ou refait, sinon remboursé sous 14 jours après livraison.
 
 ${BRAND.name}
 ${BRAND.email}`;
-  const html = `<p>Bonjour ${escapeHtml(order.draft.buyerFirstName || "")},</p>
+  const html = `<p>${escapeHtml(hello)}</p>
 <p>Nous avons bien reçu votre commande (<strong>${euros(order.amountCents)} TTC</strong>).</p>
 <p>Numéro : <code>${escapeHtml(order.id)}</code></p>
 <p>${FILM_PROMISE.banner}. Un humain relit le film avant envoi.</p>
@@ -86,9 +96,10 @@ ${BRAND.email}`;
 }
 
 export function statusEmail(order: Order, message: string): { subject: string; html: string; text: string } {
-  const subject = `Votre film — ${order.status.replaceAll("_", " ")}`;
-  const text = `${message}\n\nCommande ${order.id}\n${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}`;
-  const html = `<p>${escapeHtml(message)}</p><p>Commande <code>${escapeHtml(order.id)}</code></p>`;
+  const label = statusLabel(order.status);
+  const subject = `${label} — ${BRAND.name}`;
+  const text = `${helloLine(order.draft.buyerFirstName)}\n\n${message}\n\nStatut : ${label}\nCommande ${order.id}\n${SITE_URL}/commande/${order.id}/scenario?token=${order.customerToken}`;
+  const html = `<p>${escapeHtml(helloLine(order.draft.buyerFirstName))}</p><p>${escapeHtml(message)}</p><p>Statut : ${escapeHtml(label)}</p><p>Commande <code>${escapeHtml(order.id)}</code></p>`;
   return { subject, html, text };
 }
 

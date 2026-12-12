@@ -3,8 +3,13 @@ import { LegalPage } from "@/components/legal-page";
 import { PHOTO_RETENTION } from "@/lib/brand";
 import { showAllRecipients } from "@/lib/flags";
 import { COMPANY as C, companyLine } from "@/lib/legal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Politique de confidentialité" };
+export const metadata: Metadata = pageMeta({
+  title: "Politique de confidentialité",
+  description: "Traitement des données personnelles pour Notre Conte de Noël.",
+  path: "/confidentialite",
+});
 
 export default function Page() {
   return (

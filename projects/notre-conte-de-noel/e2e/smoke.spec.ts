@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 test("smoke prod : accueil, questionnaire, CGV — pas de paiement", async ({ page }) => {
   await page.goto("/");
@@ -6,10 +7,7 @@ test("smoke prod : accueil, questionnaire, CGV — pas de paiement", async ({ pa
   await expect(page.getByText(/21 décembre/).first()).toBeVisible();
   await expect(page.getByTestId("hero-video").or(page.getByTestId("hero-still"))).toBeVisible();
 
-  const reject = page.getByTestId("cookies-reject");
-  if (await reject.isVisible().catch(() => false)) {
-    await reject.click();
-  }
+  await dismissCookies(page);
 
   await page.getByTestId("cta-primary").first().click();
   await expect(page.getByTestId("step-destinataire")).toBeVisible();

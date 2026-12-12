@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { recipientFilmPath, verifyGiftAccess } from "@/lib/film-access";
 import { getOrder, orderIsPaid } from "@/lib/orders";
+import { voucherRedeemPath } from "@/lib/vouchers";
 
 export const metadata: Metadata = {
   title: "La surprise",
@@ -14,7 +15,8 @@ export default async function Page({
 }: {
   searchParams: Promise<{ id?: string; token?: string; t?: string; code?: string }>;
 }) {
-  const { id, token, t } = await searchParams;
+  const { id, token, t, code } = await searchParams;
+  if (code) redirect(voucherRedeemPath(code));
   const signed = verifyGiftAccess(t || token);
   if (!signed) notFound();
   const order = await getOrder(signed.orderId);

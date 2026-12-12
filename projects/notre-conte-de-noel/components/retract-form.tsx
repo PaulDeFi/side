@@ -1,12 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 
 export function RetractForm() {
   const [sent, setSent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileBox = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    if (!sitekey) return;
+    type TurnstileApi = { render: (el: HTMLElement, opts: { sitekey: string; callback: (t: string) => void }) => void };
+    const win = window as Window & { turnstile?: TurnstileApi };
+    const render = () => {
+      if (!turnstileBox.current || !win.turnstile) return;
+      win.turnstile.render(turnstileBox.current, {
+        sitekey,
+        callback: (token) => setTurnstileToken(token),
+      });
+    };
+    if (win.turnstile) {
+      render();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }, []);
 
   if (sent) {
     return (
@@ -33,6 +58,7 @@ export function RetractForm() {
               email: String(data.get("email") || ""),
               orderId: String(data.get("orderId") || ""),
               message: String(data.get("message") || ""),
+              turnstileToken,
             }),
           });
           const json = await readResponseJson<{ receivedAt?: string; error?: string }>(res);
@@ -66,6 +92,9 @@ export function RetractForm() {
         className="min-h-28 w-full rounded-2xl border border-border px-4 py-3"
         placeholder="Votre demande"
       />
+      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+        <div ref={turnstileBox} className="mt-2" data-testid="contact-turnstile" />
+      ) : null}
       {error ? <p className="text-sm text-primary">{error}</p> : null}
       <button
         className="min-h-12 w-full rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"

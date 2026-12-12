@@ -12,20 +12,22 @@ export const metadata: Metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ destinataire?: string; court?: string }>;
+  searchParams: Promise<{ destinataire?: string; court?: string; bon?: string }>;
 }) {
   const params = await searchParams;
   const destinataire = RECIPIENTS.includes(params.destinataire as RecipientId)
     ? (params.destinataire as RecipientId)
     : undefined;
   const short = params.court === "1";
+  const bon = params.bon?.trim() || undefined;
   if (destinataire && shouldRedirectRecipient(destinataire)) {
     permanentRedirect("/offrir-a-couple");
   }
   if (destinataire) {
     const q = new URLSearchParams({ destinataire });
     if (short) q.set("court", "1");
+    if (bon) q.set("bon", bon);
     redirect(`/questions/${short ? "email" : "occasion"}?${q.toString()}`);
   }
-  return <FunnelWizard step="destinataire" initialShort={short} />;
+  return <FunnelWizard step="destinataire" initialShort={short} initialVoucher={bon} />;
 }

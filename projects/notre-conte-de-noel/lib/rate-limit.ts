@@ -59,6 +59,28 @@ export async function allowAiPosterHit(ip: string): Promise<boolean> {
   return allowHit(`ai:${ip}`, aiPosterMax());
 }
 
+export function clientIp(request: Request): string {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "0.0.0.0"
+  );
+}
+
+export async function allowLoginHit(ip: string): Promise<boolean> {
+  return allowHit(`login:${ip}`, Number(process.env.ADMIN_LOGIN_MAX_PER_IP || 8));
+}
+
+export async function allowContactHit(ip: string): Promise<boolean> {
+  return allowHit(`contact:${ip}`, Number(process.env.CONTACT_MAX_PER_IP || 6));
+}
+
+export async function allowUploadHit(ip: string): Promise<boolean> {
+  return allowHit(`upload:${ip}`, Number(process.env.UPLOAD_MAX_PER_IP || 40));
+}
+
+export const RATE_LIMITED = "Trop de tentatives. Réessayez plus tard.";
+
 let warnedTurnstile = false;
 
 /** Les deux clés sont requises pour activer le widget. Une seule ne suffit pas. */

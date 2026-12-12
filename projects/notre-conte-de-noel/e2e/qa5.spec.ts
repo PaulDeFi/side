@@ -1,13 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DRAFT_STORAGE_KEY, EMPTY_DRAFT } from "../lib/funnel.ts";
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
-}
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 function seedDraft(page: Page, extra: Record<string, unknown> = {}) {
   return page.addInitScript(

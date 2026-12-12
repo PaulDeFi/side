@@ -14,7 +14,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ destinataire?: string; court?: string }>;
+  searchParams: Promise<{ destinataire?: string; court?: string; bon?: string }>;
 }) {
   const { slug } = await params;
   if (!FUNNEL_STEPS.includes(slug as FunnelStep) || slug === "destinataire") notFound();
@@ -30,6 +30,7 @@ export default async function Page({
       step={slug as FunnelStep}
       initialRecipient={destinataire}
       initialShort={query.court === "1"}
+      initialVoucher={query.bon?.trim() || undefined}
     />
   );
 }

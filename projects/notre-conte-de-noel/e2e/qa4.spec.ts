@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 async function assertTap44(target: Locator) {
   await target.scrollIntoViewIfNeeded();
@@ -6,14 +7,6 @@ async function assertTap44(target: Locator) {
   const label = (await target.textContent()) ?? "";
   expect(box?.width ?? 0, label).toBeGreaterThanOrEqual(44);
   expect(box?.height ?? 0, label).toBeGreaterThanOrEqual(44);
-}
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
 }
 
 test("SEC-02 : /carte-cadeau exige le customerToken, /merci et le mail l'incluent", async ({ page, request }) => {
@@ -55,13 +48,13 @@ test("SEC-02 : /carte-cadeau exige le customerToken, /merci et le mail l'incluen
   const ok = await page.goto(href);
   expect(ok?.status() ?? 0).toBe(200);
   await expect(page.getByTestId("page-gift-card")).toBeVisible();
-  await expect(page.getByTestId("gift-url")).toContainText("/offrir/surprise?t=");
+  await expect(page.getByTestId("gift-url")).toContainText("/creer?bon=");
   await expect(page.getByTestId("gift-code")).toContainText("Code du bon");
 });
 
 test("P2 : couple, enfant, Cookies du bandeau et Aide introuvable font 44×44", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("cookie-banner")).toBeVisible();
+  await expect(page.getByTestId("cookie-banner")).toBeVisible({ timeout: 20_000 });
   await assertTap44(page.getByTestId("cookie-policy"));
   await dismissCookies(page);
 

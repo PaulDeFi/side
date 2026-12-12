@@ -1,6 +1,15 @@
 import { EXPRESS_WINDOW, ORDER_DEADLINE } from "./brand.ts";
+import { showUpsells } from "./flags.ts";
 
 const PARIS = "Europe/Paris";
+
+export const CLOSED_BANNER = "Commandes closes pour Noël";
+export const CLOSED_ERROR = "Commandes closes pour Noël.";
+
+/** Instant de clôture : 21/12 23:59:59 Paris. Dès le 22 à 00:00, le funnel est clos. */
+export function standardCloseAt(): number {
+  return Date.parse(`${ORDER_DEADLINE.isoDate}T23:59:59+01:00`);
+}
 
 export function parisYmd(at: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -13,8 +22,13 @@ export function parisYmd(at: Date): string {
 
 /** Commande standard : jusqu'au 21/12 23:59 heure de Paris. */
 export function isStandardOpen(at = new Date()): boolean {
-  const close = Date.parse(`${ORDER_DEADLINE.isoDate}T23:59:59+01:00`);
-  return at.getTime() <= close;
+  return at.getTime() <= standardCloseAt();
+}
+
+/** Express masqué : le funnel ferme le 22/12 00:00. Express visible : encore ouvert les 22–23. */
+export function isFunnelClosed(at = new Date()): boolean {
+  if (showUpsells() && isExpressOpen(at)) return false;
+  return !isStandardOpen(at);
 }
 
 /** Express 3 h : uniquement les 22 et 23 décembre, heure de Paris. */
@@ -24,7 +38,7 @@ export function isExpressOpen(at = new Date()): boolean {
 }
 
 export function canAcceptOrder(at = new Date(), express: boolean): { ok: true } | { ok: false; error: string } {
-  if (express) {
+  if (showUpsells() && express) {
     if (!isExpressOpen(at)) {
       return {
         ok: false,
@@ -34,16 +48,13 @@ export function canAcceptOrder(at = new Date(), express: boolean): { ok: true } 
     return { ok: true };
   }
   if (!isStandardOpen(at)) {
-    if (isExpressOpen(at)) {
+    if (showUpsells() && isExpressOpen(at)) {
       return {
         ok: false,
         error: "La commande standard est close. Les 22 et 23 décembre, seule l'option Express (3 h) reste possible.",
       };
     }
-    return {
-      ok: false,
-      error: `Les commandes sont closes depuis le ${ORDER_DEADLINE.label} à ${ORDER_DEADLINE.timeLabel}.`,
-    };
+    return { ok: false, error: CLOSED_ERROR };
   }
   return { ok: true };
 }
