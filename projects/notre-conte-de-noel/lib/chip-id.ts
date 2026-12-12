@@ -124,11 +124,12 @@ function assetRel(src: string): string {
   return src.replace(/^\/funnel\//, "");
 }
 
-function contextKeys(opts: { tone?: string | null; context?: string | null }): string[] {
+/** Destinataire d'abord, puis groupe (enfant / parent / grands-parents). Couple : destinataire seulement. */
+export function contextKeys(opts: { tone?: string | null; context?: string | null }): string[] {
   const keys: string[] = [];
   if (opts.context) keys.push(opts.context);
   const tone = fileTone(opts.tone);
-  if (tone && tone !== "couple") keys.push(tone);
+  if (tone && tone !== "couple" && !keys.includes(tone)) keys.push(tone);
   return keys;
 }
 

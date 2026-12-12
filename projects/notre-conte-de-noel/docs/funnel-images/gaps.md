@@ -5,28 +5,9 @@ Repli affiché : `/funnel/shared/autre.webp` si l'option est `autre`, sinon `/fu
 
 Lot 2 (vignettes des sous-étapes) : lieu-detail, histoire-detail, present-detail, rire-detail, univers, et `shared/autre.webp`. Ces étapes n'ont plus de trou côté fichier de base.
 
+Lot 3 (variantes famille) : les 12 fichiers `/funnel/<étape>/<option>--<groupe>.webp` sont en place (`enfant`, `parent`, `grands-parents`) pour `son-rire`, `son-regard`, `imprevu` et `soirees-jeux`. Le lookup prend le destinataire d'abord (`--enfants`, `--maman`, …), puis le groupe, puis le fichier de base. Aucune variante de groupe ne manque.
+
 Non illustré volontairement dans le plan (saisie / chips texte) : apparence cheveux/yeux/détail, races et pelages, « Personne d'autre ».
-
-## Variantes `--<contexte>` à produire
-
-Quatre options n'existent qu'en dessin couple adulte, mais elles s'affichent aussi pour un enfant, des parents ou des grands-parents. Le code cherche `/funnel/<étape>/<option>--<contexte>.webp` (destinataire puis groupe : `enfant`, `parent`, `grands-parents`) puis retombe sur le fichier de base.
-
-Fichiers encore absents (12) :
-
-- `histoire-detail/son-rire--enfant.webp`
-- `histoire-detail/son-rire--parent.webp`
-- `histoire-detail/son-rire--grands-parents.webp`
-- `histoire-detail/son-regard--enfant.webp`
-- `histoire-detail/son-regard--parent.webp`
-- `histoire-detail/son-regard--grands-parents.webp`
-- `histoire-detail/imprevu--enfant.webp`
-- `histoire-detail/imprevu--parent.webp`
-- `histoire-detail/imprevu--grands-parents.webp`
-- `present-detail/soirees-jeux--enfant.webp`
-- `present-detail/soirees-jeux--parent.webp`
-- `present-detail/soirees-jeux--grands-parents.webp`
-
-On peut aussi poser un fichier au destinataire exact (`--enfants`, `--maman`, `--papa`, `--petit-enfant`, `--grands-parents`) : il est pris en premier s'il existe.
 
 ## apparence-1 / apparence-2 (22 chacune)
 
