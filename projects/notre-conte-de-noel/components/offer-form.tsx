@@ -160,6 +160,7 @@ export function OfferForm({
               <label key={id} className="flex cursor-pointer items-start gap-3 rounded-3xl border border-border p-4">
                 <input
                   type="checkbox"
+                  className="mt-0.5 h-11 w-11 shrink-0"
                   data-testid={`extra-${id}`}
                   checked={Boolean(isExpress ? chargedExpress || extras.express : extras[id])}
                   disabled={locked}
@@ -181,7 +182,7 @@ export function OfferForm({
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-base leading-snug text-foreground" data-testid="offer-payment-note">
         Vous payez une fois. En cliquant, vous commandez avec obligation de payer. Carte, Apple Pay ou Google Pay sur la page Stripe (Klarna / PayPal selon le compte).
       </p>
       <PaymentMarks />
@@ -192,9 +193,10 @@ export function OfferForm({
         {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. Nous livrons {DELIVERY.noonLabel} pour une commande standard.
       </p>
 
-      <label className="flex items-start gap-2 text-sm">
+      <label className="flex items-start gap-3 text-sm">
         <input
           type="checkbox"
+          className="mt-0.5 h-11 w-11 shrink-0"
           data-testid="consent-immediate"
           checked={immediate}
           onChange={(e) => setImmediate(e.target.checked)}
@@ -203,9 +205,10 @@ export function OfferForm({
           Je demande que vous lanciez tout de suite la production de mon conte personnalisé (scénario, images, film).
         </span>
       </label>
-      <label className="flex items-start gap-2 text-sm">
+      <label className="flex items-start gap-3 text-sm">
         <input
           type="checkbox"
+          className="mt-0.5 h-11 w-11 shrink-0"
           data-testid="consent-waive"
           checked={waive}
           onChange={(e) => setWaive(e.target.checked)}

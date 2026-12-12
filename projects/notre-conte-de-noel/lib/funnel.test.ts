@@ -71,7 +71,7 @@ test("enfant : pas de prénom ni d'apparence de l'acheteur", () => {
 });
 
 test("enfant et grands-parents : pas de « au travail » ni de « depuis combien de temps »", () => {
-  assert.equal(stepQuestion("duree", "enfants"), "Quel âge a l'enfant ?");
+  assert.equal(stepQuestion("duree", "enfants"), "Quel âge a l'enfant\u00a0?");
   assert.doesNotMatch(stepQuestion("duree", "enfants"), /depuis combien de temps/i);
   assert.doesNotMatch(stepQuestion("lieu", "enfants"), /histoire a-t-elle commencé/i);
   assert.ok(!chipsFor("lieu", "enfants").includes("Au travail"));
@@ -96,9 +96,9 @@ test("occasions de couple absentes pour enfant et grands-parents", () => {
 });
 
 test("précision du lieu adaptée à la branche", () => {
-  assert.equal(stepQuestion("lieu-detail", "enfants"), "Où, plus précisément ?");
+  assert.equal(stepQuestion("lieu-detail", "enfants"), "Où, plus précisément\u00a0?");
   assert.match(placeDetailPlaceholder("enfants"), /sapin/i);
-  assert.equal(stepQuestion("lieu-detail", "mari"), "Comment, exactement ?");
+  assert.equal(stepQuestion("lieu-detail", "mari"), "Comment, exactement\u00a0?");
   assert.match(placeDetailPlaceholder("mari"), /open space/i);
   assert.doesNotMatch(placeDetailPlaceholder("enfants"), /open space/i);
 });
@@ -129,6 +129,8 @@ test("compteur d'étapes : dénominateur fixe, même après une photo", () => {
   const skippedLooks = stepIndex("prenom-acheteur", { ...couple, hasPhoto: true });
   assert.equal(skippedLooks.total, photo.total);
   assert.ok(skippedLooks.current > afterPhoto.current);
+  const autres = stepIndex("autres", { ...couple, hasPhoto: true });
+  assert.equal(autres.current, skippedLooks.current + 1);
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {

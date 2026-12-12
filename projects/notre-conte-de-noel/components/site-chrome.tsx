@@ -166,8 +166,15 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           </div>
         </>
       ) : (
-        <div className="sheet mx-auto max-w-5xl overflow-hidden">
-          <p className="bg-primary px-4 py-2 text-center text-sm text-primary-foreground">{ORDER_DEADLINE.banner}</p>
+        <div className="sheet mx-auto max-w-5xl overflow-x-hidden">
+          {pathname === "/offre" ? null : (
+            <p
+              className="bg-primary px-4 py-2 text-center text-sm leading-snug text-pretty text-primary-foreground"
+              data-testid="site-deadline-banner"
+            >
+              {ORDER_DEADLINE.banner}
+            </p>
+          )}
           <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <Logo />
             <NavLinks />

@@ -145,4 +145,6 @@ test("/merci sans id redirige, id inconnu répond 404", async ({ page }) => {
   await expect(page.getByTestId("page-merci")).toHaveCount(0);
   await expect(page.getByText("commande est confirmée")).toHaveCount(0);
   await expect(page.getByText("Commande introuvable")).toBeVisible();
+  await expect(page.getByText("instance")).toHaveCount(0);
+  await expect(page.getByText("hébergement")).toHaveCount(0);
 });

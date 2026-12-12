@@ -42,6 +42,7 @@ import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 import { FunnelIllustration } from "@/components/funnel-illustration";
 import { IllustratedChips } from "@/components/illustrated-chips";
+import { nbspFr } from "@/lib/nbsp";
 
 function loadDraft(): Draft {
   try {
@@ -332,7 +333,7 @@ export function FunnelWizard({
         <FunnelIllustration step={step} />
         {step === "destinataire" && (
           <fieldset>
-            <legend className={titleClass}>À qui offrez-vous ce conte ?</legend>
+            <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce conte ?')}</h1>
             <IllustratedChips
               step="destinataire"
               options={RECIPIENT_CHOICES.map((id) => RECIPIENT_LABELS[id])}
@@ -352,7 +353,7 @@ export function FunnelWizard({
 
         {step === "occasion" && (
           <fieldset>
-            <legend className={titleClass}>Pour quelle occasion ?</legend>
+            <h1 className={titleClass}>{nbspFr('Pour quelle occasion ?')}</h1>
             <IllustratedChips
               step="occasion"
               options={occasionIds.map((id) => OCCASION_LABELS[id])}
@@ -364,7 +365,7 @@ export function FunnelWizard({
 
         {step === "duree" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("duree", draft.recipient)}</legend>
+            <h1 className={titleClass}>{stepQuestion("duree", draft.recipient)}</h1>
             <IllustratedChips
               step="duree"
               options={chipsFor("duree", draft.recipient)}
@@ -376,7 +377,7 @@ export function FunnelWizard({
 
         {step === "univers" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("univers", draft.recipient)}</legend>
+            <h1 className={titleClass}>{stepQuestion("univers", draft.recipient)}</h1>
             <IllustratedChips
               step="univers"
               options={chipsFor("univers", draft.recipient)}
@@ -388,7 +389,7 @@ export function FunnelWizard({
 
         {step === "doudou" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("doudou", draft.recipient)}</legend>
+            <h1 className={titleClass}>{stepQuestion("doudou", draft.recipient)}</h1>
             <IllustratedChips
               step="doudou"
               options={chipsFor("doudou", draft.recipient)}
@@ -400,7 +401,7 @@ export function FunnelWizard({
 
         {step === "lieu" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("lieu", draft.recipient)}</legend>
+            <h1 className={titleClass}>{stepQuestion("lieu", draft.recipient)}</h1>
             <IllustratedChips
               step="lieu"
               options={chipsFor("lieu", draft.recipient)}
@@ -414,7 +415,7 @@ export function FunnelWizard({
 
         {step === "lieu-detail" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("lieu-detail", draft.recipient)}</legend>
+            <h1 className={titleClass}>{stepQuestion("lieu-detail", draft.recipient)}</h1>
             <IllustratedChips
               step="lieu-detail"
               options={chipsFor("lieu-detail", draft.recipient)}
@@ -428,7 +429,7 @@ export function FunnelWizard({
 
         {step === "histoire" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("histoire", draft.recipient)}</legend>
+            <h1 className={titleClass}>{stepQuestion("histoire", draft.recipient)}</h1>
             <IllustratedChips
               step="histoire"
               options={chipsFor("histoire", draft.recipient)}
@@ -442,7 +443,7 @@ export function FunnelWizard({
 
         {step === "histoire-detail" && (
           <fieldset>
-            <legend className={titleClass}>Qu'est-ce qui vous a frappé ?</legend>
+            <h1 className={titleClass}>{nbspFr("Qu'est-ce qui vous a frappé ?")}</h1>
             <IllustratedChips
               step="histoire-detail"
               options={chipsFor("histoire-detail", draft.recipient)}
@@ -456,7 +457,7 @@ export function FunnelWizard({
 
         {step === "rire" && (
           <fieldset>
-            <legend className={titleClass}>De quoi riez-vous encore ?</legend>
+            <h1 className={titleClass}>{nbspFr('De quoi riez-vous encore ?')}</h1>
             <IllustratedChips
               step="rire"
               options={chipsFor("rire", draft.recipient)}
@@ -470,7 +471,7 @@ export function FunnelWizard({
 
         {step === "rire-detail" && (
           <fieldset>
-            <legend className={titleClass}>Qui était dans la scène ?</legend>
+            <h1 className={titleClass}>{nbspFr('Qui était dans la scène ?')}</h1>
             <IllustratedChips
               step="rire-detail"
               options={chipsFor("rire-detail", draft.recipient)}
@@ -484,7 +485,7 @@ export function FunnelWizard({
 
         {step === "present" && (
           <fieldset>
-            <legend className={titleClass}>Qu'est-ce qui vous définit aujourd'hui ?</legend>
+            <h1 className={titleClass}>{nbspFr("Qu'est-ce qui vous définit aujourd'hui ?")}</h1>
             <IllustratedChips
               step="present"
               options={chipsFor("present", draft.recipient)}
@@ -498,7 +499,7 @@ export function FunnelWizard({
 
         {step === "present-detail" && (
           <fieldset>
-            <legend className={titleClass}>Un geste, une habitude</legend>
+            <h1 className={titleClass}>Un geste, une habitude</h1>
             <IllustratedChips
               step="present-detail"
               options={chipsFor("present-detail", draft.recipient)}
@@ -512,7 +513,7 @@ export function FunnelWizard({
 
         {step === "sentiment" && (
           <fieldset>
-            <legend className={titleClass}>Que doit-on ressentir à la fin ?</legend>
+            <h1 className={titleClass}>{nbspFr('Que doit-on ressentir à la fin ?')}</h1>
             <IllustratedChips
               step="sentiment"
               options={chipsFor("sentiment", draft.recipient)}
@@ -524,7 +525,7 @@ export function FunnelWizard({
 
         {step === "photo" && (
           <fieldset>
-            <legend className={titleClass}>Une photo, si vous voulez</legend>
+            <h1 className={titleClass}>Une photo, si vous voulez</h1>
             <p className="mt-3 text-base leading-snug text-foreground" data-testid="photo-privacy">
               {CONSENT_COPY.photo}
             </p>
@@ -564,7 +565,7 @@ export function FunnelWizard({
               <label className="mt-4 flex items-start gap-3 text-sm">
                 <input
                   data-testid="consent-photo"
-                  className="mt-1 h-5 w-5"
+                  className="mt-1 h-11 w-11 shrink-0"
                   type="checkbox"
                   checked={draft.photoConsent}
                   onChange={(e) => patch({ photoConsent: e.target.checked })}
@@ -576,7 +577,7 @@ export function FunnelWizard({
               <label className="mt-4 flex items-start gap-3 text-sm">
                 <input
                   data-testid="consent-child"
-                  className="mt-1 h-5 w-5"
+                  className="mt-1 h-11 w-11 shrink-0"
                   type="checkbox"
                   checked={draft.childGuardianConsent}
                   onChange={(e) => patch({ childGuardianConsent: e.target.checked })}
@@ -601,9 +602,9 @@ export function FunnelWizard({
 
         {step === "prenom-destinataire" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>
+            <h1 className={titleClass}>
               {draft.recipient === "petit-enfant" ? "Le prénom du petit-enfant" : "Le prénom à l'écran"}
-            </legend>
+            </h1>
             {draft.recipient === "petit-enfant" ? (
               <p className="text-sm text-muted-foreground">De la part de Papi et Mamie.</p>
             ) : null}
@@ -642,8 +643,8 @@ export function FunnelWizard({
         )}
 
         {step === "prenom-acheteur" && (
-          <label className="block">
-            <span className={titleClass}>Votre prénom</span>
+          <fieldset>
+            <h1 className={titleClass}>Votre prénom</h1>
             <input
               data-testid="input-buyer-name"
               className="mt-6 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
@@ -653,7 +654,7 @@ export function FunnelWizard({
               maxLength={24}
               placeholder="Votre prénom"
             />
-          </label>
+          </fieldset>
         )}
 
         {step === "apparence-2" && (
@@ -667,9 +668,9 @@ export function FunnelWizard({
 
         {step === "autres" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>Qui d'autre doit apparaître ?</legend>
+            <h1 className={titleClass}>{nbspFr("Qui d'autre doit apparaître ?")}</h1>
             <p className="text-sm text-muted-foreground">Un animal est gratuit. Chaque enfant ajouté : {euros(EXTRAS.extraPerson.priceCents)} TTC.</p>
-            <p className="text-sm font-medium">Un animal ?</p>
+            <p className="text-sm font-medium">{nbspFr("Un animal ?")}</p>
             <IllustratedChips
               step="autres"
               options={PET_KIND_CHIPS}
@@ -742,7 +743,7 @@ export function FunnelWizard({
 
         {step === "ambiance" && (
           <fieldset>
-            <legend className={titleClass}>Quelle ambiance ?</legend>
+            <h1 className={titleClass}>{nbspFr('Quelle ambiance ?')}</h1>
             <IllustratedChips
               step="ambiance"
               options={moodsFor(draft.recipient).map((id) => MOOD_LABELS[id])}
@@ -757,7 +758,7 @@ export function FunnelWizard({
 
         {step === "essentiel" && (
           <fieldset>
-            <legend className={titleClass}>Ce qui doit absolument apparaître</legend>
+            <h1 className={titleClass}>Ce qui doit absolument apparaître</h1>
             <IllustratedChips
               step="essentiel"
               options={chipsFor("essentiel", draft.recipient)}
@@ -771,7 +772,7 @@ export function FunnelWizard({
 
         {step === "chanson" && (
           <fieldset>
-            <legend className={titleClass}>Une chanson au générique ?</legend>
+            <h1 className={titleClass}>{nbspFr('Une chanson au générique ?')}</h1>
             <p className="mt-3 text-sm text-muted-foreground">
               {EXTRAS.song.pitch} {euros(EXTRAS.song.priceCents)} TTC.
             </p>
@@ -798,7 +799,7 @@ export function FunnelWizard({
 
         {step === "livre" && (
           <fieldset>
-            <legend className={titleClass}>Le même conte en livre PDF ?</legend>
+            <h1 className={titleClass}>{nbspFr('Le même conte en livre PDF ?')}</h1>
             <p className="mt-3 text-sm text-muted-foreground">
               {EXTRAS.book.pitch} {euros(EXTRAS.book.priceCents)} TTC. L'exemple ci-dessous n'est pas encore votre livre.
             </p>
@@ -837,7 +838,7 @@ export function FunnelWizard({
 
         {step === "email" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>Votre e-mail</legend>
+            <h1 className={titleClass}>Votre e-mail</h1>
             <p className="text-sm text-muted-foreground">Pour l'affiche. Pas de newsletter.</p>
             <input
               data-testid="input-email"
@@ -858,7 +859,7 @@ export function FunnelWizard({
             <label className="flex items-start gap-3 text-sm">
               <input
                 data-testid="consent-preview-email"
-                className="mt-1 h-5 w-5"
+                className="mt-1 h-11 w-11 shrink-0"
                 type="checkbox"
                 checked={draft.previewOptIn}
                 onChange={(e) => patch({ previewOptIn: e.target.checked })}
@@ -868,7 +869,7 @@ export function FunnelWizard({
             <label className="flex items-start gap-3 text-xs text-muted-foreground">
               <input
                 data-testid="consent-reminders"
-                className="mt-1 h-5 w-5"
+                className="mt-1 h-11 w-11 shrink-0"
                 type="checkbox"
                 checked={draft.reminderOptIn}
                 onChange={(e) => patch({ reminderOptIn: e.target.checked })}
@@ -948,7 +949,7 @@ function AppearanceFields({
 }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="font-serif text-[1.85rem] leading-tight">{title}</legend>
+      <h1 className="font-serif text-[1.85rem] leading-tight">{title}</h1>
       <p className="text-sm text-muted-foreground">Un trait suffit.</p>
       <p className="text-sm font-medium">Cheveux</p>
       <IllustratedChips step={step} options={HAIR_CHIPS} value={value.hair} onPick={(hair) => onChange({ ...value, hair })} />
@@ -1024,7 +1025,7 @@ function PortraitsStep({
 
   return (
     <fieldset className="space-y-4">
-      <legend className={titleClass}>Voici {names || "vos personnages"}</legend>
+      <h1 className={titleClass}>Voici {names || "vos personnages"}</h1>
       <p className="text-sm font-medium tabular-nums" data-testid="portrait-progress-label">
         {done} / {characters.length} personnages
       </p>

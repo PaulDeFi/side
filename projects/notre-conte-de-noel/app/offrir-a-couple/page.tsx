@@ -43,7 +43,7 @@ export default function Page() {
           },
           {
             q: "On peut y mettre le chien ?",
-            a: "Oui. Un animal compte comme un personnage. Au-delà de deux personnes, une petite ligne s'ajoute.",
+            a: "Oui. Un animal est gratuit. Les enfants ajoutés, eux, ont une petite ligne.",
           },
           {
             q: "C'est trop tard après le 21 décembre ?",

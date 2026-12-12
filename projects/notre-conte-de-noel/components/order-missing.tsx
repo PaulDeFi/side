@@ -5,8 +5,7 @@ export function OrderMissing() {
     <main className="mx-auto max-w-lg px-4 py-12" data-testid="order-missing">
       <h1 className="font-serif text-4xl">Commande introuvable</h1>
       <p className="mt-4 text-muted-foreground">
-        Cette commande n'est pas accessible depuis cet écran. Sur l'hébergement, un aperçu peut vivre seulement le
-        temps d'une instance. Rouvrez le lien reçu par e-mail, ou recommencez le questionnaire.
+        Cette page n'existe plus, ou le lien a expiré. Rouvrez le lien reçu par e-mail, ou recommencez le questionnaire.
       </p>
       <p className="mt-8">
         <Link

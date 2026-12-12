@@ -1,3 +1,5 @@
+import { nbspFr } from "./nbsp.ts";
+
 export const RECIPIENT_CHOICES = [
   "mari",
   "femme",
@@ -379,30 +381,23 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
 }
 
 /**
- * Dénominateur fixe : une photo ne fait plus passer de 24 à 22.
- * Les sauts d'apparence restent des sauts de numérateur, pas du total.
+ * Dénominateur fixe (toutes les étapes hors figures).
+ * Le numérateur suit les étapes visibles, sans saut.
  */
 export function progressPool(draft: Draft): FunnelStep[] {
-  return visibleSteps({
-    ...draft,
-    hasPhoto: false,
-    skipAppearance: false,
-    place: draft.place || "_",
-    originStory: draft.originStory || "_",
-  });
+  return stepPool(draft).filter((step) => step !== "figures");
 }
 
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
   const pool = progressPool(draft);
+  const shown = visibleSteps(draft);
   const total = Math.max(1, pool.length);
-  const idx = pool.indexOf(current);
-  if (idx < 0) {
-    const all = stepPool(draft);
-    const at = all.indexOf(current);
-    const before = all.slice(0, Math.max(0, at)).filter((s) => pool.includes(s)).length;
-    return { current: Math.min(total, before + 1), total };
-  }
-  return { current: idx + 1, total };
+  const idx = shown.indexOf(current);
+  if (idx >= 0) return { current: idx + 1, total };
+  const all = stepPool(draft);
+  const at = all.indexOf(current);
+  const before = all.slice(0, Math.max(0, at)).filter((s) => shown.includes(s)).length;
+  return { current: Math.min(total, before + 1), total };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -659,7 +654,7 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       enfant: "Voici le personnage",
     },
   };
-  return (
+  const text =
     byTone[step]?.[tone] ||
     byTone[step]?.couple ||
     {
@@ -691,6 +686,6 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       portraits: "Voici vos personnages",
       email: "Votre e-mail",
     }[step] ||
-    ""
-  );
+    "";
+  return nbspFr(text);
 }
