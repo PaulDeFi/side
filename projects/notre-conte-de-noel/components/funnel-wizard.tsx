@@ -112,6 +112,7 @@ export function FunnelWizard({
   const [turnstileToken, setTurnstileToken] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
   const turnstileBox = useRef<HTMLDivElement>(null);
+  const previewLock = useRef(false);
 
   useEffect(() => {
     const loaded = loadDraft();
@@ -200,10 +201,12 @@ export function FunnelWizard({
   function goNext(override?: Draft) {
     const current = override ?? draft;
     persist(current);
+    if (previewLock.current) return;
     if (step === "photo" && busy) {
       setError("Envoi de la photo en cours. Patientez une seconde.");
       return;
     }
+    if (step === "email" && busy) return;
     const message = validateStep(step, current);
     if (message) {
       setError(message);
@@ -227,6 +230,8 @@ export function FunnelWizard({
   }
 
   async function submitPreview() {
+    if (previewLock.current) return;
+    previewLock.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -240,6 +245,7 @@ export function FunnelWizard({
       if (!res.ok || !json.id) throw new Error(json.error || CLIENT_ERROR);
       router.push(`/apercu?id=${json.id}`);
     } catch (e) {
+      previewLock.current = false;
       setError(e instanceof Error ? e.message : CLIENT_ERROR);
     } finally {
       setBusy(false);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EMPTY_DRAFT } from "./funnel.ts";
-import { createOrderInput, getOrder, giftCardPath, isOrderId, orderIsPaid, tokenEquals } from "./orders.ts";
+import { createOrderInput, getOrder, giftCardPath, isOrderId, orderIsPaid, previewFingerprint, tokenEquals } from "./orders.ts";
 
 test("une commande d'aperçu n'est pas un achat", () => {
   const order = createOrderInput({
@@ -63,4 +63,17 @@ test("tokenEquals compare en temps constant et refuse l'absence", () => {
   assert.equal(tokenEquals(order.id, order.customerToken), false);
   assert.ok(giftCardPath(order).includes(`id=${order.id}`));
   assert.ok(giftCardPath(order).includes(`token=${order.customerToken}`));
+});
+
+test("deux clics Voir l'affiche partagent la même empreinte", () => {
+  const draft = { ...EMPTY_DRAFT, recipientFirstName: "Léa", buyerFirstName: "Paul", occasion: "Noël" };
+  assert.equal(previewFingerprint("paul@instatech.fr", draft), previewFingerprint("Paul@instatech.fr", draft));
+  assert.notEqual(
+    previewFingerprint("paul@instatech.fr", draft),
+    previewFingerprint("paul@instatech.fr", { ...draft, recipientFirstName: "Marc" }),
+  );
+  assert.notEqual(
+    previewFingerprint("paul@instatech.fr", draft),
+    previewFingerprint("paul@instatech.fr", { ...draft, extras: { ...draft.extras, song: true, book: true } }),
+  );
 });

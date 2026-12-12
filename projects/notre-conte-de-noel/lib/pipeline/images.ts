@@ -13,7 +13,7 @@ export async function generateReferenceImages(order: Order, scenario: Scenario):
     };
   }
   const model = PROVIDERS.imageModel;
-  const prompt = `Illustration de conte de Noël, aquarelle, personnages originaux, pas de marque. Titre : ${scenario.title}`;
+  const prompt = `Illustration de conte de Noël, animation 3D style Pixar, CGI chaleureux, pas d'aquarelle, personnages originaux, pas de marque. Titre : ${scenario.title}`;
   const res = await fetch(`https://fal.run/${model}`, {
     method: "POST",
     headers: {

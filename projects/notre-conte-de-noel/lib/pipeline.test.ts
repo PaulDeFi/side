@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { EMPTY_DRAFT } from "./funnel.ts";
 import { applyDeliveryRetention, assertTransition, canDeliver, createOrderInput } from "./orders.ts";
 import { deliverOrThrow, runPaidToScenario } from "./pipeline/index.ts";
@@ -40,6 +41,17 @@ test("sans clés IA, le scénario de secours reste français", async () => {
   assert.ok(result.scenario?.title.includes("Léa"));
   assert.equal(result.scenario?.model, "fallback-template");
   assert.ok((result.totalCostUsd ?? 0) === 0);
+});
+
+test("le film est demandé en 3D Pixar, pas en aquarelle", () => {
+  const images = readFileSync(new URL("./pipeline/images.ts", import.meta.url), "utf8");
+  const video = readFileSync(new URL("./pipeline/video.ts", import.meta.url), "utf8");
+  assert.match(images, /Pixar/);
+  assert.match(video, /Pixar/);
+  assert.match(images, /pas d'aquarelle/);
+  assert.match(video, /pas d'aquarelle/);
+  assert.doesNotMatch(images, /Noël, aquarelle/);
+  assert.doesNotMatch(video, /animé, aquarelle/);
 });
 
 test("rétention photos 30 jours après la livraison", () => {
