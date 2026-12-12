@@ -67,24 +67,39 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   expect(nAfter).toBe(nPhoto + 1);
 
   await page.goto("/questions/rire-detail");
-  await expect(page.getByTestId("chips-rire-who")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Qui était là/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByTestId("chips-rire-detail")).toBeVisible();
+  await expect(page.getByTestId("chips-rire-what")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Les enfants")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Les grands-parents")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Toute la famille")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Je ne sais plus")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Autre")).toHaveCount(0);
   await expect(page.locator("textarea")).toHaveCount(0);
+  await expect(page.getByTestId("funnel-next")).toBeVisible();
   await page.getByTestId("chip-Nous deux").click();
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-rire-what")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Que s.est-il passé/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByTestId("chips-rire-what")).toBeVisible();
+  await expect(page.getByTestId("funnel-next")).toBeVisible();
   await expect(page.getByTestId("chip-Autre")).toBeVisible();
   await page.getByTestId("chip-Autre").click();
-  await expect(page.getByTestId("input-rire-detail")).toBeVisible();
-  await page.getByTestId("input-rire-detail").fill("Le voisin trop pressé");
+  await expect(page.getByTestId("input-rire-what")).toBeVisible();
+  await page.getByTestId("input-rire-what").fill("Le voisin trop pressé");
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("step-present")).toBeVisible();
   await page.getByTestId("funnel-back").click();
-  await expect(page.getByTestId("input-rire-detail")).toHaveValue("Le voisin trop pressé");
+  await expect(page.getByTestId("input-rire-what")).toHaveValue("Le voisin trop pressé");
 
-  await page.goto("/questions/chanson");
-  await expect(page.getByTestId("upsell-song-yes")).toBeVisible();
-  await expect(page.getByTestId("upsell-song-yes")).toHaveClass(/bg-primary/);
-  await expect(page.getByTestId("upsell-song-no")).toHaveClass(/underline/);
-  await expect(page.getByTestId("upsell-song-no")).toHaveText("Non merci");
+  await page.goto("/questions/essentiel");
+  await expect(page.getByTestId("step-essentiel")).toBeVisible();
+  await page.getByTestId("chip-Surprise").click();
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-portraits")).toBeVisible();
+  await expect(page.getByTestId("step-chanson")).toHaveCount(0);
 
   await page.goto("/questions/email");
   await expect(page.getByRole("heading", { level: 1, name: "Votre e-mail" })).toBeVisible();
@@ -123,6 +138,9 @@ test("qui est qui : Continuer sans attribution ne saute pas les traits", async (
   await page.goto("/questions/photo-qui");
   await dismissCookies(page);
   await expect(page.getByTestId("step-photo-qui")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByTestId("who-assign-buyer-0")).toContainText("Vous");
+  await expect(page.getByTestId("who-assign-recipient-0")).toContainText("conjoint");
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("photo-qui-confirm")).toHaveText(
     "Continuer sans photo ? Vous décrirez les traits à la place.",
@@ -149,6 +167,28 @@ test("qui est qui : une personne sans visage bloque", async ({ page }) => {
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("photo-error")).toContainText("Paul");
   await expect(page.getByTestId("step-photo-qui")).toBeVisible();
+});
+
+test("qui est qui : une photo de couple, deux visages", async ({ page }) => {
+  await seedDraft(page, {
+    hasPhoto: true,
+    photoConsent: true,
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    photoFaces: [
+      { id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
+      { id: "f2", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
+    ],
+    photoAssign: {},
+  });
+  await page.goto("/questions/photo-qui");
+  await dismissCookies(page);
+  await expect(page.getByTestId("who-face-0")).toBeVisible();
+  await expect(page.getByTestId("who-face-1")).toBeVisible();
+  await page.getByTestId("who-assign-recipient-0").click();
+  await page.getByTestId("who-assign-buyer-1").click();
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-photo-qui")).toHaveCount(0);
 });
 
 test("portraits : cadre plein et barre par personnage", async ({ page }) => {
@@ -295,7 +335,7 @@ test("lieu : Autre n'est pas présélectionné depuis un brouillon vide", async 
   });
   await page.goto("/creer");
   await dismissCookies(page);
-  await page.getByTestId("chip-Quelqu'un d'autre").click();
+  await page.getByTestId("chip-Mon mari").click();
   await expect(page.getByTestId("step-occasion")).toBeVisible();
   await page.getByTestId("chip-Noël").click();
   await expect(page.getByTestId("step-duree")).toBeVisible();
@@ -303,10 +343,8 @@ test("lieu : Autre n'est pas présélectionné depuis un brouillon vide", async 
   await expect(page.getByTestId("step-lieu")).toBeVisible();
   const autre = page.getByTestId("chip-Autre");
   await expect(autre).toBeVisible();
-  await expect(autre).toHaveAttribute("data-chip", "text");
   await expect(autre).not.toHaveClass(/border-2/);
   await expect(autre).not.toHaveClass(/bg-primary(?:\s|$)/);
-  await expect(page.getByTestId("chip-img-autre")).toHaveCount(0);
   await expect(page.getByTestId("input-custom")).toHaveCount(0);
 });
 

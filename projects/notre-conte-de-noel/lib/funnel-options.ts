@@ -35,6 +35,7 @@ const CHIP_STEPS: FunnelStep[] = [
   "histoire-detail",
   "rire",
   "rire-detail",
+  "rire-what",
   "present",
   "present-detail",
   "sentiment",
@@ -82,7 +83,7 @@ function labeledFunnelOptions(): LabeledOption[] {
       if (STEPS_WITH_AUTRE.has(step)) add(step, "Autre");
     }
   }
-  for (const label of RIRE_WHAT_CHIPS) add("rire-detail", label);
+  for (const label of RIRE_WHAT_CHIPS) add("rire-what", label);
 
   for (const label of HAIR_CHIPS) {
     add("apparence-1", label);

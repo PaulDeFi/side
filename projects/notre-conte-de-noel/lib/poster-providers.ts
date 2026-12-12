@@ -1,7 +1,9 @@
 /** Appels image payants. En test / mock, passer fetchImpl — jamais de vraies clés. */
 
-export const POSTER_TIMEOUT_MS = 20_000;
-export const POSTER_COST_USD = 0.04;
+export const POSTER_TIMEOUT_MS = 60_000;
+export const POSTER_COST_USD = 0.15;
+export const GEMINI_IMAGE_MODEL_DEFAULT = "gemini-3-pro-image-preview";
+export const FAL_IMAGE_MODEL_DEFAULT = "fal-ai/nano-banana-pro/edit";
 
 export type PaidFetch = typeof fetch;
 
@@ -39,21 +41,26 @@ function inlineFromGemini(json: unknown): Buffer | null {
   return null;
 }
 
+function imageParts(photos: Buffer[]): unknown[] {
+  return photos
+    .filter((photo) => photo.length)
+    .map((photo) => ({
+      inline_data: { mime_type: "image/jpeg", data: photo.toString("base64") },
+    }));
+}
+
 export async function callGemini(params: {
   apiKey: string;
   prompt: string;
   photo?: Buffer;
+  photos?: Buffer[];
   model?: string;
   fetchImpl?: PaidFetch;
 }): Promise<Buffer> {
   const fetchImpl = assertNotMock(params.fetchImpl);
-  const model = params.model || process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
-  const parts: unknown[] = [{ text: params.prompt }];
-  if (params.photo?.length) {
-    parts.push({
-      inline_data: { mime_type: "image/jpeg", data: params.photo.toString("base64") },
-    });
-  }
+  const model = params.model || process.env.GEMINI_IMAGE_MODEL || GEMINI_IMAGE_MODEL_DEFAULT;
+  const refs = params.photos?.length ? params.photos : params.photo ? [params.photo] : [];
+  const parts: unknown[] = [{ text: params.prompt }, ...imageParts(refs)];
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${params.apiKey}`;
   const res = await timedFetch(fetchImpl, url, {
     method: "POST",
@@ -73,18 +80,20 @@ export async function callFal(params: {
   apiKey: string;
   prompt: string;
   photo?: Buffer;
+  photos?: Buffer[];
   model?: string;
   fetchImpl?: PaidFetch;
 }): Promise<Buffer> {
   const fetchImpl = assertNotMock(params.fetchImpl);
-  const model = params.model || process.env.IMAGE_MODEL || "fal-ai/nano-banana";
+  const model = params.model || process.env.IMAGE_MODEL || FAL_IMAGE_MODEL_DEFAULT;
+  const refs = params.photos?.length ? params.photos : params.photo ? [params.photo] : [];
   const body: Record<string, unknown> = {
     prompt: params.prompt,
     aspect_ratio: "3:4",
     image_size: { width: 768, height: 1024 },
   };
-  if (params.photo?.length) {
-    body.image_urls = [`data:image/jpeg;base64,${params.photo.toString("base64")}`];
+  if (refs.length) {
+    body.image_urls = refs.map((photo) => `data:image/jpeg;base64,${photo.toString("base64")}`);
   }
   const res = await timedFetch(fetchImpl, `https://fal.run/${model}`, {
     method: "POST",

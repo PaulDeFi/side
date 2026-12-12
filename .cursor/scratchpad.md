@@ -58,3 +58,22 @@ Cadrage appliqué : 24 h scénario, clôture 21/12 23h59, Express 22–23, livra
 ## Parité notrefilmdenoel (2026-12-11)
 
 Branche `cursor/parcours-parite-94a4` depuis `cursor/qa-prod-500-94a4` (PR #9 pas mergée). 12 destinataires, bugs P0, portraits, chapitres, cadeau/bon/pack, relances, PayPal/Klarna. Ne pas merger.
+
+## iPhone prod (2026-12-12)
+
+Branche `cursor/iphone-prod-94a4` depuis `main` `91b149a`. Huit points iPhone + précision point 1 (souvenir, pas Qui est qui). Ne pas merger.
+
+### Project Status Board
+
+- [x] Séparer Qui était là ? / Que s'est-il passé ? (rire-what), chips couple, Continuer sur chaque page
+- [x] Flag off : upsells + destinataires hors couple
+- [x] Crops ≥512, Nano Banana Pro, identité
+- [x] Affiche couple deux personnes, titre Prénom1 & Prénom2
+- [x] Prénoms : Votre prénom / conjoint(e)
+- [x] Une photo de couple + 2e optionnelle ; Qui est qui à 2 visages
+- [x] Variante F retirée ; hero vidéo + poster (mp4 à fournir)
+- [ ] Tests + PR + CI vert
+
+### Executor's Feedback
+
+Hero mp4s absents : fallback still. Budget 0,45 vs 0,25 : ne pas changer MAX_PREVIEW_COST_USD.

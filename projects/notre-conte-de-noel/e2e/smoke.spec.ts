@@ -4,8 +4,7 @@ test("smoke prod : accueil, questionnaire, CGV — pas de paiement", async ({ pa
   await page.goto("/");
   await expect(page.getByText("Notre Conte de Noël").first()).toBeVisible();
   await expect(page.getByText(/21 décembre/).first()).toBeVisible();
-  await expect(page.getByTestId("hero-still")).toBeVisible();
-  await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.getByTestId("hero-video").or(page.getByTestId("hero-still"))).toBeVisible();
 
   const reject = page.getByTestId("cookies-reject");
   if (await reject.isVisible().catch(() => false)) {

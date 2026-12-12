@@ -21,6 +21,7 @@ import { pixelInitiateCheckout } from "@/lib/meta-events";
 import { PaymentMarks } from "@/components/payment-marks";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
+import { showUpsells } from "@/lib/flags";
 import type { Order } from "@/lib/orders";
 
 export function OfferForm({
@@ -39,13 +40,15 @@ export function OfferForm({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const closed = !standardOk && !expressOk;
-  const extraKids = order.draft?.extraKids || 0;
-  const chargedExpress = Boolean((extras.express || mustExpress) && expressOk);
-  const effectiveExtras = {
-    ...extras,
-    extraPerson: extraKids > 0 || extras.extraPerson,
-    express: chargedExpress,
-  };
+  const extraKids = showUpsells() ? order.draft?.extraKids || 0 : 0;
+  const chargedExpress = Boolean(showUpsells() && (extras.express || mustExpress) && expressOk);
+  const effectiveExtras = showUpsells()
+    ? {
+        ...extras,
+        extraPerson: extraKids > 0 || extras.extraPerson,
+        express: chargedExpress,
+      }
+    : { song: false, book: false, letter: false, extraPerson: false, express: false };
   const total = computeTotalCents(duration, effectiveExtras, extraKids);
   const questionnaireYes = Boolean(order.extras.song || order.extras.book);
 
@@ -139,6 +142,7 @@ export function OfferForm({
         {durationCard("pack")}
       </fieldset>
 
+      {showUpsells() ? (
       <fieldset className="space-y-3">
         <legend className="font-serif text-2xl">Options</legend>
         <p className="text-sm text-muted-foreground">
@@ -179,6 +183,7 @@ export function OfferForm({
             );
           })}
       </fieldset>
+      ) : null}
 
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>

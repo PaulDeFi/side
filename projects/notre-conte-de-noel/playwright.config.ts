@@ -65,7 +65,7 @@ export default defineConfig({
           name: "checks",
           use: mobile(390, 844),
           testMatch:
-            /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/,
+            /blocking\.spec\.ts|attribution\.spec\.ts|qa-prod\.spec\.ts|parity\.spec\.ts|qa2\.spec\.ts|qa3\.spec\.ts|qa4\.spec\.ts|qa5\.spec\.ts|home\.spec\.ts/,
         },
         {
           name: "faces-webkit",

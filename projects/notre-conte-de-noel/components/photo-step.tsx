@@ -8,6 +8,7 @@ import {
   applyCharacterPhoto,
   funnelCharacters,
   isChildRecipient,
+  isCoupleLike,
   photoConsentError,
   type Draft,
   type PhotoFace,
@@ -104,7 +105,14 @@ export function PhotoStep({
 
   return (
     <fieldset>
-      <h1 className="font-serif text-[1.85rem] leading-tight sm:text-4xl">Les photos de vos personnages</h1>
+      <h1 className="font-serif text-[1.85rem] leading-tight sm:text-4xl">
+        {isCoupleLike(draft.recipient) ? "Une photo de vous deux" : "Une photo, si vous voulez"}
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {isCoupleLike(draft.recipient)
+          ? "Une seule photo de couple, visages nets. Si un visage manque, vous pourrez en ajouter une deuxième."
+          : "Une photo nette du visage. Si un visage manque, vous pourrez en ajouter une deuxième."}
+      </p>
 
       <ul className="mt-4 grid gap-2 sm:grid-cols-3" data-testid="photo-privacy-pills">
         {PILLS.map((pill) => (
@@ -127,10 +135,10 @@ export function PhotoStep({
         <figure>
           <img
             src="/examples/example-lea-photo.jpg"
-            alt="Exemple : photo de Léa"
+            alt="Exemple : photo de couple"
             className="aspect-[3/4] w-full rounded-2xl object-cover object-center"
           />
-          <figcaption className="mt-2 text-center text-xs text-muted-foreground">Votre photo</figcaption>
+          <figcaption className="mt-2 text-center text-xs text-muted-foreground">Votre photo à deux</figcaption>
         </figure>
         <figure>
           <img
@@ -146,12 +154,12 @@ export function PhotoStep({
         <figure className="rounded-2xl border border-border bg-card p-2" data-testid="photo-tip-good">
           <img src="/examples/example-lea-photo.jpg" alt="" className="aspect-square w-full rounded-xl object-cover object-center" />
           <figcaption className="mt-2 text-center text-xs font-semibold text-primary">Comme ça</figcaption>
-          <p className="text-center text-xs text-muted-foreground">Visage net, de face, assez près.</p>
+          <p className="text-center text-xs text-muted-foreground">Vous deux, visages nets, de face.</p>
         </figure>
         <figure className="rounded-2xl border border-border bg-card p-2" data-testid="photo-tip-bad">
           <img src="/stills/still-snow.jpg" alt="" className="aspect-square w-full rounded-xl object-cover object-[center_80%] opacity-70" />
           <figcaption className="mt-2 text-center text-xs font-semibold">Pas comme ça</figcaption>
-          <p className="text-center text-xs text-muted-foreground">Trop loin, flou, ou tout le groupe.</p>
+          <p className="text-center text-xs text-muted-foreground">Trop loin, flou, un seul visage.</p>
         </figure>
       </div>
 
@@ -184,7 +192,7 @@ export function PhotoStep({
         className="sr-only"
         type="file"
         accept="image/*,.heic,.heif"
-        multiple
+        multiple={faces.length > 0}
         onChange={(e) => void onPick(e.target.files)}
       />
 
@@ -206,7 +214,15 @@ export function PhotoStep({
           input.current?.click();
         }}
       >
-        {busy ? (phase === "heic" ? "Conversion…" : "Lecture des photos…") : faces.length ? "Ajouter des photos" : "Choisir des photos"}
+        {busy
+          ? phase === "heic"
+            ? "Conversion…"
+            : "Lecture de la photo…"
+          : faces.length
+            ? faces.length < 2
+              ? "Ajouter une photo (si un visage manque)"
+              : "Ajouter une photo"
+            : "Choisir la photo"}
       </button>
       {busy && phase === "heic" ? (
         <p className="mt-3 flex items-center gap-2 text-sm text-primary" data-testid="photo-heic-progress">

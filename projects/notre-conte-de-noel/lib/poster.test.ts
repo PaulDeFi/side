@@ -14,7 +14,7 @@ import {
   shouldCallPaidImageApi,
   wrapPosterTitle,
 } from "./poster.ts";
-import { callFal, callGemini } from "./poster-providers.ts";
+import { callFal, callGemini, FAL_IMAGE_MODEL_DEFAULT, GEMINI_IMAGE_MODEL_DEFAULT, POSTER_COST_USD } from "./poster-providers.ts";
 import { aiPosterMax, allowAiPosterHit } from "./rate-limit.ts";
 
 function jpegResponse(buf: Buffer): Response {
@@ -27,6 +27,17 @@ test("titre d'affiche : Prénom et la magie de Noël", () => {
   assert.deepEqual(wrapPosterTitle("Léa et la magie de Noël"), ["Léa et la magie de Noël"]);
   assert.ok(wrapPosterTitle("Jean-Baptiste-Marie et la magie de Noël", 20).length >= 2);
   assert.match(imagePrompt(draft), /Aucun texte/);
+  const couple = {
+    ...EMPTY_DRAFT,
+    recipient: "mari" as const,
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+  };
+  assert.equal(filmPosterTitle(couple), "Paul & Léa et la magie de Noël");
+  assert.match(imagePrompt(couple), /DEUX personnes/);
+  assert.equal(POSTER_COST_USD, 0.15);
+  assert.equal(GEMINI_IMAGE_MODEL_DEFAULT, "gemini-3-pro-image-preview");
+  assert.equal(FAL_IMAGE_MODEL_DEFAULT, "fal-ai/nano-banana-pro/edit");
 });
 
 test("les portraits demandent un rendu 3D Pixar, pas de l'aquarelle", () => {
@@ -34,6 +45,8 @@ test("les portraits demandent un rendu 3D Pixar, pas de l'aquarelle", () => {
   assert.match(prompt, /Pixar/i);
   assert.match(prompt, /3D/);
   assert.match(prompt, /pas d'aquarelle/i);
+  assert.match(prompt, /identité/i);
+  assert.match(prompt, /lunettes/i);
   assert.doesNotMatch(prompt, /style aquarelle/i);
   const poster = imagePrompt(EMPTY_DRAFT);
   assert.match(poster, /Pixar/i);
