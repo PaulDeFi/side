@@ -21,7 +21,7 @@ export async function generateClips(order: Order, seconds: number): Promise<Clip
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      prompt: `Conte de Noël animé, aquarelle, ${seconds} secondes, français, prénoms : ${order.draft.recipientFirstName}`,
+      prompt: `Conte de Noël animé, animation 3D style Pixar, CGI chaleureux, pas d'aquarelle, ${seconds} secondes, français, prénoms : ${order.draft.recipientFirstName}`,
       duration: Math.min(seconds, 45),
     }),
   });

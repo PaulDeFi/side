@@ -1,4 +1,4 @@
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { CLIENT_ERROR } from "./http.ts";
@@ -194,6 +194,39 @@ export function orderIsPaid(order: Pick<Order, "status" | "paidAt">): boolean {
   }
   if (order.status === "refunded") return false;
   return Boolean(order.paidAt) || PAID_STATUSES.includes(order.status);
+}
+
+/** Même e-mail + mêmes prénoms + destinataire dans les 2 minutes → même aperçu. */
+export function previewFingerprint(email: string, draft: Pick<Draft, "recipient" | "recipientFirstName" | "buyerFirstName" | "occasion">): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        email: email.trim().toLowerCase(),
+        recipient: draft.recipient,
+        r: draft.recipientFirstName.trim().toLowerCase(),
+        b: draft.buyerFirstName.trim().toLowerCase(),
+        o: draft.occasion,
+      }),
+    )
+    .digest("hex")
+    .slice(0, 32);
+}
+
+export async function findRecentPreview(email: string, draft: Draft, withinMs = 120_000): Promise<Order | null> {
+  const needle = email.trim().toLowerCase();
+  if (!needle) return null;
+  const key = previewFingerprint(needle, draft);
+  const since = Date.now() - withinMs;
+  const orders = await listOrders();
+  return (
+    orders.find(
+      (order) =>
+        order.status === "preview" &&
+        order.email.trim().toLowerCase() === needle &&
+        Date.parse(order.createdAt) >= since &&
+        previewFingerprint(order.email, order.draft) === key,
+    ) ?? null
+  );
 }
 
 export async function saveOrder(order: Order): Promise<Order> {

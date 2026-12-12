@@ -1,4 +1,4 @@
-import { createOrderInput, saveOrder } from "@/lib/orders";
+import { createOrderInput, findRecentPreview, saveOrder } from "@/lib/orders";
 import { generateStoryPreview } from "@/lib/chapters";
 import { previewEmail, sendMail } from "@/lib/email";
 import { EMPTY_DRAFT, isValidEmail, type Draft } from "@/lib/funnel";
@@ -35,6 +35,15 @@ export const POST = withJson(async (request: Request) => {
   }
   if (draft.hasPhoto && !draft.photoConsent) {
     return Response.json({ error: "Consentement photo manquant." }, { status: 400 });
+  }
+
+  const existing = await findRecentPreview(draft.email, draft);
+  if (existing) {
+    return Response.json({
+      id: existing.id,
+      poster: existing.previewImageUrl ? "ai" : "template",
+      detail: "aperçu déjà créé",
+    });
   }
 
   const previewSvg = buildPosterSvg(draft);

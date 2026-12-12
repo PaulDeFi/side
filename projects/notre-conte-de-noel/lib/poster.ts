@@ -5,6 +5,7 @@ import { storePhoto, readPhoto } from "./photos.ts";
 import { previewCostBudgetUsd } from "./preview.ts";
 import { allowAiPosterHit } from "./rate-limit.ts";
 import { callFal, callGemini, POSTER_COST_USD, type PaidFetch } from "./poster-providers.ts";
+import { renderPosterText } from "./poster-font.ts";
 
 export const POSTER_WIDTH = 768;
 export const POSTER_HEIGHT = 1024;
@@ -64,7 +65,7 @@ export function characterTemplateSvg(name: string, role: PortraitRole): string {
   <rect width="400" height="520" fill="#1C2740"/>
   <circle cx="200" cy="210" r="78" fill="${fill}"/>
   <ellipse cx="200" cy="400" rx="110" ry="90" fill="${fill}" opacity="0.85"/>
-  <text x="200" y="490" text-anchor="middle" fill="#C4A35A" font-size="22" font-family="Georgia, serif">${esc(name)}</text>
+  <text x="200" y="490" text-anchor="middle" fill="#C4A35A" font-size="22" font-family="Onest, ui-sans-serif, sans-serif">${esc(name)}</text>
 </svg>`;
 }
 
@@ -76,8 +77,8 @@ export function imagePrompt(draft: Draft): string {
         ? "petite aventure hivernale"
         : "ton tendre, conte de Noël";
   return [
-    "Affiche verticale de film d'animation de Noël, format 3:4, style conte aquarelle.",
-    "Neige, sapins, lumière dorée, ciel de réveillon. Personnage de papier inspiré de la photo jointe (traits, cheveux, âge approximatif), pas de photoréalisme, aucune marque déposée.",
+    "Affiche verticale de film d'animation de Noël, format 3:4, animation 3D style Pixar, CGI chaleureux, peau subsurface, éclairage cinéma, pas d'aquarelle, pas de 2D plat.",
+    "Neige, sapins, lumière dorée, ciel de réveillon. Personnage 3D inspiré de la photo jointe (traits, cheveux, âge approximatif), pas de photoréalisme, aucune marque déposée.",
     `Ambiance : ${mood}.`,
     "Aucun texte, aucun titre, aucun sous-titre, aucun générique dans l'image.",
   ].join(" ");
@@ -114,14 +115,7 @@ export async function mockSceneBuffer(): Promise<Buffer> {
 
 export async function overlayPoster(scene: Buffer, title: string): Promise<Buffer> {
   const lines = wrapPosterTitle(title);
-  const startY = POSTER_HEIGHT - 150 - (lines.length - 1) * 50;
-  const texts = lines
-    .map(
-      (line, i) =>
-        `<text x="${POSTER_WIDTH / 2}" y="${startY + i * 50}" text-anchor="middle" fill="#F6EBD8" font-size="40" font-family="Georgia, 'Liberation Serif', serif">${esc(line)}</text>`,
-    )
-    .join("");
-  const svg = Buffer.from(
+  const fade = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${POSTER_WIDTH}" height="${POSTER_HEIGHT}">
       <defs>
         <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
@@ -131,15 +125,34 @@ export async function overlayPoster(scene: Buffer, title: string): Promise<Buffe
         </linearGradient>
       </defs>
       <rect x="0" y="${POSTER_HEIGHT - 240}" width="${POSTER_WIDTH}" height="240" fill="url(#fade)"/>
-      ${texts}
-      <text x="${POSTER_WIDTH / 2}" y="${POSTER_HEIGHT - 40}" text-anchor="middle" fill="#C4A35A" font-size="18" font-family="Georgia, 'Liberation Serif', serif">Notre Conte de Noël</text>
-      <text x="${POSTER_WIDTH - 24}" y="42" text-anchor="end" fill="#F6EBD8" fill-opacity="0.62" font-size="22" font-family="Georgia, 'Liberation Serif', serif">Aperçu</text>
     </svg>`,
   );
+  const layers: { input: Buffer; top: number; left: number }[] = [{ input: fade, top: 0, left: 0 }];
+  const startY = POSTER_HEIGHT - 150 - (lines.length - 1) * 52;
+  for (const [i, line] of lines.entries()) {
+    const text = await renderPosterText(line, 400, "#F6EBD8");
+    layers.push({
+      input: text.buffer,
+      top: Math.max(0, Math.round(startY + i * 52 - text.height)),
+      left: Math.max(0, Math.round((POSTER_WIDTH - text.width) / 2)),
+    });
+  }
+  const brand = await renderPosterText("Notre Conte de Noël", 160, "#C4A35A");
+  layers.push({
+    input: brand.buffer,
+    top: Math.max(0, POSTER_HEIGHT - 24 - brand.height),
+    left: Math.max(0, Math.round((POSTER_WIDTH - brand.width) / 2)),
+  });
+  const mark = await renderPosterText("Aperçu", 180, "#F6EBD8", 0.62);
+  layers.push({
+    input: mark.buffer,
+    top: 18,
+    left: Math.max(0, POSTER_WIDTH - 24 - mark.width),
+  });
   return sharp(scene)
     .rotate()
     .resize(POSTER_WIDTH, POSTER_HEIGHT, { fit: "cover" })
-    .composite([{ input: svg, top: 0, left: 0 }])
+    .composite(layers)
     .jpeg({ quality: 86 })
     .toBuffer();
 }

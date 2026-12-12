@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { existsSync } from "node:fs";
 import sharp from "sharp";
 import { EMPTY_DRAFT } from "./funnel.ts";
+import { POSTER_FONT_PATH, posterFontLoaded, renderPosterText } from "./poster-font.ts";
 import {
   composePreviewPoster,
   filmPosterTitle,
@@ -33,6 +35,20 @@ test("les portraits demandent un rendu 3D Pixar, pas de l'aquarelle", () => {
   assert.match(prompt, /3D/);
   assert.match(prompt, /pas d'aquarelle/i);
   assert.doesNotMatch(prompt, /style aquarelle/i);
+  const poster = imagePrompt(EMPTY_DRAFT);
+  assert.match(poster, /Pixar/i);
+  assert.match(poster, /3D/);
+  assert.doesNotMatch(poster, /style conte aquarelle/i);
+});
+
+test("la police Onest est embarquée et sharp la charge", async () => {
+  assert.equal(existsSync(POSTER_FONT_PATH), true);
+  assert.equal(posterFontLoaded(), true);
+  const lea = await renderPosterText("Léa", 200, "#F6EBD8");
+  const brand = await renderPosterText("Notre Conte de Noël", 200, "#C4A35A");
+  assert.ok(lea.width > 20, `Léa trop étroit (${lea.width}) : tofu ?`);
+  assert.ok(brand.width > lea.width * 2, "la marque doit être plus large que Léa");
+  assert.ok(lea.height > 12);
 });
 
 test("overlay : JPEG 3:4 et pas d'appel réseau", async () => {
