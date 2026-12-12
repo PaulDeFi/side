@@ -47,6 +47,10 @@ export type Scenario = {
   phoneticNames: string[];
   /** Graphie phonétique française par prénom (ex. { "Maëlys": "Maé-lisse" }), appliquée avant la synthèse vocale. */
   phoneticAliases?: Record<string, string>;
+  /** Détails anodins ajoutés par le modèle, jamais des souvenirs « sérieux ». */
+  inventedDetails?: string[];
+  /** Carte finale à l'écran : « Pour X. Avec amour, Y. Joyeux Noël ». */
+  endCard?: string;
   generatedAt: string;
   model: string;
 };

@@ -7,6 +7,12 @@ import { elevenLabsUsdPer1k } from "./costs.ts";
 import { allowPaidPipeline } from "./providers.ts";
 
 export const DEFAULT_ELEVENLABS_MODEL = "eleven_v3";
+/** Tristan Grech – Storyteller. Surcharge : ELEVENLABS_VOICE_ID. */
+export const DEFAULT_ELEVENLABS_VOICE_ID = "hv6gVog5LgtIUX88Nmq8";
+/** v3 : 0 = Creative. Surcharge : ELEVENLABS_STABILITY. */
+export const DEFAULT_ELEVENLABS_STABILITY = 0;
+/** Surcharge : ELEVENLABS_SIMILARITY. */
+export const DEFAULT_ELEVENLABS_SIMILARITY = 0.75;
 export const ELEVENLABS_LANGUAGE = "fr";
 
 export type VoiceSlot = "hook" | "names" | "personal" | "humour" | "peak" | "ending" | "other";
@@ -32,10 +38,11 @@ function envNumber(name: string, env: NodeJS.ProcessEnv): number | undefined {
 export function voiceConfig(env: NodeJS.ProcessEnv = process.env): VoiceConfig {
   return {
     model: env.ELEVENLABS_MODEL || DEFAULT_ELEVENLABS_MODEL,
-    voiceId: env.ELEVENLABS_VOICE_ID?.trim() || undefined,
+    voiceId: env.ELEVENLABS_VOICE_ID?.trim() || DEFAULT_ELEVENLABS_VOICE_ID,
     language: ELEVENLABS_LANGUAGE,
-    stability: envNumber("ELEVENLABS_STABILITY", env),
-    similarityBoost: envNumber("ELEVENLABS_SIMILARITY", env) ?? envNumber("ELEVENLABS_SIMILARITY_BOOST", env),
+    stability: envNumber("ELEVENLABS_STABILITY", env) ?? DEFAULT_ELEVENLABS_STABILITY,
+    similarityBoost:
+      envNumber("ELEVENLABS_SIMILARITY", env) ?? envNumber("ELEVENLABS_SIMILARITY_BOOST", env) ?? DEFAULT_ELEVENLABS_SIMILARITY,
     style: envNumber("ELEVENLABS_STYLE", env),
     speed: envNumber("ELEVENLABS_SPEED", env),
   };
@@ -181,8 +188,17 @@ export function shotTtsPlan(order: Order, base: VoiceConfig = voiceConfig()): Sh
     const planType = chapter.planType && PLAN_VOICE[chapter.planType] ? chapter.planType : SLOT_PLAN[slot];
     const plain = chapter.narration.trim();
     const spoken = applyPhoneticAliases(plain, aliases);
+    const hasInlineTag = /\[[^\]]+\]/.test(plain);
     const explicitTag = chapter.voiceTag || chapter.planType ? safeVoiceTag(chapter.voiceTag, PLAN_VOICE[planType].tag) : undefined;
-    const text = !plain ? "" : tagged ? (explicitTag ? explicitTag + " " + spoken : tagNarration(spoken, slot, order.draft.mood)) : spoken;
+    const text = !plain
+      ? ""
+      : tagged
+        ? hasInlineTag
+          ? spoken
+          : explicitTag
+            ? explicitTag + " " + spoken
+            : tagNarration(spoken, slot, order.draft.mood)
+        : spoken;
     return { index, slot, planType, plain, text, durationS: chapter.durationS };
   });
   return items
