@@ -29,6 +29,7 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
       PREVIEW_IMAGE_PROVIDER: mock
       PREVIEW_AI_MAX_PER_IP: "50"
+      LIBGL_ALWAYS_SOFTWARE: "1"
     steps:
       - uses: actions/checkout@v4
 

@@ -44,4 +44,6 @@ test("MediaPipe est auto-hébergé, sans CDN", () => {
   assert.doesNotMatch(csp, /jsdelivr/);
   assert.match(csp, /wasm-unsafe-eval/);
   assert.match(csp, /worker-src 'self' blob:/);
+  const loader = readFileSync(new URL("./faces-mediapipe.ts", import.meta.url), "utf8");
+  assert.match(loader, /delegate:\s*"CPU"/);
 });

@@ -74,7 +74,17 @@ export default defineConfig({
         },
         {
           name: "faces-firefox",
-          use: { browserName: "firefox", viewport: { width: 1280, height: 800 } },
+          use: {
+            browserName: "firefox",
+            viewport: { width: 1280, height: 800 },
+            launchOptions: {
+              firefoxUserPrefs: {
+                "webgl.disabled": false,
+                "webgl.force-enabled": true,
+                "webgl.enable-webgl2": true,
+              },
+            },
+          },
           testMatch: /faces\.spec\.ts/,
         },
       ],

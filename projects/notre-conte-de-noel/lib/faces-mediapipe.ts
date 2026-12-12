@@ -1,4 +1,4 @@
-/** Chargé seulement à l'étape photo. WASM, JS et modèle auto-hébergés. */
+/** Chargé seulement à l'étape photo. WASM, JS et modèle auto-hébergés. Délégué CPU : Firefox CI n'a pas WebGL2. */
 
 export const MEDIAPIPE_WASM_ROOT = "/mediapipe/wasm";
 const MODEL_SRC = "/mediapipe/blaze_face_short_range.tflite";
@@ -28,7 +28,7 @@ async function loadDetector(): Promise<MpDetector | null> {
   const vision = await import("@mediapipe/tasks-vision");
   const fileset = await vision.FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_ROOT);
   return vision.FaceDetector.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: MODEL_SRC },
+    baseOptions: { modelAssetPath: MODEL_SRC, delegate: "CPU" },
     runningMode: "IMAGE",
     minDetectionConfidence: 0.5,
   });
