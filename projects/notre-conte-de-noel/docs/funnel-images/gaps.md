@@ -1,9 +1,32 @@
 # Options du code sans image dédiée
 
 Source : `funnelOptionManifest()` vs fichiers dans `public/funnel/`.
-Repli affiché : `/funnel/shared/surprise.webp`, puis l'initiale si ce fichier manque.
+Repli affiché : `/funnel/shared/autre.webp` si l'option est `autre`, sinon `/funnel/shared/surprise.webp`, puis l'initiale si ce fichier manque.
 
-Non illustré volontairement dans le plan (saisie / chips texte) : apparence cheveux/yeux/détail, races et pelages, « Autre ».
+Lot 2 (vignettes des sous-étapes) : lieu-detail, histoire-detail, present-detail, rire-detail, univers, et `shared/autre.webp`. Ces étapes n'ont plus de trou côté fichier de base.
+
+Non illustré volontairement dans le plan (saisie / chips texte) : apparence cheveux/yeux/détail, races et pelages, « Personne d'autre ».
+
+## Variantes `--<contexte>` à produire
+
+Quatre options n'existent qu'en dessin couple adulte, mais elles s'affichent aussi pour un enfant, des parents ou des grands-parents. Le code cherche `/funnel/<étape>/<option>--<contexte>.webp` (destinataire puis groupe : `enfant`, `parent`, `grands-parents`) puis retombe sur le fichier de base.
+
+Fichiers encore absents (12) :
+
+- `histoire-detail/son-rire--enfant.webp`
+- `histoire-detail/son-rire--parent.webp`
+- `histoire-detail/son-rire--grands-parents.webp`
+- `histoire-detail/son-regard--enfant.webp`
+- `histoire-detail/son-regard--parent.webp`
+- `histoire-detail/son-regard--grands-parents.webp`
+- `histoire-detail/imprevu--enfant.webp`
+- `histoire-detail/imprevu--parent.webp`
+- `histoire-detail/imprevu--grands-parents.webp`
+- `present-detail/soirees-jeux--enfant.webp`
+- `present-detail/soirees-jeux--parent.webp`
+- `present-detail/soirees-jeux--grands-parents.webp`
+
+On peut aussi poser un fichier au destinataire exact (`--enfants`, `--maman`, `--papa`, `--petit-enfant`, `--grands-parents`) : il est pris en premier s'il existe.
 
 ## apparence-1 / apparence-2 (22 chacune)
 
@@ -12,27 +35,3 @@ blonds, bruns, chatains, roux, gris, blancs, noirs, boucles, raides, courts, lon
 ## autres (19)
 
 personne-dautre, labrador, golden, berger, caniche, bouledogue, europeen, siamois, roux, persan, je-ne-sais-plus, noir, blanc, brun, gris, tachete, tricolore, long-poil, poil-ras
-
-## lieu-detail (47)
-
-meme-equipe, premier-jour, services-differents, soiree-entreprise, au-bar, sur-la-piste, par-un-ami, des-cette-soiree, un-message, un-ami-commun, un-groupe, un-profil, dans-le-train, a-lhotel, dans-une-gare, une-randonnee, au-cafe-du-coin, au-marche, dans-la-rue, chez-des-voisins, en-classe, dans-la-cour, un-projet, autre, la-cuisine, la-chambre, sous-le-sapin, le-salon, la-classe, la-cour, le-portail, la-cantine, le-jardin, la-table-du-24, le-fauteuil, le-bac-a-sable, le-sapin, la-cabane, la-pelouse, le-marche-du-24, a-table, le-potager, le-banc, le-cerisier, le-stand-de-fruits, la-rotisserie, le-sapin-de-la-place
-
-## histoire-detail (10)
-
-on-se-croisait, coup-de-pouce, chemins-recroises, message-egare, son-rire, son-regard, imprevu, autre, le-doudou, les-lumieres
-
-## present-detail (12)
-
-soirees-jeux, vieilles-histoires, nos-blagues, enfants-animaux, cafe-du-matin, promenade-dimanche, cuisiner-ensemble, autre, les-pyjamas, le-doudou, le-gouter, lhistoire-du-soir
-
-## rire-detail (12)
-
-nous-deux, les-enfants, grands-parents, toute-la-famille, des-amis, notre-animal, invites-reveillon, autre, plat-brule, verre-renverse, en-retard, cadeau-rate
-
-## univers (4, étape sautée hors enfant)
-
-foret, maison-magique, animaux, neige
-
-## Autre (1 par étape qui l'ouvre)
-
-essentiel, histoire, lieu, present, rire
