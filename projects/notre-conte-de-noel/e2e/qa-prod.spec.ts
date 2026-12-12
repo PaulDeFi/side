@@ -114,7 +114,7 @@ test("prod : /api/preview à l'étape e-mail ne doit pas renvoyer d'erreur", asy
   await page.getByTestId("chip-Mon mari").click();
   await page.goto("/questions/email");
   await page.getByTestId("input-email").fill("paul@instatech.fr");
-  await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");
+  await expect(page.getByTestId("input-email-confirm")).toHaveValue("paul@instatech.fr");
   await page.getByTestId("consent-preview-email").check();
   const failed: number[] = [];
   page.on("response", (res) => {

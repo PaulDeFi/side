@@ -81,7 +81,7 @@ test("aperçu, e-mail, offre et calendrier", async ({ page }) => {
   await expect(page.getByTestId("step-email")).toBeVisible();
   await expect(page.getByTestId("consent-reminders")).not.toBeChecked();
   await page.getByTestId("input-email").fill("paul@instatech.fr");
-  await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");
+  await expect(page.getByTestId("input-email-confirm")).toHaveValue("paul@instatech.fr");
   await page.getByTestId("consent-preview-email").check();
   const previewFailed: string[] = [];
   page.on("response", (res) => {

@@ -85,7 +85,7 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("step-email")).toBeVisible();
   await page.getByTestId("input-email").fill("paul@instatech.fr");
-  await page.getByTestId("input-email-confirm").fill("paul@instatech.fr");
+  await expect(page.getByTestId("input-email-confirm")).toHaveValue("paul@instatech.fr");
   await page.getByTestId("consent-preview-email").check();
   await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("page-apercu")).toBeVisible();
