@@ -122,7 +122,7 @@ test("P2 : désinscription GET ne mute pas, QR sans jeton client, headers, iPhon
 
   await page.goto(`/apercu?id=commande-absente`);
   await expect(page.getByTestId("order-missing")).toBeVisible();
-  await expect(page.getByText(/n'est pas accessible depuis cet écran/)).toBeVisible();
+  await expect(page.getByText(/n'existe plus|lien a expiré/)).toBeVisible();
 
   const home = await page.goto("/");
   const headers = home?.headers() ?? {};

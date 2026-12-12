@@ -1,3 +1,5 @@
+import { nbspFr } from "./nbsp.ts";
+
 export const RECIPIENT_CHOICES = [
   "mari",
   "femme",
@@ -86,21 +88,87 @@ export const HAIR_CHIPS = [
 
 export const EYES_CHIPS = ["Marron", "Verts", "Bleus", "Noisette", "Gris"];
 
-export const EXTRA_TRAIT_CHIPS = ["Lunettes", "Barbe", "Moustache", "Freckles", "Grande silhouette", "Petite silhouette"];
-
-export const PET_KIND_CHIPS = ["Chien", "Chat", "Lapin", "Cheval", "Oiseau", "Autre"];
-
-export const PET_BREED_CHIPS = [
-  "Labrador",
-  "Golden",
-  "Berger",
-  "Caniche",
-  "Bouledogue",
-  "Européen",
-  "Siamois",
-  "Roux",
-  "Je ne sais plus",
+export const EXTRA_TRAIT_CHIPS = [
+  "Lunettes",
+  "Barbe",
+  "Moustache",
+  "Taches de rousseur",
+  "Grande silhouette",
+  "Petite silhouette",
 ];
+
+export const PET_KIND_CHIPS = ["Personne d'autre", "Chien", "Chat", "Lapin", "Cheval", "Oiseau", "Autre"];
+
+export const DOG_BREED_CHIPS = ["Labrador", "Golden", "Berger", "Caniche", "Bouledogue", "Je ne sais plus"];
+export const CAT_BREED_CHIPS = ["Européen", "Siamois", "Roux", "Persan", "Je ne sais plus"];
+export const PET_BREED_CHIPS = [...DOG_BREED_CHIPS.filter((b) => b !== "Je ne sais plus"), ...CAT_BREED_CHIPS];
+
+export const RIRE_WHO_CHIPS = [
+  "Nous deux",
+  "Les enfants",
+  "Les grands-parents",
+  "Toute la famille",
+  "Des amis",
+  "Notre animal",
+  "Les invités du réveillon",
+];
+
+export const RIRE_WHAT_CHIPS = [
+  "Un plat brûlé",
+  "Un verre renversé",
+  "En retard ou au mauvais endroit",
+  "Un cadeau raté",
+];
+
+export const LIEU_DETAIL_WORK = [
+  "Dans la même équipe",
+  "Dès le premier jour",
+  "Dans des services différents",
+  "À une soirée d'entreprise",
+];
+
+export const HISTOIRE_DETAIL_CHIPS = [
+  "On se croisait sans arrêt",
+  "Un coup de pouce du destin",
+  "Nos chemins se sont recroisés",
+  "Un message égaré",
+  "Son rire",
+  "Son regard",
+  "Un imprévu",
+];
+
+export const PRESENT_DETAIL_CHIPS = [
+  "Soirées jeux",
+  "Nos vieilles histoires",
+  "Nos blagues à nous",
+  "Les enfants ou les animaux",
+  "Le café du matin",
+  "La promenade du dimanche",
+  "Cuisiner ensemble",
+];
+
+export function splitChips(value: string): string[] {
+  return value
+    .split(" · ")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export function toggleChip(value: string, label: string): string {
+  const items = splitChips(value);
+  const next = items.includes(label) ? items.filter((item) => item !== label) : [...items, label];
+  return next.join(" · ");
+}
+
+export function petBreedsFor(kind: string): string[] {
+  if (kind === "Chien") return DOG_BREED_CHIPS;
+  if (kind === "Chat") return CAT_BREED_CHIPS;
+  return PET_BREED_CHIPS;
+}
+
+export function noOtherCast(kind: string): boolean {
+  return kind === "Personne d'autre";
+}
 
 export const PET_COAT_CHIPS = ["Noir", "Blanc", "Brun", "Roux", "Gris", "Tacheté", "Tricolore", "Long poil", "Poil ras"];
 
@@ -156,6 +224,7 @@ export type Draft = {
   originStory: string;
   originDetail: string;
   funnyMemory: string;
+  funnyWho: string;
   funnyDetail: string;
   present: string;
   presentDetail: string;
@@ -209,6 +278,7 @@ export const EMPTY_DRAFT: Draft = {
   originStory: "",
   originDetail: "",
   funnyMemory: "",
+  funnyWho: "",
   funnyDetail: "",
   present: "",
   presentDetail: "",
@@ -379,30 +449,23 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
 }
 
 /**
- * Dénominateur fixe : une photo ne fait plus passer de 24 à 22.
- * Les sauts d'apparence restent des sauts de numérateur, pas du total.
+ * Dénominateur fixe (toutes les étapes hors figures).
+ * Le numérateur suit les étapes visibles, sans saut.
  */
 export function progressPool(draft: Draft): FunnelStep[] {
-  return visibleSteps({
-    ...draft,
-    hasPhoto: false,
-    skipAppearance: false,
-    place: draft.place || "_",
-    originStory: draft.originStory || "_",
-  });
+  return stepPool(draft).filter((step) => step !== "figures");
 }
 
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
   const pool = progressPool(draft);
+  const shown = visibleSteps(draft);
   const total = Math.max(1, pool.length);
-  const idx = pool.indexOf(current);
-  if (idx < 0) {
-    const all = stepPool(draft);
-    const at = all.indexOf(current);
-    const before = all.slice(0, Math.max(0, at)).filter((s) => pool.includes(s)).length;
-    return { current: Math.min(total, before + 1), total };
-  }
-  return { current: idx + 1, total };
+  const idx = shown.indexOf(current);
+  if (idx >= 0) return { current: idx + 1, total };
+  const all = stepPool(draft);
+  const at = all.indexOf(current);
+  const before = all.slice(0, Math.max(0, at)).filter((s) => shown.includes(s)).length;
+  return { current: Math.min(total, before + 1), total };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -437,19 +500,20 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "lieu":
       return need(draft.place, "Un lieu, même vague, suffit.");
     case "lieu-detail":
-      return need(draft.placeDetail, "Précisez en quelques mots, ou tapez « je ne sais plus ».");
+      return need(draft.placeDetail, "Choisissez un lieu, ou « Autre ».");
     case "histoire":
       return need(draft.originStory, "Racontez au moins une phrase.");
     case "histoire-detail":
-      return need(draft.originDetail, "Un détail de plus, ou « surprise ».");
+      return need(draft.originDetail, "Choisissez un détail, ou « Autre ».");
     case "rire":
       return need(draft.funnyMemory, "Un souvenir suffit, même tout petit.");
     case "rire-detail":
-      return need(draft.funnyDetail, "Qui, quoi, ou « je ne sais plus ».");
+      if (!draft.funnyWho.trim()) return "Choisissez qui était là.";
+      return need(draft.funnyDetail, "Choisissez ce qui s'est passé, ou « Autre ».");
     case "present":
       return need(draft.present, "Une phrase sur aujourd'hui.");
     case "present-detail":
-      return need(draft.presentDetail, "Un geste, un objet, une habitude.");
+      return need(draft.presentDetail, "Choisissez un geste, ou « Autre ».");
     case "sentiment":
       return need(draft.feeling, "Choisissez ce qui doit rester à la fin.");
     case "photo":
@@ -528,9 +592,13 @@ export const CONSENT_STORAGE_KEY = "ncdn-consent";
 const DEFAULT_CHIPS: Partial<Record<FunnelStep, string[]>> = {
   duree: ["Moins d'un an", "1 à 5 ans", "5 à 15 ans", "15 à 30 ans", "Plus de 30 ans"],
   lieu: ["Au travail", "En soirée", "En ligne", "En voyage", "Dans le quartier", "À l'école"],
+  "lieu-detail": LIEU_DETAIL_WORK,
   histoire: ["Un regard", "Une aide inattendue", "Un malentendu", "Une fête"],
+  "histoire-detail": HISTOIRE_DETAIL_CHIPS,
   rire: ["Quelqu'un de trop nerveux", "Un cadeau raté", "Un voyage de travers", "Une recette"],
+  "rire-detail": RIRE_WHO_CHIPS,
   present: ["On se soutient", "On se taquine", "On construit", "On se retrouve"],
+  "present-detail": PRESENT_DETAIL_CHIPS,
   sentiment: ["Aimé(e)", "Fier / fière", "Ému(e)", "En sécurité"],
   essentiel: ["Un lieu", "Un objet", "Un animal", "Une phrase", "Surprise"],
   univers: ["Forêt", "Maison magique", "Étoiles", "Animaux", "Neige", "Surprise"],
@@ -572,10 +640,59 @@ const TONE_CHIPS: Record<FunnelTone, Partial<Record<FunnelStep, string[]>>> = {
   autre: {},
 };
 
-export function chipsFor(step: FunnelStep, recipient: RecipientId | null): string[] {
+export function chipsForLieuDetail(place: string, recipient: RecipientId | null): string[] {
+  const p = place.toLowerCase();
+  if (isChildRecipient(recipient)) {
+    if (p.includes("école")) return ["La classe", "La cour", "Le portail", "La cantine"];
+    if (p.includes("grand")) return ["Le jardin", "La table du 24", "Le fauteuil", "La cuisine"];
+    if (p.includes("jardin")) return ["Le bac à sable", "Le sapin", "La cabane", "La pelouse"];
+    return ["La cuisine", "La chambre", "Sous le sapin", "Le salon"];
+  }
+  if (funnelTone(recipient) === "grands-parents") {
+    if (p.includes("jardin")) return ["Le potager", "Le banc", "Le cerisier", "La cabane"];
+    if (p.includes("marché")) return ["Le stand de fruits", "La rôtisserie", "Le banc", "Le sapin de la place"];
+    return ["Le fauteuil", "Le jardin", "La table du 24", "La cuisine"];
+  }
+  if (p.includes("soirée")) return ["Au bar", "Sur la piste", "Par un ami", "Dès cette soirée"];
+  if (p.includes("ligne")) return ["Un message", "Un ami commun", "Un groupe", "Un profil"];
+  if (p.includes("voyage") || p.includes("train")) return ["Dans le train", "À l'hôtel", "Dans une gare", "Une randonnée"];
+  if (p.includes("quartier")) return ["Au café du coin", "Au marché", "Dans la rue", "Chez des voisins"];
+  if (p.includes("école")) return ["En classe", "Dans la cour", "Un projet", "Un ami commun"];
+  if (p.includes("maison") || p.includes("cuisine")) return ["La cuisine", "Le salon", "Le marché du 24", "À table"];
+  return LIEU_DETAIL_WORK;
+}
+
+export function chipsFor(step: FunnelStep, recipient: RecipientId | null, ctx: { place?: string } = {}): string[] {
+  if (step === "lieu-detail") return chipsForLieuDetail(ctx.place || "", recipient);
+  if (step === "histoire-detail") {
+    if (isChildRecipient(recipient)) {
+      return ["Son rire", "Son regard", "Le doudou", "Les lumières", "Un imprévu"];
+    }
+    return HISTOIRE_DETAIL_CHIPS;
+  }
+  if (step === "rire-detail") return RIRE_WHO_CHIPS;
+  if (step === "present-detail") {
+    if (isChildRecipient(recipient)) {
+      return ["Les pyjamas", "Le doudou", "Le goûter", "L'histoire du soir", "Soirées jeux"];
+    }
+    return PRESENT_DETAIL_CHIPS;
+  }
   const tone = funnelTone(recipient);
   return TONE_CHIPS[tone][step] ?? DEFAULT_CHIPS[step] ?? [];
 }
+
+/** Étapes où « Autre » ouvre un petit champ optionnel. */
+export const STEPS_WITH_AUTRE = new Set<FunnelStep>([
+  "lieu",
+  "lieu-detail",
+  "histoire",
+  "histoire-detail",
+  "rire",
+  "rire-detail",
+  "present",
+  "present-detail",
+  "essentiel",
+]);
 
 export function moodsFor(recipient: RecipientId | null): MoodId[] {
   if (isChildRecipient(recipient)) return [...MOODS];
@@ -634,7 +751,7 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       enfant: "Voici le personnage",
     },
   };
-  return (
+  const text =
     byTone[step]?.[tone] ||
     byTone[step]?.couple ||
     {
@@ -648,9 +765,9 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       histoire: "Comment ça commence ?",
       "histoire-detail": "Qu'est-ce qui vous a frappé ?",
       rire: "De quoi riez-vous encore ?",
-      "rire-detail": "Qui était dans la scène ?",
+      "rire-detail": "Qui était là ?",
       present: "Qu'est-ce qui vous définit aujourd'hui ?",
-      "present-detail": "Un geste, une habitude",
+      "present-detail": "Quel geste ou quelle habitude vous ressemble ?",
       sentiment: "Que doit-on ressentir à la fin ?",
       photo: "Une photo, si vous voulez",
       "prenom-destinataire": "Le prénom à l'écran",
@@ -666,6 +783,6 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       portraits: "Voici vos personnages",
       email: "Votre e-mail",
     }[step] ||
-    ""
-  );
+    "";
+  return nbspFr(text);
 }

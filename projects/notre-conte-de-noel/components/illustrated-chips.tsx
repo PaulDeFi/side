@@ -1,0 +1,121 @@
+"use client";
+
+import { useState } from "react";
+import { chipId, chipImageSrc } from "@/lib/chip-id";
+import { splitChips } from "@/lib/funnel";
+
+const IDLE =
+  "min-h-11 overflow-hidden rounded-[24px] border border-border bg-card p-2 text-left active:scale-[0.99]";
+const ON =
+  "min-h-11 overflow-hidden rounded-[24px] border-2 border-primary bg-card p-2 text-left text-foreground";
+
+function customTestId(step: string): string {
+  if (step === "lieu-detail") return "input-lieu-detail";
+  if (step === "histoire-detail") return "input-histoire-detail";
+  if (step === "rire-detail") return "input-rire-detail";
+  if (step === "rire-what") return "input-rire-what";
+  if (step === "present-detail") return "input-present-detail";
+  if (step === "essentiel") return "input-essentiel";
+  return "input-custom";
+}
+
+export function IllustratedChips({
+  step,
+  options,
+  value,
+  onPick,
+  autre = false,
+  onAutre,
+  multiple = false,
+  plus = false,
+  imageStep,
+}: {
+  step: string;
+  options: string[];
+  value: string;
+  onPick: (label: string) => void;
+  autre?: boolean;
+  onAutre?: (text: string) => void;
+  multiple?: boolean;
+  plus?: boolean;
+  imageStep?: string;
+}) {
+  const [broken, setBroken] = useState<Record<string, true>>({});
+  const selected = multiple ? splitChips(value) : value ? [value] : [];
+  const known = new Set(options);
+  const custom = selected.find((item) => item !== "Autre" && !known.has(item));
+  const autreSelected = Boolean(autre && (selected.includes("Autre") || custom));
+  const labels = autre ? [...options, "Autre"] : options;
+
+  function chosen(label: string): boolean {
+    if (label === "Autre") return autreSelected;
+    return selected.includes(label);
+  }
+
+  function pick(label: string) {
+    if (label === "Autre") {
+      onAutre?.(autreSelected ? "" : custom || "Autre");
+      return;
+    }
+    onPick(label);
+  }
+
+  return (
+    <>
+      <div className="mt-6 grid grid-cols-2 gap-3" data-testid={`chips-${step}`}>
+        {labels.map((label) => {
+          const id = chipId(label);
+          const src = chipImageSrc(imageStep || step, id);
+          return (
+            <button
+              key={`${id}-${label}`}
+              type="button"
+              data-testid={`chip-${label}`}
+              data-option={id}
+              className={chosen(label) ? ON : IDLE}
+              onClick={() => pick(label)}
+            >
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-muted">
+                {!broken[src] ? (
+                  <img
+                    src={src}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    data-testid={`chip-img-${id}`}
+                    onError={() => setBroken((prev) => ({ ...prev, [src]: true }))}
+                  />
+                ) : (
+                  <span
+                    data-testid={`chip-fallback-${id}`}
+                    className="flex h-full w-full items-end justify-start p-3 font-serif text-3xl text-primary/40"
+                    aria-hidden
+                  >
+                    {label.slice(0, 1)}
+                  </span>
+                )}
+                {plus ? (
+                  <span
+                    className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-primary text-lg font-extrabold text-primary-foreground"
+                    aria-hidden
+                  >
+                    +
+                  </span>
+                ) : null}
+              </span>
+              <span className="mt-2 block px-0.5 text-left text-sm font-medium leading-snug">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      {autre && autreSelected ? (
+        <input
+          data-testid={customTestId(step)}
+          className="mt-4 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+          value={custom || ""}
+          placeholder="En quelques mots, si vous voulez"
+          onChange={(e) => onAutre?.(e.target.value.trim() ? e.target.value : "Autre")}
+        />
+      ) : null}
+    </>
+  );
+}

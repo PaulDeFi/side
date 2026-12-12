@@ -33,6 +33,7 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   await page.goto("/creer");
   await dismissCookies(page);
   await expect(page.getByTestId("funnel-chrome")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByTestId("step-progress")).toBeVisible();
   await expect(page.locator("header")).toHaveCount(0);
   await expect(page.getByText("Commandez avant le 21 décembre, 23 h 59. Livraison avant midi le 24.")).toHaveCount(0);
@@ -55,6 +56,23 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   const afterPhoto = await page.getByTestId("step-progress").innerText();
   const totalAfter = Number(afterPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   expect(totalAfter).toBe(totalPhoto);
+  const nPhoto = Number(atPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
+  const nAfter = Number(afterPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
+  expect(nAfter).toBe(nPhoto + 1);
+
+  await page.goto("/questions/rire-detail");
+  await expect(page.getByTestId("chips-rire-who")).toBeVisible();
+  await expect(page.getByTestId("chips-rire-detail")).toBeVisible();
+  await expect(page.locator("textarea")).toHaveCount(0);
+  await page.getByTestId("chip-Nous deux").click();
+  await expect(page.getByTestId("chip-Autre")).toBeVisible();
+  await page.getByTestId("chip-Autre").click();
+  await expect(page.getByTestId("input-rire-detail")).toBeVisible();
+  await page.getByTestId("input-rire-detail").fill("Le voisin trop pressé");
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-present")).toBeVisible();
+  await page.getByTestId("funnel-back").click();
+  await expect(page.getByTestId("input-rire-detail")).toHaveValue("Le voisin trop pressé");
 
   await page.goto("/questions/chanson");
   await expect(page.getByTestId("upsell-song-yes")).toBeVisible();
@@ -63,9 +81,12 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   await expect(page.getByTestId("upsell-song-no")).toHaveText("Non merci");
 
   await page.goto("/questions/email");
-  await expect(page.getByRole("heading", { name: "Votre e-mail" }).or(page.getByText("Votre e-mail", { exact: true }))).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Votre e-mail" })).toBeVisible();
   await expect(page.getByTestId("input-email")).toBeVisible();
   await expect(page.getByTestId("input-email-confirm")).toHaveAttribute("type", "hidden");
+  const mailBox = await page.getByTestId("consent-preview-email").evaluate((el) => el.getBoundingClientRect());
+  expect(mailBox.height).toBeGreaterThanOrEqual(44);
+  expect(mailBox.width).toBeGreaterThanOrEqual(44);
 });
 
 test("portraits : cadre plein et barre par personnage", async ({ page }) => {
@@ -106,6 +127,13 @@ test("/offre : cartes, logos de paiement, garantie", async ({ page, request }) =
   await expect(page.getByTestId("offer-guarantee")).toHaveText("Aperçu gratuit · Satisfait ou on refait le film");
   await expect(page.getByTestId("payment-marks")).toBeVisible();
   await expect(page.getByTestId("payment-marks")).toHaveAttribute("aria-label", /Visa/);
+  const logoH = await page.getByTestId("payment-marks").locator("svg").first().evaluate((el) => el.getBoundingClientRect().height);
+  expect(logoH).toBeGreaterThanOrEqual(40);
+  await expect(page.getByTestId("offer-payment-note")).toBeVisible();
+  const noteSize = await page.getByTestId("offer-payment-note").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(noteSize).toBeGreaterThanOrEqual(16);
+  await expect(page.getByTestId("offer-calendar")).toHaveCount(1);
+  await expect(page.getByText("Commandez avant le 21 décembre, 23 h 59")).toHaveCount(1);
   const nativeRadios = page.locator('input[type="radio"]:not(.sr-only)');
   await expect(nativeRadios).toHaveCount(0);
   await page.getByTestId("duration-180").evaluate((el) => (el as HTMLInputElement).click());

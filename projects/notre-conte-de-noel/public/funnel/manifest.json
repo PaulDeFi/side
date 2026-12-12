@@ -1,0 +1,1352 @@
+{
+  "version": 1,
+  "source": "assets/funnel-illustrations",
+  "note": "Chaque option a src=/funnel/<step>/<option>.webp. Tant que le fichier manque, la vignette affiche un repli (initiale), jamais une image cassée.",
+  "options": [
+    {
+      "step": "destinataire",
+      "option": "mari",
+      "file": "destinataire/mari.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "femme",
+      "file": "destinataire/femme.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "enfants",
+      "file": "destinataire/enfants.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "petit-enfant",
+      "file": "destinataire/petit-enfant.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "meilleure-amie",
+      "file": "destinataire/meilleure-amie.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "meilleur-ami",
+      "file": "destinataire/meilleur-ami.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "parents",
+      "file": "destinataire/parents.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "couple-amis",
+      "file": "destinataire/couple-amis.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "grands-parents",
+      "file": "destinataire/grands-parents.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "maman",
+      "file": "destinataire/maman.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "papa",
+      "file": "destinataire/papa.webp"
+    },
+    {
+      "step": "destinataire",
+      "option": "autre",
+      "file": "destinataire/autre.webp"
+    },
+    {
+      "step": "occasion",
+      "option": "noel",
+      "file": "occasion/noel.webp"
+    },
+    {
+      "step": "occasion",
+      "option": "amour",
+      "file": "occasion/amour.webp"
+    },
+    {
+      "step": "occasion",
+      "option": "anniversaire",
+      "file": "occasion/anniversaire.webp"
+    },
+    {
+      "step": "occasion",
+      "option": "couple",
+      "file": "occasion/couple.webp"
+    },
+    {
+      "step": "occasion",
+      "option": "mariage",
+      "file": "occasion/mariage.webp"
+    },
+    {
+      "step": "occasion",
+      "option": "comme-ca",
+      "file": "occasion/comme-ca.webp"
+    },
+    {
+      "step": "ambiance",
+      "option": "romantique",
+      "file": "ambiance/romantique.webp"
+    },
+    {
+      "step": "ambiance",
+      "option": "drole",
+      "file": "ambiance/drole.webp"
+    },
+    {
+      "step": "ambiance",
+      "option": "aventure",
+      "file": "ambiance/aventure.webp"
+    },
+    {
+      "step": "ambiance",
+      "option": "douce",
+      "file": "ambiance/douce.webp"
+    },
+    {
+      "step": "duree",
+      "option": "moins-dun-an",
+      "file": "duree/moins-dun-an.webp"
+    },
+    {
+      "step": "duree",
+      "option": "1-a-5-ans",
+      "file": "duree/1-a-5-ans.webp"
+    },
+    {
+      "step": "duree",
+      "option": "5-a-15-ans",
+      "file": "duree/5-a-15-ans.webp"
+    },
+    {
+      "step": "duree",
+      "option": "15-a-30-ans",
+      "file": "duree/15-a-30-ans.webp"
+    },
+    {
+      "step": "duree",
+      "option": "plus-de-30-ans",
+      "file": "duree/plus-de-30-ans.webp"
+    },
+    {
+      "step": "univers",
+      "option": "foret",
+      "file": "univers/foret.webp"
+    },
+    {
+      "step": "univers",
+      "option": "maison-magique",
+      "file": "univers/maison-magique.webp"
+    },
+    {
+      "step": "univers",
+      "option": "etoiles",
+      "file": "univers/etoiles.webp"
+    },
+    {
+      "step": "univers",
+      "option": "animaux",
+      "file": "univers/animaux.webp"
+    },
+    {
+      "step": "univers",
+      "option": "neige",
+      "file": "univers/neige.webp"
+    },
+    {
+      "step": "univers",
+      "option": "surprise",
+      "file": "univers/surprise.webp"
+    },
+    {
+      "step": "doudou",
+      "option": "doudou",
+      "file": "doudou/doudou.webp"
+    },
+    {
+      "step": "doudou",
+      "option": "chien",
+      "file": "doudou/chien.webp"
+    },
+    {
+      "step": "doudou",
+      "option": "chat",
+      "file": "doudou/chat.webp"
+    },
+    {
+      "step": "doudou",
+      "option": "peluche",
+      "file": "doudou/peluche.webp"
+    },
+    {
+      "step": "doudou",
+      "option": "aucun",
+      "file": "doudou/aucun.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "au-travail",
+      "file": "lieu/au-travail.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "en-soiree",
+      "file": "lieu/en-soiree.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "en-ligne",
+      "file": "lieu/en-ligne.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "en-voyage",
+      "file": "lieu/en-voyage.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "dans-le-quartier",
+      "file": "lieu/dans-le-quartier.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "a-lecole",
+      "file": "lieu/a-lecole.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "autre",
+      "file": "lieu/autre.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "meme-equipe",
+      "file": "lieu-detail/meme-equipe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "premier-jour",
+      "file": "lieu-detail/premier-jour.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "services-differents",
+      "file": "lieu-detail/services-differents.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "soiree-entreprise",
+      "file": "lieu-detail/soiree-entreprise.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "au-bar",
+      "file": "lieu-detail/au-bar.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "sur-la-piste",
+      "file": "lieu-detail/sur-la-piste.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "par-un-ami",
+      "file": "lieu-detail/par-un-ami.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "des-cette-soiree",
+      "file": "lieu-detail/des-cette-soiree.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-message",
+      "file": "lieu-detail/un-message.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-ami-commun",
+      "file": "lieu-detail/un-ami-commun.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-groupe",
+      "file": "lieu-detail/un-groupe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-profil",
+      "file": "lieu-detail/un-profil.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-le-train",
+      "file": "lieu-detail/dans-le-train.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "a-lhotel",
+      "file": "lieu-detail/a-lhotel.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-une-gare",
+      "file": "lieu-detail/dans-une-gare.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "une-randonnee",
+      "file": "lieu-detail/une-randonnee.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "au-cafe-du-coin",
+      "file": "lieu-detail/au-cafe-du-coin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "au-marche",
+      "file": "lieu-detail/au-marche.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-la-rue",
+      "file": "lieu-detail/dans-la-rue.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "chez-des-voisins",
+      "file": "lieu-detail/chez-des-voisins.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "en-classe",
+      "file": "lieu-detail/en-classe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "dans-la-cour",
+      "file": "lieu-detail/dans-la-cour.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "un-projet",
+      "file": "lieu-detail/un-projet.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "autre",
+      "file": "lieu-detail/autre.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "un-regard",
+      "file": "histoire/un-regard.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "une-aide-inattendue",
+      "file": "histoire/une-aide-inattendue.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "un-malentendu",
+      "file": "histoire/un-malentendu.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "une-fete",
+      "file": "histoire/une-fete.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "autre",
+      "file": "histoire/autre.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "on-se-croisait",
+      "file": "histoire-detail/on-se-croisait.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "coup-de-pouce",
+      "file": "histoire-detail/coup-de-pouce.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "chemins-recroises",
+      "file": "histoire-detail/chemins-recroises.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "message-egare",
+      "file": "histoire-detail/message-egare.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "son-rire",
+      "file": "histoire-detail/son-rire.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "son-regard",
+      "file": "histoire-detail/son-regard.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "imprevu",
+      "file": "histoire-detail/imprevu.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "autre",
+      "file": "histoire-detail/autre.webp"
+    },
+    {
+      "step": "rire",
+      "option": "quelquun-de-trop-nerveux",
+      "file": "rire/quelquun-de-trop-nerveux.webp"
+    },
+    {
+      "step": "rire",
+      "option": "cadeau-rate",
+      "file": "rire/cadeau-rate.webp"
+    },
+    {
+      "step": "rire",
+      "option": "un-voyage-de-travers",
+      "file": "rire/un-voyage-de-travers.webp"
+    },
+    {
+      "step": "rire",
+      "option": "une-recette",
+      "file": "rire/une-recette.webp"
+    },
+    {
+      "step": "rire",
+      "option": "autre",
+      "file": "rire/autre.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "nous-deux",
+      "file": "rire-detail/nous-deux.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "les-enfants",
+      "file": "rire-detail/les-enfants.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "grands-parents",
+      "file": "rire-detail/grands-parents.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "toute-la-famille",
+      "file": "rire-detail/toute-la-famille.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "des-amis",
+      "file": "rire-detail/des-amis.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "notre-animal",
+      "file": "rire-detail/notre-animal.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "invites-reveillon",
+      "file": "rire-detail/invites-reveillon.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "autre",
+      "file": "rire-detail/autre.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-se-soutient",
+      "file": "present/on-se-soutient.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-se-taquine",
+      "file": "present/on-se-taquine.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-construit",
+      "file": "present/on-construit.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-se-retrouve",
+      "file": "present/on-se-retrouve.webp"
+    },
+    {
+      "step": "present",
+      "option": "autre",
+      "file": "present/autre.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "soirees-jeux",
+      "file": "present-detail/soirees-jeux.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "vieilles-histoires",
+      "file": "present-detail/vieilles-histoires.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "nos-blagues",
+      "file": "present-detail/nos-blagues.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "enfants-animaux",
+      "file": "present-detail/enfants-animaux.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "cafe-du-matin",
+      "file": "present-detail/cafe-du-matin.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "promenade-dimanche",
+      "file": "present-detail/promenade-dimanche.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "cuisiner-ensemble",
+      "file": "present-detail/cuisiner-ensemble.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "autre",
+      "file": "present-detail/autre.webp"
+    },
+    {
+      "step": "sentiment",
+      "option": "aime",
+      "file": "sentiment/aime.webp"
+    },
+    {
+      "step": "sentiment",
+      "option": "fier",
+      "file": "sentiment/fier.webp"
+    },
+    {
+      "step": "sentiment",
+      "option": "emu",
+      "file": "sentiment/emu.webp"
+    },
+    {
+      "step": "sentiment",
+      "option": "en-securite",
+      "file": "sentiment/en-securite.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "un-lieu",
+      "file": "essentiel/un-lieu.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "un-objet",
+      "file": "essentiel/un-objet.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "un-animal",
+      "file": "essentiel/un-animal.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "une-phrase",
+      "file": "essentiel/une-phrase.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "surprise",
+      "file": "essentiel/surprise.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "autre",
+      "file": "essentiel/autre.webp"
+    },
+    {
+      "step": "duree",
+      "option": "1-a-3-ans",
+      "file": "duree/1-a-3-ans.webp"
+    },
+    {
+      "step": "duree",
+      "option": "4-a-6-ans",
+      "file": "duree/4-a-6-ans.webp"
+    },
+    {
+      "step": "duree",
+      "option": "7-a-10-ans",
+      "file": "duree/7-a-10-ans.webp"
+    },
+    {
+      "step": "duree",
+      "option": "11-ans-et-plus",
+      "file": "duree/11-ans-et-plus.webp"
+    },
+    {
+      "step": "univers",
+      "option": "foret-sous-la-neige",
+      "file": "univers/foret-sous-la-neige.webp"
+    },
+    {
+      "step": "univers",
+      "option": "chambre-aux-lumieres",
+      "file": "univers/chambre-aux-lumieres.webp"
+    },
+    {
+      "step": "univers",
+      "option": "animaux-de-noel",
+      "file": "univers/animaux-de-noel.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "a-la-maison",
+      "file": "lieu/a-la-maison.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "chez-les-grands-parents",
+      "file": "lieu/chez-les-grands-parents.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "dans-le-jardin",
+      "file": "lieu/dans-le-jardin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cuisine",
+      "file": "lieu-detail/la-cuisine.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-chambre",
+      "file": "lieu-detail/la-chambre.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "sous-le-sapin",
+      "file": "lieu-detail/sous-le-sapin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-salon",
+      "file": "lieu-detail/le-salon.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-classe",
+      "file": "lieu-detail/la-classe.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cour",
+      "file": "lieu-detail/la-cour.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-portail",
+      "file": "lieu-detail/le-portail.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cantine",
+      "file": "lieu-detail/la-cantine.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-jardin",
+      "file": "lieu-detail/le-jardin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-table-du-24",
+      "file": "lieu-detail/la-table-du-24.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-fauteuil",
+      "file": "lieu-detail/le-fauteuil.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-bac-a-sable",
+      "file": "lieu-detail/le-bac-a-sable.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-sapin",
+      "file": "lieu-detail/le-sapin.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-cabane",
+      "file": "lieu-detail/la-cabane.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-pelouse",
+      "file": "lieu-detail/la-pelouse.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "le-24-decembre",
+      "file": "histoire/le-24-decembre.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "le-doudou",
+      "file": "histoire/le-doudou.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "les-chaussons-trop-grands",
+      "file": "histoire/les-chaussons-trop-grands.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "la-fenetre-aux-lumieres",
+      "file": "histoire/la-fenetre-aux-lumieres.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "le-doudou",
+      "file": "histoire-detail/le-doudou.webp"
+    },
+    {
+      "step": "histoire-detail",
+      "option": "les-lumieres",
+      "file": "histoire-detail/les-lumieres.webp"
+    },
+    {
+      "step": "rire",
+      "option": "un-gateau-vole",
+      "file": "rire/un-gateau-vole.webp"
+    },
+    {
+      "step": "rire",
+      "option": "un-mot-invente",
+      "file": "rire/un-mot-invente.webp"
+    },
+    {
+      "step": "rire",
+      "option": "un-deguisement",
+      "file": "rire/un-deguisement.webp"
+    },
+    {
+      "step": "present",
+      "option": "les-pyjamas",
+      "file": "present/les-pyjamas.webp"
+    },
+    {
+      "step": "present",
+      "option": "le-doudou",
+      "file": "present/le-doudou.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "les-pyjamas",
+      "file": "present-detail/les-pyjamas.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "le-doudou",
+      "file": "present-detail/le-doudou.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "le-gouter",
+      "file": "present-detail/le-gouter.webp"
+    },
+    {
+      "step": "present-detail",
+      "option": "lhistoire-du-soir",
+      "file": "present-detail/lhistoire-du-soir.webp"
+    },
+    {
+      "step": "sentiment",
+      "option": "emerveille",
+      "file": "sentiment/emerveille.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "le-doudou",
+      "file": "essentiel/le-doudou.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "une-blague",
+      "file": "histoire/une-blague.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "un-voyage",
+      "file": "histoire/un-voyage.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-part-ensemble",
+      "file": "present/on-part-ensemble.webp"
+    },
+    {
+      "step": "duree",
+      "option": "toujours",
+      "file": "duree/toujours.webp"
+    },
+    {
+      "step": "duree",
+      "option": "depuis-lenfance",
+      "file": "duree/depuis-lenfance.webp"
+    },
+    {
+      "step": "duree",
+      "option": "quelques-annees",
+      "file": "duree/quelques-annees.webp"
+    },
+    {
+      "step": "duree",
+      "option": "cette-annee",
+      "file": "duree/cette-annee.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "dans-la-cuisine",
+      "file": "lieu/dans-la-cuisine.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-marche-du-24",
+      "file": "lieu-detail/le-marche-du-24.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "a-table",
+      "file": "lieu-detail/a-table.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "un-manteau-trop-grand",
+      "file": "histoire/un-manteau-trop-grand.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "la-radio-du-24",
+      "file": "histoire/la-radio-du-24.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "une-lettre-jamais-envoyee",
+      "file": "histoire/une-lettre-jamais-envoyee.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "un-surnom",
+      "file": "histoire/un-surnom.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-sappelle",
+      "file": "present/on-sappelle.webp"
+    },
+    {
+      "step": "duree",
+      "option": "le-premier-noel",
+      "file": "duree/le-premier-noel.webp"
+    },
+    {
+      "step": "duree",
+      "option": "quelques-noels",
+      "file": "duree/quelques-noels.webp"
+    },
+    {
+      "step": "duree",
+      "option": "beaucoup-de-noels",
+      "file": "duree/beaucoup-de-noels.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "au-jardin",
+      "file": "lieu/au-jardin.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "au-marche",
+      "file": "lieu/au-marche.webp"
+    },
+    {
+      "step": "lieu",
+      "option": "le-fauteuil-pres-de-la-fenetre",
+      "file": "lieu/le-fauteuil-pres-de-la-fenetre.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-potager",
+      "file": "lieu-detail/le-potager.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-banc",
+      "file": "lieu-detail/le-banc.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-cerisier",
+      "file": "lieu-detail/le-cerisier.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-stand-de-fruits",
+      "file": "lieu-detail/le-stand-de-fruits.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "la-rotisserie",
+      "file": "lieu-detail/la-rotisserie.webp"
+    },
+    {
+      "step": "lieu-detail",
+      "option": "le-sapin-de-la-place",
+      "file": "lieu-detail/le-sapin-de-la-place.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "le-jardin",
+      "file": "histoire/le-jardin.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "la-tarte-trop-cuite",
+      "file": "histoire/la-tarte-trop-cuite.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "la-boite-a-photos",
+      "file": "histoire/la-boite-a-photos.webp"
+    },
+    {
+      "step": "histoire",
+      "option": "le-chien-des-noels",
+      "file": "histoire/le-chien-des-noels.webp"
+    },
+    {
+      "step": "rire",
+      "option": "une-histoire-racontee-trop-souvent",
+      "file": "rire/une-histoire-racontee-trop-souvent.webp"
+    },
+    {
+      "step": "rire",
+      "option": "un-chien-trop-present",
+      "file": "rire/un-chien-trop-present.webp"
+    },
+    {
+      "step": "present",
+      "option": "on-raconte",
+      "file": "present/on-raconte.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "un-objet-de-la-maison",
+      "file": "essentiel/un-objet-de-la-maison.webp"
+    },
+    {
+      "step": "essentiel",
+      "option": "les-petits-enfants",
+      "file": "essentiel/les-petits-enfants.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "plat-brule",
+      "file": "rire-detail/plat-brule.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "verre-renverse",
+      "file": "rire-detail/verre-renverse.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "en-retard",
+      "file": "rire-detail/en-retard.webp"
+    },
+    {
+      "step": "rire-detail",
+      "option": "cadeau-rate",
+      "file": "rire-detail/cadeau-rate.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "blonds",
+      "file": "apparence-1/blonds.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "blonds",
+      "file": "apparence-2/blonds.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "bruns",
+      "file": "apparence-1/bruns.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "bruns",
+      "file": "apparence-2/bruns.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "chatains",
+      "file": "apparence-1/chatains.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "chatains",
+      "file": "apparence-2/chatains.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "roux",
+      "file": "apparence-1/roux.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "roux",
+      "file": "apparence-2/roux.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "gris",
+      "file": "apparence-1/gris.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "gris",
+      "file": "apparence-2/gris.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "blancs",
+      "file": "apparence-1/blancs.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "blancs",
+      "file": "apparence-2/blancs.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "noirs",
+      "file": "apparence-1/noirs.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "noirs",
+      "file": "apparence-2/noirs.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "boucles",
+      "file": "apparence-1/boucles.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "boucles",
+      "file": "apparence-2/boucles.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "raides",
+      "file": "apparence-1/raides.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "raides",
+      "file": "apparence-2/raides.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "courts",
+      "file": "apparence-1/courts.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "courts",
+      "file": "apparence-2/courts.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "longs",
+      "file": "apparence-1/longs.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "longs",
+      "file": "apparence-2/longs.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "rases",
+      "file": "apparence-1/rases.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "rases",
+      "file": "apparence-2/rases.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "marron",
+      "file": "apparence-1/marron.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "marron",
+      "file": "apparence-2/marron.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "verts",
+      "file": "apparence-1/verts.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "verts",
+      "file": "apparence-2/verts.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "bleus",
+      "file": "apparence-1/bleus.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "bleus",
+      "file": "apparence-2/bleus.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "noisette",
+      "file": "apparence-1/noisette.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "noisette",
+      "file": "apparence-2/noisette.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "lunettes",
+      "file": "apparence-1/lunettes.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "lunettes",
+      "file": "apparence-2/lunettes.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "barbe",
+      "file": "apparence-1/barbe.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "barbe",
+      "file": "apparence-2/barbe.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "moustache",
+      "file": "apparence-1/moustache.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "moustache",
+      "file": "apparence-2/moustache.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "taches-de-rousseur",
+      "file": "apparence-1/taches-de-rousseur.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "taches-de-rousseur",
+      "file": "apparence-2/taches-de-rousseur.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "grande-silhouette",
+      "file": "apparence-1/grande-silhouette.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "grande-silhouette",
+      "file": "apparence-2/grande-silhouette.webp"
+    },
+    {
+      "step": "apparence-1",
+      "option": "petite-silhouette",
+      "file": "apparence-1/petite-silhouette.webp"
+    },
+    {
+      "step": "apparence-2",
+      "option": "petite-silhouette",
+      "file": "apparence-2/petite-silhouette.webp"
+    },
+    {
+      "step": "autres",
+      "option": "personne-dautre",
+      "file": "autres/personne-dautre.webp"
+    },
+    {
+      "step": "autres",
+      "option": "chien",
+      "file": "autres/chien.webp"
+    },
+    {
+      "step": "autres",
+      "option": "chat",
+      "file": "autres/chat.webp"
+    },
+    {
+      "step": "autres",
+      "option": "lapin",
+      "file": "autres/lapin.webp"
+    },
+    {
+      "step": "autres",
+      "option": "cheval",
+      "file": "autres/cheval.webp"
+    },
+    {
+      "step": "autres",
+      "option": "oiseau",
+      "file": "autres/oiseau.webp"
+    },
+    {
+      "step": "autres",
+      "option": "autre",
+      "file": "autres/autre.webp"
+    },
+    {
+      "step": "autres",
+      "option": "labrador",
+      "file": "autres/labrador.webp"
+    },
+    {
+      "step": "autres",
+      "option": "golden",
+      "file": "autres/golden.webp"
+    },
+    {
+      "step": "autres",
+      "option": "berger",
+      "file": "autres/berger.webp"
+    },
+    {
+      "step": "autres",
+      "option": "caniche",
+      "file": "autres/caniche.webp"
+    },
+    {
+      "step": "autres",
+      "option": "bouledogue",
+      "file": "autres/bouledogue.webp"
+    },
+    {
+      "step": "autres",
+      "option": "europeen",
+      "file": "autres/europeen.webp"
+    },
+    {
+      "step": "autres",
+      "option": "siamois",
+      "file": "autres/siamois.webp"
+    },
+    {
+      "step": "autres",
+      "option": "roux",
+      "file": "autres/roux.webp"
+    },
+    {
+      "step": "autres",
+      "option": "persan",
+      "file": "autres/persan.webp"
+    },
+    {
+      "step": "autres",
+      "option": "je-ne-sais-plus",
+      "file": "autres/je-ne-sais-plus.webp"
+    },
+    {
+      "step": "autres",
+      "option": "noir",
+      "file": "autres/noir.webp"
+    },
+    {
+      "step": "autres",
+      "option": "blanc",
+      "file": "autres/blanc.webp"
+    },
+    {
+      "step": "autres",
+      "option": "brun",
+      "file": "autres/brun.webp"
+    },
+    {
+      "step": "autres",
+      "option": "gris",
+      "file": "autres/gris.webp"
+    },
+    {
+      "step": "autres",
+      "option": "tachete",
+      "file": "autres/tachete.webp"
+    },
+    {
+      "step": "autres",
+      "option": "tricolore",
+      "file": "autres/tricolore.webp"
+    },
+    {
+      "step": "autres",
+      "option": "long-poil",
+      "file": "autres/long-poil.webp"
+    },
+    {
+      "step": "autres",
+      "option": "poil-ras",
+      "file": "autres/poil-ras.webp"
+    }
+  ]
+}

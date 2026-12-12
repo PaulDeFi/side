@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { OfferForm } from "@/components/offer-form";
 import { PosterFrame } from "@/components/poster-frame";
-import { DELIVERY, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
 import { getOrder } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
 import { generateStoryPreview } from "@/lib/chapters";
@@ -43,9 +42,6 @@ export default async function Page({
           ))}
         </ol>
       </section>
-      <p className="mt-3 text-sm text-muted-foreground">
-        {GUARANTEE.label}, {GUARANTEE.retouchLabel}. {ORDER_DEADLINE.longLabel}. Livraison {DELIVERY.noonLabel}.
-      </p>
       <div className="mt-8">
         <OfferForm
           order={{

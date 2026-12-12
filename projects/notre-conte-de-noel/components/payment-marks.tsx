@@ -1,6 +1,6 @@
 function VisaMark() {
   return (
-    <svg viewBox="0 0 48 32" className="h-7 w-11" aria-hidden>
+    <svg viewBox="0 0 48 32" className="h-10 min-h-[40px] w-[60px]" aria-hidden>
       <rect width="48" height="32" rx="4" fill="#1A1F71" />
       <text x="24" y="21" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700" fontFamily="Arial, sans-serif">
         VISA
@@ -11,7 +11,7 @@ function VisaMark() {
 
 function MastercardMark() {
   return (
-    <svg viewBox="0 0 48 32" className="h-7 w-11" aria-hidden>
+    <svg viewBox="0 0 48 32" className="h-10 min-h-[40px] w-[60px]" aria-hidden>
       <rect width="48" height="32" rx="4" fill="#1a1a1a" />
       <circle cx="19" cy="16" r="8" fill="#EB001B" />
       <circle cx="29" cy="16" r="8" fill="#F79E1B" />
@@ -21,7 +21,7 @@ function MastercardMark() {
 
 function ApplePayMark() {
   return (
-    <svg viewBox="0 0 48 32" className="h-7 w-11" aria-hidden>
+    <svg viewBox="0 0 48 32" className="h-10 min-h-[40px] w-[60px]" aria-hidden>
       <rect width="48" height="32" rx="4" fill="#111" />
       <text x="24" y="20" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="600" fontFamily="Arial, sans-serif">
         Pay
@@ -32,7 +32,7 @@ function ApplePayMark() {
 
 function GooglePayMark() {
   return (
-    <svg viewBox="0 0 48 32" className="h-7 w-11" aria-hidden>
+    <svg viewBox="0 0 48 32" className="h-10 min-h-[40px] w-[60px]" aria-hidden>
       <rect width="48" height="32" rx="4" fill="#fff" stroke="#dadce0" />
       <text x="24" y="20" textAnchor="middle" fill="#3c4043" fontSize="8" fontWeight="700" fontFamily="Arial, sans-serif">
         GPay

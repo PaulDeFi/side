@@ -12,12 +12,16 @@ import {
   HAIR_CHIPS,
   MOOD_LABELS,
   OCCASION_LABELS,
-  PET_BREED_CHIPS,
   PET_COAT_CHIPS,
   PET_KIND_CHIPS,
+  RIRE_WHAT_CHIPS,
+  noOtherCast,
+  petBreedsFor,
+  toggleChip,
   RECIPIENT_CHOICES,
   RECIPIENT_LABELS,
   UTM_STORAGE_KEY,
+  STEPS_WITH_AUTRE,
   chipsFor,
   funnelCharacters,
   isChildRecipient,
@@ -25,7 +29,6 @@ import {
   needsSecondName,
   nextStep,
   occasionsFor,
-  placeDetailPlaceholder,
   prevStep,
   stepIndex,
   stepQuestion,
@@ -41,11 +44,8 @@ import { applyPortrait } from "@/lib/portraits";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 import { FunnelIllustration } from "@/components/funnel-illustration";
-
-const CHIP =
-  "min-h-12 w-full rounded-full border border-border bg-card px-4 py-3 text-left text-base active:scale-[0.99]";
-const CHIP_ON =
-  "min-h-12 w-full rounded-full border border-primary bg-primary px-4 py-3 text-left text-base text-primary-foreground";
+import { IllustratedChips } from "@/components/illustrated-chips";
+import { nbspFr } from "@/lib/nbsp";
 
 function loadDraft(): Draft {
   try {
@@ -67,30 +67,29 @@ function loadDraft(): Draft {
   }
 }
 
-function ChipList({
-  options,
-  value,
-  onPick,
-}: {
-  options: string[];
-  value: string;
-  onPick: (label: string) => void;
-}) {
-  return (
-    <div className="mt-6 grid gap-2">
-      {options.map((label) => (
-        <button
-          key={label}
-          type="button"
-          data-testid={`chip-${label}`}
-          className={value === label ? CHIP_ON : CHIP}
-          onClick={() => onPick(label)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+function choiceValue(step: FunnelStep, draft: Draft): string {
+  switch (step) {
+    case "lieu":
+      return draft.place;
+    case "lieu-detail":
+      return draft.placeDetail;
+    case "histoire":
+      return draft.originStory;
+    case "histoire-detail":
+      return draft.originDetail;
+    case "rire":
+      return draft.funnyMemory;
+    case "rire-detail":
+      return draft.funnyDetail;
+    case "present":
+      return draft.present;
+    case "present-detail":
+      return draft.presentDetail;
+    case "essentiel":
+      return draft.mustInclude === "surprise" ? "Surprise" : draft.mustInclude;
+    default:
+      return "";
+  }
 }
 
 export function FunnelWizard({
@@ -107,7 +106,6 @@ export function FunnelWizard({
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("");
-  const [custom, setCustom] = useState(false);
   const [busy, setBusy] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
@@ -137,7 +135,6 @@ export function FunnelWizard({
   }, [draft, hydrated]);
 
   useEffect(() => {
-    setCustom(false);
     setError(null);
   }, [step]);
 
@@ -286,6 +283,10 @@ export function FunnelWizard({
 
   const titleClass = "font-serif text-[1.85rem] leading-tight sm:text-4xl";
   const occasionIds = occasionsFor(draft.recipient);
+  const autreOpen =
+    STEPS_WITH_AUTRE.has(step) &&
+    Boolean(choiceValue(step, draft)) &&
+    !chipsFor(step, draft.recipient).includes(choiceValue(step, draft));
 
   const compactBar = (
     <div className="sticky top-0 z-20 -mx-4 mb-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur" data-testid="funnel-chrome">
@@ -335,8 +336,9 @@ export function FunnelWizard({
         <FunnelIllustration step={step} />
         {step === "destinataire" && (
           <fieldset>
-            <legend className={titleClass}>À qui offrez-vous ce conte ?</legend>
-            <ChipList
+            <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce conte ?')}</h1>
+            <IllustratedChips
+              step="destinataire"
               options={RECIPIENT_CHOICES.map((id) => RECIPIENT_LABELS[id])}
               value={draft.recipient ? RECIPIENT_LABELS[draft.recipient] : ""}
               onPick={(label) => {
@@ -354,8 +356,9 @@ export function FunnelWizard({
 
         {step === "occasion" && (
           <fieldset>
-            <legend className={titleClass}>Pour quelle occasion ?</legend>
-            <ChipList
+            <h1 className={titleClass}>{nbspFr('Pour quelle occasion ?')}</h1>
+            <IllustratedChips
+              step="occasion"
               options={occasionIds.map((id) => OCCASION_LABELS[id])}
               value={draft.occasion}
               onPick={(label) => pick({ occasion: label })}
@@ -365,8 +368,9 @@ export function FunnelWizard({
 
         {step === "duree" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("duree", draft.recipient)}</legend>
-            <ChipList
+            <h1 className={titleClass}>{stepQuestion("duree", draft.recipient)}</h1>
+            <IllustratedChips
+              step="duree"
               options={chipsFor("duree", draft.recipient)}
               value={draft.durationLabel}
               onPick={(label) => pick({ durationLabel: label, relationship: label, years: label })}
@@ -376,8 +380,9 @@ export function FunnelWizard({
 
         {step === "univers" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("univers", draft.recipient)}</legend>
-            <ChipList
+            <h1 className={titleClass}>{stepQuestion("univers", draft.recipient)}</h1>
+            <IllustratedChips
+              step="univers"
               options={chipsFor("univers", draft.recipient)}
               value={draft.universe}
               onPick={(label) => pick({ universe: label })}
@@ -387,8 +392,9 @@ export function FunnelWizard({
 
         {step === "doudou" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("doudou", draft.recipient)}</legend>
-            <ChipList
+            <h1 className={titleClass}>{stepQuestion("doudou", draft.recipient)}</h1>
+            <IllustratedChips
+              step="doudou"
               options={chipsFor("doudou", draft.recipient)}
               value={draft.companion}
               onPick={(label) => pick({ companion: label })}
@@ -398,120 +404,130 @@ export function FunnelWizard({
 
         {step === "lieu" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("lieu", draft.recipient)}</legend>
-            <ChipList
+            <h1 className={titleClass}>{stepQuestion("lieu", draft.recipient)}</h1>
+            <IllustratedChips
+              step="lieu"
               options={chipsFor("lieu", draft.recipient)}
               value={draft.place}
               onPick={(label) => pick({ place: label })}
+              autre
+              onAutre={(v) => patch({ place: v })}
             />
-            <CustomToggle open={custom} setOpen={setCustom} value={draft.place} onChange={(v) => patch({ place: v })} />
           </fieldset>
         )}
 
         {step === "lieu-detail" && (
-          <label className="block">
-            <span className={titleClass}>{stepQuestion("lieu-detail", draft.recipient)}</span>
-            <textarea
-              data-testid="input-lieu-detail"
-              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+          <fieldset>
+            <h1 className={titleClass}>{stepQuestion("lieu-detail", draft.recipient)}</h1>
+            <IllustratedChips
+              step="lieu-detail"
+              options={chipsFor("lieu-detail", draft.recipient, { place: draft.place })}
               value={draft.placeDetail}
-              onChange={(e) => patch({ placeDetail: e.target.value })}
-              placeholder={placeDetailPlaceholder(draft.recipient)}
+              onPick={(label) => pick({ placeDetail: label })}
+              autre
+              onAutre={(v) => patch({ placeDetail: v })}
             />
-          </label>
+          </fieldset>
         )}
 
         {step === "histoire" && (
           <fieldset>
-            <legend className={titleClass}>{stepQuestion("histoire", draft.recipient)}</legend>
-            <ChipList
+            <h1 className={titleClass}>{stepQuestion("histoire", draft.recipient)}</h1>
+            <IllustratedChips
+              step="histoire"
               options={chipsFor("histoire", draft.recipient)}
               value={draft.originStory}
               onPick={(label) => pick({ originStory: label })}
-            />
-            <CustomToggle
-              open={custom}
-              setOpen={setCustom}
-              value={draft.originStory}
-              onChange={(v) => patch({ originStory: v })}
+              autre
+              onAutre={(v) => patch({ originStory: v })}
             />
           </fieldset>
         )}
 
         {step === "histoire-detail" && (
-          <label className="block">
-            <span className={titleClass}>Qu'est-ce qui vous a frappé ?</span>
-            <textarea
-              data-testid="input-histoire-detail"
-              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+          <fieldset>
+            <h1 className={titleClass}>{nbspFr("Qu'est-ce qui vous a frappé ?")}</h1>
+            <IllustratedChips
+              step="histoire-detail"
+              options={chipsFor("histoire-detail", draft.recipient)}
               value={draft.originDetail}
-              onChange={(e) => patch({ originDetail: e.target.value })}
+              onPick={(label) => pick({ originDetail: label })}
+              autre
+              onAutre={(v) => patch({ originDetail: v })}
             />
-          </label>
+          </fieldset>
         )}
 
         {step === "rire" && (
           <fieldset>
-            <legend className={titleClass}>De quoi riez-vous encore ?</legend>
-            <ChipList
+            <h1 className={titleClass}>{nbspFr('De quoi riez-vous encore ?')}</h1>
+            <IllustratedChips
+              step="rire"
               options={chipsFor("rire", draft.recipient)}
               value={draft.funnyMemory}
               onPick={(label) => pick({ funnyMemory: label })}
-            />
-            <CustomToggle
-              open={custom}
-              setOpen={setCustom}
-              value={draft.funnyMemory}
-              onChange={(v) => patch({ funnyMemory: v })}
+              autre
+              onAutre={(v) => patch({ funnyMemory: v })}
             />
           </fieldset>
         )}
 
         {step === "rire-detail" && (
-          <label className="block">
-            <span className={titleClass}>Qui était dans la scène ?</span>
-            <textarea
-              data-testid="input-rire-detail"
-              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
-              value={draft.funnyDetail}
-              onChange={(e) => patch({ funnyDetail: e.target.value })}
+          <fieldset className="space-y-2">
+            <h1 className={titleClass}>{nbspFr("Qui était là ?")}</h1>
+            <IllustratedChips
+              step="rire-who"
+              imageStep="rire-detail"
+              options={chipsFor("rire-detail", draft.recipient)}
+              value={draft.funnyWho}
+              onPick={(label) => patch({ funnyWho: toggleChip(draft.funnyWho, label) })}
+              multiple
             />
-          </label>
+            <h2 className="pt-4 font-serif text-2xl leading-tight">{nbspFr("Que s'est-il passé ?")}</h2>
+            <IllustratedChips
+              step="rire-detail"
+              options={RIRE_WHAT_CHIPS}
+              value={draft.funnyDetail}
+              onPick={(label) => pick({ funnyDetail: label })}
+              autre
+              onAutre={(v) => patch({ funnyDetail: v })}
+            />
+          </fieldset>
         )}
 
         {step === "present" && (
           <fieldset>
-            <legend className={titleClass}>Qu'est-ce qui vous définit aujourd'hui ?</legend>
-            <ChipList
+            <h1 className={titleClass}>{nbspFr("Qu'est-ce qui vous définit aujourd'hui ?")}</h1>
+            <IllustratedChips
+              step="present"
               options={chipsFor("present", draft.recipient)}
               value={draft.present}
               onPick={(label) => pick({ present: label })}
-            />
-            <CustomToggle
-              open={custom}
-              setOpen={setCustom}
-              value={draft.present}
-              onChange={(v) => patch({ present: v })}
+              autre
+              onAutre={(v) => patch({ present: v })}
             />
           </fieldset>
         )}
 
         {step === "present-detail" && (
-          <label className="block">
-            <span className={titleClass}>Un geste, une habitude</span>
-            <textarea
-              data-testid="input-present-detail"
-              className="mt-6 min-h-32 w-full rounded-3xl border border-border bg-card px-4 py-3 text-base"
+          <fieldset>
+            <h1 className={titleClass}>{nbspFr("Quel geste ou quelle habitude vous ressemble ?")}</h1>
+            <IllustratedChips
+              step="present-detail"
+              options={chipsFor("present-detail", draft.recipient)}
               value={draft.presentDetail}
-              onChange={(e) => patch({ presentDetail: e.target.value })}
+              onPick={(label) => pick({ presentDetail: label })}
+              autre
+              onAutre={(v) => patch({ presentDetail: v })}
             />
-          </label>
+          </fieldset>
         )}
 
         {step === "sentiment" && (
           <fieldset>
-            <legend className={titleClass}>Que doit-on ressentir à la fin ?</legend>
-            <ChipList
+            <h1 className={titleClass}>{nbspFr('Que doit-on ressentir à la fin ?')}</h1>
+            <IllustratedChips
+              step="sentiment"
               options={chipsFor("sentiment", draft.recipient)}
               value={draft.feeling}
               onPick={(label) => pick({ feeling: label })}
@@ -521,7 +537,7 @@ export function FunnelWizard({
 
         {step === "photo" && (
           <fieldset>
-            <legend className={titleClass}>Une photo, si vous voulez</legend>
+            <h1 className={titleClass}>Une photo, si vous voulez</h1>
             <p className="mt-3 text-base leading-snug text-foreground" data-testid="photo-privacy">
               {CONSENT_COPY.photo}
             </p>
@@ -561,7 +577,7 @@ export function FunnelWizard({
               <label className="mt-4 flex items-start gap-3 text-sm">
                 <input
                   data-testid="consent-photo"
-                  className="mt-1 h-5 w-5"
+                  className="mt-1 h-11 w-11 shrink-0"
                   type="checkbox"
                   checked={draft.photoConsent}
                   onChange={(e) => patch({ photoConsent: e.target.checked })}
@@ -573,7 +589,7 @@ export function FunnelWizard({
               <label className="mt-4 flex items-start gap-3 text-sm">
                 <input
                   data-testid="consent-child"
-                  className="mt-1 h-5 w-5"
+                  className="mt-1 h-11 w-11 shrink-0"
                   type="checkbox"
                   checked={draft.childGuardianConsent}
                   onChange={(e) => patch({ childGuardianConsent: e.target.checked })}
@@ -598,27 +614,31 @@ export function FunnelWizard({
 
         {step === "prenom-destinataire" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>
+            <h1 className={titleClass}>
               {draft.recipient === "petit-enfant" ? "Le prénom du petit-enfant" : "Le prénom à l'écran"}
-            </legend>
+            </h1>
             {draft.recipient === "petit-enfant" ? (
               <p className="text-sm text-muted-foreground">De la part de Papi et Mamie.</p>
             ) : null}
             <input
               data-testid="input-recipient-name"
-              className="mt-6 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              className="mt-6 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
               value={draft.recipientFirstName}
               onChange={(e) => patch({ recipientFirstName: e.target.value })}
               autoComplete="off"
+              maxLength={24}
+              placeholder="Prénom"
             />
             {needsSecondName(draft.recipient) ? (
               <label className="block text-sm">
-                Un second prénom, si besoin
+                Un second prénom, si besoin (optionnel)
                 <input
                   data-testid="input-recipient-name-2"
-                  className="mt-1 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+                  className="mt-1 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
                   value={draft.recipientSecondName}
                   onChange={(e) => patch({ recipientSecondName: e.target.value })}
+                  maxLength={24}
+                  placeholder="Optionnel"
                 />
               </label>
             ) : null}
@@ -627,6 +647,7 @@ export function FunnelWizard({
 
         {step === "apparence-1" && (
           <AppearanceFields
+            step="apparence-1"
             title="Traits de la personne à l'écran"
             value={draft.appearance}
             onChange={(appearance) => patch({ appearance })}
@@ -634,20 +655,23 @@ export function FunnelWizard({
         )}
 
         {step === "prenom-acheteur" && (
-          <label className="block">
-            <span className={titleClass}>Votre prénom</span>
+          <fieldset>
+            <h1 className={titleClass}>Votre prénom</h1>
             <input
               data-testid="input-buyer-name"
-              className="mt-6 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              className="mt-6 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
               value={draft.buyerFirstName}
               onChange={(e) => patch({ buyerFirstName: e.target.value })}
               autoComplete="given-name"
+              maxLength={24}
+              placeholder="Votre prénom"
             />
-          </label>
+          </fieldset>
         )}
 
         {step === "apparence-2" && (
           <AppearanceFields
+            step="apparence-2"
             title="Vos traits, si vous êtes dans le film"
             value={draft.appearanceBuyer}
             onChange={(appearanceBuyer) => patch({ appearanceBuyer })}
@@ -656,27 +680,46 @@ export function FunnelWizard({
 
         {step === "autres" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>Qui d'autre doit apparaître ?</legend>
+            <h1 className={titleClass}>{nbspFr("Qui d'autre doit apparaître ?")}</h1>
             <p className="text-sm text-muted-foreground">Un animal est gratuit. Chaque enfant ajouté : {euros(EXTRAS.extraPerson.priceCents)} TTC.</p>
-            <p className="text-sm font-medium">Un animal ?</p>
-            <ChipList
+            <p className="text-sm font-medium">{nbspFr("Un animal ?")}</p>
+            <IllustratedChips
+              step="autres"
               options={PET_KIND_CHIPS}
               value={draft.petKind}
-              onPick={(label) => patch({ petKind: label })}
+              onPick={(label) =>
+                patch({
+                  petKind: label,
+                  petName: noOtherCast(label) ? "" : draft.petName,
+                  petBreed: noOtherCast(label) ? "" : draft.petBreed,
+                  petCoat: noOtherCast(label) ? "" : draft.petCoat,
+                })
+              }
             />
-            {draft.petKind ? (
+            {draft.petKind && !noOtherCast(draft.petKind) ? (
               <>
                 <input
                   data-testid="input-pet-name"
-                  className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
-                  placeholder="Son prénom"
+                  className="min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+                  placeholder="Son prénom (optionnel)"
+                  maxLength={24}
                   value={draft.petName}
                   onChange={(e) => patch({ petName: e.target.value })}
                 />
-                <p className="text-sm font-medium">Race</p>
-                <ChipList options={PET_BREED_CHIPS} value={draft.petBreed} onPick={(label) => patch({ petBreed: label })} />
+                <p className="text-sm font-medium">{draft.petKind === "Chat" ? "Races de chats" : draft.petKind === "Chien" ? "Races de chiens" : "Race"}</p>
+                <IllustratedChips
+                  step="autres"
+                  options={petBreedsFor(draft.petKind)}
+                  value={draft.petBreed}
+                  onPick={(label) => patch({ petBreed: label })}
+                />
                 <p className="text-sm font-medium">Pelage</p>
-                <ChipList options={PET_COAT_CHIPS} value={draft.petCoat} onPick={(label) => patch({ petCoat: label })} />
+                <IllustratedChips
+                  step="autres"
+                  options={PET_COAT_CHIPS}
+                  value={draft.petCoat}
+                  onPick={(label) => patch({ petCoat: label })}
+                />
               </>
             ) : (
               <input data-testid="input-pet-kind" className="hidden" value={draft.petKind} readOnly />
@@ -708,8 +751,9 @@ export function FunnelWizard({
               </button>
             </div>
             <input
-              className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
+              className="min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
               placeholder="Prénom d'un autre personnage (optionnel)"
+              maxLength={24}
               value={draft.extraCast}
               onChange={(e) => patch({ extraCast: e.target.value })}
             />
@@ -718,8 +762,9 @@ export function FunnelWizard({
 
         {step === "ambiance" && (
           <fieldset>
-            <legend className={titleClass}>Quelle ambiance ?</legend>
-            <ChipList
+            <h1 className={titleClass}>{nbspFr('Quelle ambiance ?')}</h1>
+            <IllustratedChips
+              step="ambiance"
               options={moodsFor(draft.recipient).map((id) => MOOD_LABELS[id])}
               value={draft.mood ? MOOD_LABELS[draft.mood] : ""}
               onPick={(label) => {
@@ -732,24 +777,30 @@ export function FunnelWizard({
 
         {step === "essentiel" && (
           <fieldset>
-            <legend className={titleClass}>Ce qui doit absolument apparaître</legend>
-            <ChipList
+            <h1 className={titleClass}>Ce qui doit absolument apparaître</h1>
+            <IllustratedChips
+              step="essentiel"
               options={chipsFor("essentiel", draft.recipient)}
-              value={draft.mustInclude}
-              onPick={(label) => pick({ mustInclude: label === "Surprise" ? "surprise" : label })}
-            />
-            <CustomToggle
-              open={custom}
-              setOpen={setCustom}
-              value={draft.mustInclude}
-              onChange={(v) => patch({ mustInclude: v })}
+              value={draft.mustInclude === "surprise" ? "Surprise" : draft.mustInclude}
+              onPick={(label) =>
+                patch({
+                  mustInclude: toggleChip(
+                    draft.mustInclude === "surprise" ? "Surprise" : draft.mustInclude,
+                    label === "Surprise" ? "Surprise" : label,
+                  ),
+                })
+              }
+              autre
+              onAutre={(v) => patch({ mustInclude: v })}
+              multiple
+              plus
             />
           </fieldset>
         )}
 
         {step === "chanson" && (
           <fieldset>
-            <legend className={titleClass}>Une chanson au générique ?</legend>
+            <h1 className={titleClass}>{nbspFr('Une chanson au générique ?')}</h1>
             <p className="mt-3 text-sm text-muted-foreground">
               {EXTRAS.song.pitch} {euros(EXTRAS.song.priceCents)} TTC.
             </p>
@@ -776,7 +827,7 @@ export function FunnelWizard({
 
         {step === "livre" && (
           <fieldset>
-            <legend className={titleClass}>Le même conte en livre PDF ?</legend>
+            <h1 className={titleClass}>{nbspFr('Le même conte en livre PDF ?')}</h1>
             <p className="mt-3 text-sm text-muted-foreground">
               {EXTRAS.book.pitch} {euros(EXTRAS.book.priceCents)} TTC. L'exemple ci-dessous n'est pas encore votre livre.
             </p>
@@ -815,7 +866,7 @@ export function FunnelWizard({
 
         {step === "email" && (
           <fieldset className="space-y-4">
-            <legend className={titleClass}>Votre e-mail</legend>
+            <h1 className={titleClass}>Votre e-mail</h1>
             <p className="text-sm text-muted-foreground">Pour l'affiche. Pas de newsletter.</p>
             <input
               data-testid="input-email"
@@ -836,7 +887,7 @@ export function FunnelWizard({
             <label className="flex items-start gap-3 text-sm">
               <input
                 data-testid="consent-preview-email"
-                className="mt-1 h-5 w-5"
+                className="mt-1 h-11 w-11 shrink-0"
                 type="checkbox"
                 checked={draft.previewOptIn}
                 onChange={(e) => patch({ previewOptIn: e.target.checked })}
@@ -846,7 +897,7 @@ export function FunnelWizard({
             <label className="flex items-start gap-3 text-xs text-muted-foreground">
               <input
                 data-testid="consent-reminders"
-                className="mt-1 h-5 w-5"
+                className="mt-1 h-11 w-11 shrink-0"
                 type="checkbox"
                 checked={draft.reminderOptIn}
                 onChange={(e) => patch({ reminderOptIn: e.target.checked })}
@@ -877,7 +928,7 @@ export function FunnelWizard({
       ) : null}
 
       <div className="mt-6 flex gap-3">
-        {(custom ||
+        {(autreOpen ||
           ![
             "destinataire",
             "occasion",
@@ -885,11 +936,14 @@ export function FunnelWizard({
             "univers",
             "doudou",
             "lieu",
+            "lieu-detail",
             "histoire",
+            "histoire-detail",
             "rire",
+            "rire-detail",
             "present",
+            "present-detail",
             "sentiment",
-            "essentiel",
             "ambiance",
             "chanson",
             "livre",
@@ -909,54 +963,33 @@ export function FunnelWizard({
   );
 }
 
-function CustomToggle({
-  open,
-  setOpen,
-  value,
-  onChange,
-}: {
-  open: boolean;
-  setOpen: (v: boolean) => void;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="mt-3">
-      <button type="button" className="min-h-12 text-sm underline" onClick={() => setOpen(!open)}>
-        Écrire ma réponse
-      </button>
-      {open ? (
-        <input
-          data-testid="input-custom"
-          className="mt-2 min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : null}
-    </div>
-  );
-}
-
 function AppearanceFields({
+  step,
   title,
   value,
   onChange,
 }: {
+  step: "apparence-1" | "apparence-2";
   title: string;
   value: Draft["appearance"];
   onChange: (v: Draft["appearance"]) => void;
 }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="font-serif text-[1.85rem] leading-tight">{title}</legend>
-      <p className="text-sm text-muted-foreground">Tapez un choix. Un trait suffit.</p>
+      <h1 className="font-serif text-[1.85rem] leading-tight">{title}</h1>
+      <p className="text-sm text-muted-foreground">Un trait suffit.</p>
       <p className="text-sm font-medium">Cheveux</p>
-      <ChipList options={HAIR_CHIPS} value={value.hair} onPick={(hair) => onChange({ ...value, hair })} />
+      <IllustratedChips step={step} options={HAIR_CHIPS} value={value.hair} onPick={(hair) => onChange({ ...value, hair })} />
       <input data-testid="input-hair" className="hidden" value={value.hair} readOnly />
       <p className="text-sm font-medium">Yeux</p>
-      <ChipList options={EYES_CHIPS} value={value.eyes} onPick={(eyes) => onChange({ ...value, eyes })} />
+      <IllustratedChips step={step} options={EYES_CHIPS} value={value.eyes} onPick={(eyes) => onChange({ ...value, eyes })} />
       <p className="text-sm font-medium">Un détail</p>
-      <ChipList options={EXTRA_TRAIT_CHIPS} value={value.extra} onPick={(extra) => onChange({ ...value, extra })} />
+      <IllustratedChips
+        step={step}
+        options={EXTRA_TRAIT_CHIPS}
+        value={value.extra}
+        onPick={(extra) => onChange({ ...value, extra })}
+      />
     </fieldset>
   );
 }
@@ -1019,7 +1052,7 @@ function PortraitsStep({
 
   return (
     <fieldset className="space-y-4">
-      <legend className={titleClass}>Voici {names || "vos personnages"}</legend>
+      <h1 className={titleClass}>Voici {names || "vos personnages"}</h1>
       <p className="text-sm font-medium tabular-nums" data-testid="portrait-progress-label">
         {done} / {characters.length} personnages
       </p>

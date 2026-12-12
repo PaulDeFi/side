@@ -48,20 +48,20 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "Noël", "duree");
   await chip(page, "1 à 5 ans", "lieu");
   await chip(page, "Au travail", "lieu-detail");
-  await page.getByTestId("input-lieu-detail").fill("Open space trop chaud");
-  await next(page);
-  await expect(page.getByTestId("step-histoire")).toBeVisible();
+  await expect(page.getByTestId("chips-lieu-detail")).toBeVisible();
+  await expect(page.getByTestId("chip-Dans la même équipe")).toHaveAttribute("data-option", "meme-equipe");
+  await expect(
+    page.getByTestId("chip-img-meme-equipe").or(page.getByTestId("chip-fallback-meme-equipe")),
+  ).toBeVisible();
+  await chip(page, "Dans la même équipe", "histoire");
   await chip(page, "Un regard", "histoire-detail");
-  await page.getByTestId("input-histoire-detail").fill("Un café trop long");
-  await next(page);
-  await expect(page.getByTestId("step-rire")).toBeVisible();
+  await chip(page, "Son regard", "rire");
   await chip(page, "Un cadeau raté", "rire-detail");
-  await page.getByTestId("input-rire-detail").fill("Un pull deux tailles au-dessus");
-  await next(page);
-  await expect(page.getByTestId("step-present")).toBeVisible();
+  await expect(page.getByTestId("chip-Autre")).toBeVisible();
+  await page.getByTestId("chip-Nous deux").click();
+  await chip(page, "Un plat brûlé", "present");
   await chip(page, "On se taquine", "present-detail");
-  await page.getByTestId("input-present-detail").fill("Le café du dimanche");
-  await next(page);
+  await chip(page, "Le café du matin", "sentiment");
   await expect(page.getByTestId("step-sentiment")).toBeVisible();
   await chip(page, "Aimé(e)", "photo");
 
@@ -88,7 +88,9 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   }
   await expect(page.getByTestId("step-ambiance")).toBeVisible();
   await chip(page, "Tendre", "essentiel");
-  await chip(page, "Surprise", "chanson");
+  await page.getByTestId("chip-Surprise").click();
+  await next(page);
+  await expect(page.getByTestId("step-chanson")).toBeVisible();
   await page.getByTestId("upsell-song-no").click();
   await expect(page.getByTestId("step-livre")).toBeVisible({ timeout: 12_000 });
   await page.getByTestId("upsell-book-no").click();
