@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BeforeAfter } from "@/components/before-after";
 import { CtaButton } from "@/components/cta-button";
 import { HeroFilm } from "@/components/hero-film";
 import { PhotoTo3d } from "@/components/photo-to-3d";
@@ -93,13 +94,39 @@ export function HomePage({ proof }: { proof: SocialProof }) {
 
       <StillCarousel />
 
+      <section className="sheet px-5 py-10 sm:px-10" id="avant-apres" data-testid="home-before-after">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-holly">Avant · Après</p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
+              De votre photo
+              <span className="block text-holly">à vos personnages.</span>
+            </h2>
+            <p className="mt-4 max-w-md text-muted-foreground">
+              Glissez le curseur : une simple photo de Chloé et Maxime devient les héros de leur film. (Exemple de
+              transformation.)
+            </p>
+            <div className="mt-6">
+              <CtaButton>Créer notre film</CtaButton>
+            </div>
+          </div>
+          <div className="mx-auto w-full max-w-md">
+            <BeforeAfter
+              before="/examples/couple-chloe-maxime-photo.webp"
+              after="/examples/couple-chloe-maxime-pixar.webp"
+              alt="Chloé et Maxime"
+            />
+          </div>
+        </div>
+      </section>
+
       <section className="sheet px-5 py-10 sm:px-10" id="personnages">
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
           À partir de votre photo, nous créons vos personnages
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa, Paul, et deux
-          autres couples — le style, pas encore un film client.
+          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa, Paul, Camille
+          et Hugo, Sylvie et Bernard, Chloé et Maxime, Maya et Kévin, Clara et Louis — le style, pas encore un film client.
         </p>
         <div className="mt-8">
           <PhotoTo3d />
@@ -140,10 +167,33 @@ export function HomePage({ proof }: { proof: SocialProof }) {
 
       <TestimonialSection proof={proof} />
 
-      <section className="sheet px-5 py-10 sm:px-10" id="dedicace">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Et pour finir, votre dédicace</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          La narratrice lit vos phrases, si vous le souhaitez. Personne d'autre n'a ce film.
+      <section className="sheet px-5 py-10 sm:px-10" id="vie-privee" data-testid="home-privacy">
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Vos données restent privées</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+          <li className="rounded-[32px] border border-border bg-muted p-5">
+            <h3 className="font-semibold">Nous effaçons vos photos</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {PHOTO_RETENTION.daysAfterDelivery} jours après la livraison, automatiquement. Sans commande, au bout de{" "}
+              {PHOTO_RETENTION.previewDays} jours.
+            </p>
+          </li>
+          <li className="rounded-[32px] border border-border bg-muted p-5">
+            <h3 className="font-semibold">Vous seuls voyez le film</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Un lien privé, rien de public. Nous ne publions ni vos photos ni votre film.
+            </p>
+          </li>
+          <li className="rounded-[32px] border border-border bg-muted p-5">
+            <h3 className="font-semibold">Vous demandez, nous supprimons</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Un e-mail suffit pour effacer le film et vos données, quand vous voulez.
+            </p>
+          </li>
+        </ul>
+        <p className="mt-4 text-sm">
+          <Link className="inline-flex min-h-[44px] items-center underline" href="/confidentialite">
+            Lire la politique de confidentialité
+          </Link>
         </p>
       </section>
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { PHOTO_TO_PIXAR_PAIRS } from "./photo-to-pixar.ts";
 
-test("home : Léa, Paul, et deux couples sans libellé interne", () => {
-  assert.equal(PHOTO_TO_PIXAR_PAIRS.length, 4);
+test("home : Léa, Paul et cinq couples, tous nommés", () => {
+  assert.equal(PHOTO_TO_PIXAR_PAIRS.length, 7);
   assert.equal(
     PHOTO_TO_PIXAR_PAIRS.every((p) => Boolean(p.photo && p.film)),
     true,
@@ -25,7 +26,10 @@ test("home : Léa, Paul, et deux couples sans libellé interne", () => {
     const pair = PHOTO_TO_PIXAR_PAIRS.find((p) => p.id === id);
     assert.ok(pair?.photo?.includes("/examples/couple-"));
     assert.ok(pair?.film?.includes("/examples/couple-"));
-    assert.equal(pair?.name, "");
     assert.doesNotMatch(pair?.name || "", /Couple [DE]/);
+  }
+  for (const pair of PHOTO_TO_PIXAR_PAIRS) {
+    assert.ok(pair.name.trim(), `${pair.id} sans nom`);
+    for (const src of [pair.photo, pair.film]) assert.ok(existsSync(`public${src}`), `${src} manquant`);
   }
 });

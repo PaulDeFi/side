@@ -21,14 +21,32 @@ export const PHOTO_TO_PIXAR_PAIRS: PhotoPixarPair[] = [
   },
   {
     id: "couple-d",
-    name: "",
+    name: "Camille et Hugo",
     photo: "/examples/couple-D-photo.webp",
     film: "/examples/couple-D-pixar.webp",
   },
   {
     id: "couple-e",
-    name: "",
+    name: "Sylvie et Bernard",
     photo: "/examples/couple-E-photo.webp",
     film: "/examples/couple-E-pixar.webp",
+  },
+  {
+    id: "couple-chloe-maxime",
+    name: "Chloé et Maxime",
+    photo: "/examples/couple-chloe-maxime-photo.webp",
+    film: "/examples/couple-chloe-maxime-pixar.webp",
+  },
+  {
+    id: "couple-maya-kevin",
+    name: "Maya et Kévin, avec Lina",
+    photo: "/examples/couple-maya-kevin-photo.webp",
+    film: "/examples/couple-maya-kevin-pixar.webp",
+  },
+  {
+    id: "couple-clara-louis",
+    name: "Clara et Louis, avec Biscuit",
+    photo: "/examples/couple-clara-louis-photo.webp",
+    film: "/examples/couple-clara-louis-pixar.webp",
   },
 ];
