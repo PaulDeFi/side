@@ -14,7 +14,10 @@ const HIDE_CTA = ["/offre", "/apercu", "/merci"];
 
 function Logo() {
   return (
-    <Link href="/" className="min-h-[44px] text-lg font-extrabold tracking-tight text-foreground">
+    <Link
+      href="/"
+      className="min-h-[44px] min-w-0 shrink text-[0.8rem] font-extrabold leading-none tracking-tight text-foreground whitespace-nowrap min-[380px]:text-lg"
+    >
       {BRAND.name}
     </Link>
   );
@@ -24,7 +27,12 @@ function NavLinks() {
   return (
     <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
       {NAV.map((item) => (
-        <Link key={item.href} href={item.href} className="inline-flex min-h-11 items-center hover:text-foreground">
+        <Link
+          key={item.href}
+          href={item.href}
+          data-testid={item.label === "Tarifs" ? "nav-tarifs" : undefined}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-foreground"
+        >
           {item.label}
         </Link>
       ))}
@@ -37,9 +45,11 @@ function HeaderCta({ hide }: { hide: boolean }) {
   return (
     <Link
       href="/creer"
-      className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 py-2 text-sm font-extrabold text-primary-foreground"
+      data-testid="header-cta"
+      className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-primary px-3 py-2 text-xs font-extrabold text-primary-foreground whitespace-nowrap min-[380px]:px-4 min-[380px]:text-sm"
     >
-      Créer mon film
+      <span className="min-[380px]:hidden">Créer</span>
+      <span className="hidden min-[380px]:inline">Créer mon film</span>
     </Link>
   );
 }
@@ -154,7 +164,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       {isHome ? (
         <>
           <div className="sheet mx-auto max-w-6xl px-5 py-3 sm:px-10">
-            <header className="flex items-center justify-between gap-3">
+            <header className="flex flex-nowrap items-center justify-between gap-2">
               <Logo />
               <NavLinks />
               <HeaderCta hide={hideCta} />
@@ -175,7 +185,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               {ORDER_DEADLINE.banner}
             </p>
           )}
-          <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <header className="flex flex-nowrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
             <Logo />
             <NavLinks />
             <HeaderCta hide={hideCta} />

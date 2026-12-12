@@ -80,6 +80,34 @@ test("bandeau de délai : tout le texte tient sur iPhone SE", async ({ page }) =
   expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight + 1);
 });
 
+test("header iPhone SE : logo et CTA sur une seule ligne", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  const header = page.locator("header").first();
+  const cta = page.getByTestId("header-cta");
+  await expect(header).toBeVisible();
+  await expect(cta).toBeVisible();
+  const headerBox = await header.boundingBox();
+  const ctaBox = await cta.boundingBox();
+  expect(headerBox).toBeTruthy();
+  expect(ctaBox).toBeTruthy();
+  expect(headerBox!.height).toBeLessThan(72);
+  expect(ctaBox!.y + ctaBox!.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height + 2);
+  expect(ctaBox!.x + ctaBox!.width).toBeLessThanOrEqual(headerBox!.x + headerBox!.width + 2);
+});
+
+test("nav Tarifs : au moins 44×44", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  const tarifs = page.getByTestId("nav-tarifs");
+  await expect(tarifs).toBeVisible();
+  const box = await tarifs.evaluate((el) => el.getBoundingClientRect());
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.width).toBeGreaterThanOrEqual(44);
+});
+
 test("funnel : tuiles destinataire avec image /funnel/<étape>/<option>.webp", async ({ page }) => {
   await page.goto("/creer");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);

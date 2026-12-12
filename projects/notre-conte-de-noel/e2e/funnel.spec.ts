@@ -75,11 +75,10 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await expect(page.getByTestId("photo-slot-name-buyer")).toHaveText("Paul");
 
   await page.getByTestId("consent-photo").check();
-  await page.getByTestId("input-photo").setInputFiles({
-    name: "portrait.png",
-    mimeType: "image/png",
-    buffer: PNG,
-  });
+  await page.getByTestId("input-photo").setInputFiles([
+    { name: "portrait.png", mimeType: "image/png", buffer: PNG },
+    { name: "portrait-2.png", mimeType: "image/png", buffer: PNG },
+  ]);
   await expect(page.getByTestId("photo-stored")).toBeVisible();
   await expect(page.getByTestId("photo-preview-recipient")).toBeVisible();
   await expect(page.getByTestId("photo-change-0")).toBeVisible();
@@ -88,6 +87,7 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await page.getByTestId("photo-continue").click();
   await expect(page.getByTestId("step-photo-qui")).toBeVisible();
   await page.getByTestId("who-assign-recipient-0").click();
+  await page.getByTestId("who-assign-buyer-1").click();
   await next(page);
   await maybeAppearance(page, "apparence-1", "autres");
   if (await page.getByTestId("step-autres").isVisible().catch(() => false)) {

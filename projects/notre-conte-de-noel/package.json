@@ -14,6 +14,7 @@
     "fulfill": "node --experimental-strip-types scripts/fulfill.ts"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.32",
     "@supabase/supabase-js": "2.89.0",
     "heic2any": "^0.0.4",
     "next": "16.4.6",

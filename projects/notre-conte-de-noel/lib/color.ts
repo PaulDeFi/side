@@ -2,6 +2,10 @@
 export const PINE = "#1b4d36";
 export const HOLLY = "#c8102e";
 export const GOLD = "#c9a227";
+/** Or assombri pour le texte sur blanc (AA). */
+export const GOLD_INK = "#8a6c12";
+export const MUTED_FG = "#5f686f";
+export const MUTED_BG = "#f2f8f3";
 export const WHITE = "#ffffff";
 
 function srgbChannel(byte: number): number {

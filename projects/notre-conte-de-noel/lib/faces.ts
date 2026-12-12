@@ -53,7 +53,9 @@ function cropToDataUrl(
   return canvas.toDataURL("image/jpeg", 0.86);
 }
 
-async function detectBoxes(bitmap: ImageBitmap): Promise<{ x: number; y: number; width: number; height: number }[]> {
+type Box = { x: number; y: number; width: number; height: number };
+
+async function nativeFaceBoxes(bitmap: ImageBitmap): Promise<Box[]> {
   const FaceDetectorCtor = (
     window as Window & { FaceDetector?: new (opts?: { fastMode?: boolean; maxDetectedFaces?: number }) => { detect: (img: ImageBitmap) => Promise<{ boundingBox: DOMRectReadOnly }[]> } }
   ).FaceDetector;
@@ -61,12 +63,25 @@ async function detectBoxes(bitmap: ImageBitmap): Promise<{ x: number; y: number;
   try {
     const detector = new FaceDetectorCtor({ fastMode: true, maxDetectedFaces: 8 });
     const hits = await detector.detect(bitmap);
-    return hits.map((hit) => ({
-      x: hit.boundingBox.x,
-      y: hit.boundingBox.y,
-      width: hit.boundingBox.width,
-      height: hit.boundingBox.height,
-    }));
+    return hits
+      .map((hit) => ({
+        x: hit.boundingBox.x,
+        y: hit.boundingBox.y,
+        width: hit.boundingBox.width,
+        height: hit.boundingBox.height,
+      }))
+      .filter((box) => box.width > 0 && box.height > 0);
+  } catch {
+    return [];
+  }
+}
+
+async function detectBoxes(bitmap: ImageBitmap): Promise<Box[]> {
+  const native = await nativeFaceBoxes(bitmap);
+  if (native.length) return native;
+  try {
+    const { mediaPipeFaceBoxes } = await import("./faces-mediapipe.ts");
+    return await mediaPipeFaceBoxes(bitmap);
   } catch {
     return [];
   }

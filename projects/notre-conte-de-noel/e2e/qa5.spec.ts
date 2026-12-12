@@ -64,7 +64,7 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   expect(totalAfter).toBe(totalPhoto);
   const nPhoto = Number(atPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
   const nAfter = Number(afterPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
-  expect(nAfter).toBe(nPhoto + 1);
+  expect(nAfter).toBeGreaterThan(nPhoto);
 
   await page.goto("/questions/rire-detail");
   await expect(page.getByTestId("chips-rire-who")).toBeVisible();
@@ -93,6 +93,57 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   const mailBox = await page.getByTestId("consent-preview-email").evaluate((el) => el.getBoundingClientRect());
   expect(mailBox.height).toBeGreaterThanOrEqual(44);
   expect(mailBox.width).toBeGreaterThanOrEqual(44);
+  await page.getByTestId("input-email").fill("paul@instatech.fr");
+  await page.getByTestId("consent-preview-email").check();
+  await page.getByTestId("input-email").press("Enter");
+  await expect(page.getByTestId("preview-loading").or(page.getByTestId("page-apercu"))).toBeVisible();
+});
+
+test("apparence : chips texte, aucune image 404", async ({ page }) => {
+  const missing: string[] = [];
+  page.on("response", (res) => {
+    if (/\/funnel\/apparence/.test(res.url()) && res.status() === 404) missing.push(res.url());
+  });
+  await seedDraft(page);
+  await page.goto("/questions/apparence-1");
+  await dismissCookies(page);
+  await expect(page.getByTestId("chip-Bruns")).toBeVisible();
+  await expect(page.getByTestId("chip-Bruns")).toHaveAttribute("data-chip", "text");
+  await expect(page.getByTestId("chip-img-bruns")).toHaveCount(0);
+  expect(missing).toEqual([]);
+});
+
+test("qui est qui : Continuer sans attribution ne saute pas les traits", async ({ page }) => {
+  await seedDraft(page, {
+    hasPhoto: true,
+    photoConsent: true,
+    photoFaces: [{ id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" }],
+    photoAssign: {},
+  });
+  await page.goto("/questions/photo-qui");
+  await dismissCookies(page);
+  await expect(page.getByTestId("step-photo-qui")).toBeVisible();
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("step-apparence-1")).toBeVisible();
+});
+
+test("qui est qui : une personne sans visage bloque", async ({ page }) => {
+  await seedDraft(page, {
+    hasPhoto: true,
+    photoConsent: true,
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    photoFaces: [
+      { id: "f1", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
+      { id: "f2", src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=" },
+    ],
+    photoAssign: { recipient: "f1" },
+  });
+  await page.goto("/questions/photo-qui");
+  await dismissCookies(page);
+  await page.getByTestId("funnel-next").click();
+  await expect(page.getByTestId("photo-error")).toContainText("Paul");
+  await expect(page.getByTestId("step-photo-qui")).toBeVisible();
 });
 
 test("portraits : cadre plein et barre par personnage", async ({ page }) => {

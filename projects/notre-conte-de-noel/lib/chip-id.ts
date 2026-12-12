@@ -95,6 +95,27 @@ export function chipImageSrc(step: string, optionId: string): string {
   return `/funnel/${step}/${optionId}.webp`;
 }
 
+const PLAIN_STEPS = new Set(["apparence-1", "apparence-2"]);
+
+export function isPlainChipStep(step: string): boolean {
+  return PLAIN_STEPS.has(step);
+}
+
+/** Chemin d'image seulement s'il existe ; jamais un 404 ni le surprise générique. */
+export function funnelImageIfPresent(
+  step: string,
+  optionId: string,
+  opts: { label?: string; tone?: string | null; context?: string | null } = {},
+): string | null {
+  const src = resolveFunnelImageSrc(step, optionId, opts);
+  const rel = assetRel(src);
+  if (!FUNNEL_ASSET_FILES.has(rel)) return null;
+  if (rel === "shared/surprise.webp" && optionId !== "surprise" && opts.label !== "Surprise") {
+    return null;
+  }
+  return src;
+}
+
 /** Slug des fichiers générés (apostrophe → tiret, parenthèses conservées en suffixe). */
 export function archiveSlug(label: string): string {
   return label

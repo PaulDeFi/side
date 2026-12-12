@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { chipId, FUNNEL_SHARED_SRC, resolveFunnelImageSrc } from "@/lib/chip-id";
+import { useEffect, useRef, useState } from "react";
+import { chipId, funnelImageIfPresent, isPlainChipStep } from "@/lib/chip-id";
 import { splitChips, type FunnelTone } from "@/lib/funnel";
 
-const IDLE =
+const TILE_IDLE =
   "min-h-11 overflow-hidden rounded-[24px] border border-border bg-card p-2 text-left active:scale-[0.99]";
-const ON =
+const TILE_ON =
   "min-h-11 overflow-hidden rounded-[24px] border-2 border-primary bg-card p-2 text-left text-foreground";
+const TEXT_IDLE =
+  "min-h-11 rounded-full border border-primary/35 bg-muted px-4 py-2 text-left text-sm font-medium text-foreground";
+const TEXT_ON =
+  "min-h-11 rounded-full border-2 border-primary bg-primary px-4 py-2 text-left text-sm font-medium text-primary-foreground";
 
 function customTestId(step: string): string {
   if (step === "lieu-detail") return "input-lieu-detail";
@@ -31,6 +35,7 @@ export function IllustratedChips({
   imageStep,
   tone = null,
   context = null,
+  plain = false,
 }: {
   step: string;
   options: string[];
@@ -43,14 +48,23 @@ export function IllustratedChips({
   imageStep?: string;
   tone?: FunnelTone | null;
   context?: string | null;
+  plain?: boolean;
 }) {
   const [broken, setBroken] = useState<Record<string, true>>({});
-  const [fallback, setFallback] = useState<Record<string, true>>({});
+  const autreInput = useRef<HTMLInputElement | null>(null);
   const selected = multiple ? splitChips(value) : value ? [value] : [];
   const known = new Set(options);
   const custom = selected.find((item) => item !== "Autre" && !known.has(item));
   const autreSelected = Boolean(autre && (selected.includes("Autre") || custom));
   const labels = autre ? [...options, "Autre"] : options;
+  const forcePlain = plain || isPlainChipStep(imageStep || step);
+
+  function srcFor(label: string, id: string): string | null {
+    if (forcePlain || broken[id]) return null;
+    return funnelImageIfPresent(imageStep || step, id, { label, tone, context });
+  }
+
+  const allPlain = labels.every((label) => !srcFor(label, chipId(label)));
 
   function chosen(label: string): boolean {
     if (label === "Autre") return autreSelected;
@@ -65,46 +79,56 @@ export function IllustratedChips({
     onPick(label);
   }
 
+  useEffect(() => {
+    if (!autreSelected) return;
+    autreInput.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    window.setTimeout(() => {
+      document.querySelector("[data-testid='funnel-next']")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 50);
+  }, [autreSelected]);
+
   return (
     <>
-      <div className="mt-6 grid grid-cols-2 gap-3" data-testid={`chips-${step}`}>
+      <div
+        className={allPlain ? "mt-6 flex flex-wrap gap-2" : "mt-6 grid grid-cols-2 gap-3"}
+        data-testid={`chips-${step}`}
+      >
         {labels.map((label) => {
           const id = chipId(label);
-          const resolved = resolveFunnelImageSrc(imageStep || step, id, { label, tone, context });
-          const src = fallback[id] ? FUNNEL_SHARED_SRC : resolved;
+          const src = srcFor(label, id);
+          const on = chosen(label);
+          if (!src) {
+            return (
+              <button
+                key={`${id}-${label}`}
+                type="button"
+                data-testid={`chip-${label}`}
+                data-option={id}
+                data-chip="text"
+                className={on ? TEXT_ON : TEXT_IDLE}
+                onClick={() => pick(label)}
+              >
+                {label}
+              </button>
+            );
+          }
           return (
             <button
               key={`${id}-${label}`}
               type="button"
               data-testid={`chip-${label}`}
               data-option={id}
-              className={chosen(label) ? ON : IDLE}
+              className={on ? TILE_ON : TILE_IDLE}
               onClick={() => pick(label)}
             >
               <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-muted">
-                {!broken[id] ? (
-                  <img
-                    src={src}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    data-testid={`chip-img-${id}`}
-                    onError={() => {
-                      if (src !== FUNNEL_SHARED_SRC) {
-                        setFallback((prev) => ({ ...prev, [id]: true }));
-                        return;
-                      }
-                      setBroken((prev) => ({ ...prev, [id]: true }));
-                    }}
-                  />
-                ) : (
-                  <span
-                    data-testid={`chip-fallback-${id}`}
-                    className="flex h-full w-full items-end justify-start p-3 font-serif text-3xl text-primary/40"
-                    aria-hidden
-                  >
-                    {label.slice(0, 1)}
-                  </span>
-                )}
+                <img
+                  src={src}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  data-testid={`chip-img-${id}`}
+                  onError={() => setBroken((prev) => ({ ...prev, [id]: true }))}
+                />
                 {plus ? (
                   <span
                     className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-primary text-lg font-extrabold text-primary-foreground"
@@ -121,6 +145,7 @@ export function IllustratedChips({
       </div>
       {autre && autreSelected ? (
         <input
+          ref={autreInput}
           data-testid={customTestId(step)}
           className="mt-4 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
           value={custom || ""}
