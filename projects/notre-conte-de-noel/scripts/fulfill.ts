@@ -37,6 +37,10 @@ if (!order) {
 
 if (action === "scenario") {
   const result = await runPaidToScenario(order);
+  if (result.blockedReason || !result.scenario) {
+    console.error(result.blockedReason || "Scénario bloqué.");
+    process.exit(1);
+  }
   order.scenario = result.scenario;
   order.status = "scenario_ready";
   await saveOrder(order);
@@ -45,9 +49,10 @@ if (action === "scenario") {
   order.status = "rendering";
   const result = await runApprovedToQa(order);
   order.filmPath = result.filmPath;
-  order.status = "qa_pending";
+  order.status = result.blockedReason ? "rendering" : "qa_pending";
   await saveOrder(order);
   console.log(result);
+  if (result.blockedReason) process.exit(1);
 } else {
   console.error("Action inconnue");
   process.exit(1);

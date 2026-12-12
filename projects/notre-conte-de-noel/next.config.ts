@@ -26,8 +26,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
     "/*": ["./fonts/**/*"],
+  },
+  outputFileTracingExcludes: {
+    "/*": ["**/ffmpeg-static/**"],
   },
   transpilePackages: ["heic2any", "@mediapipe/tasks-vision"],
   async headers() {
