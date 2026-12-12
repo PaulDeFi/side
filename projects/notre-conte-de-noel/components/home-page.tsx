@@ -96,7 +96,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa et Paul — le style,
-          pas encore un film client. La 3e paire arrive.
+          pas encore un film client.
         </p>
         <div className="mt-8">
           <PhotoTo3d />
@@ -155,12 +155,12 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section
-        className="rounded-[32px] bg-primary px-5 py-10 text-primary-foreground sm:px-10"
+        className="rounded-[32px] bg-primary px-5 py-10 text-pretty text-primary-foreground sm:px-10"
         id="delai"
         data-testid="deadline-banner"
       >
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Nous livrons pour le 24</h2>
-        <p className="mt-3 max-w-2xl text-primary-foreground/90">
+        <p className="mt-3 max-w-2xl text-pretty leading-snug text-primary-foreground/90">
           {ORDER_DEADLINE.banner} Vous validez le scénario, nous envoyons le film. Nous n'ouvrons l'Express (3 h) que
           les 22 et 23 décembre, selon la capacité.
         </p>

@@ -16,7 +16,7 @@ function Slot({
           className="flex h-44 w-full items-center justify-center rounded-2xl border border-dashed border-border bg-card text-center text-xs text-muted-foreground sm:h-56"
           data-testid="photo-to-3d-empty"
         >
-          Arrive bientôt
+          Photo à venir
         </div>
         <figcaption className="mt-2 text-center text-xs text-muted-foreground">{caption}</figcaption>
       </figure>
@@ -32,7 +32,7 @@ function Slot({
 
 export function PhotoTo3d() {
   return (
-    <div className="grid gap-6 sm:grid-cols-3" data-testid="photo-to-3d">
+    <div className="grid gap-6 sm:grid-cols-2" data-testid="photo-to-3d">
       {PHOTO_TO_PIXAR_PAIRS.map((pair) => (
         <article
           key={pair.id}
