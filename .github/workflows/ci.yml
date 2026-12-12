@@ -17,7 +17,7 @@ jobs:
   notre-conte-de-noel:
     name: Notre Conte de Noël
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: projects/notre-conte-de-noel
@@ -29,7 +29,9 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
       PREVIEW_IMAGE_PROVIDER: mock
       PREVIEW_AI_MAX_PER_IP: "50"
+      ADMIN_LOGIN_MAX_PER_IP: "50"
       LIBGL_ALWAYS_SOFTWARE: "1"
+      NEXT_PRIVATE_DISABLE_DEV_OVERLAY_UX: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -58,6 +60,7 @@ jobs:
         run: npx playwright install --with-deps chrome webkit firefox
 
       - name: E2E mobile + Lighthouse
+        timeout-minutes: 12
         run: npm run test:e2e
 
       - name: Upload reports

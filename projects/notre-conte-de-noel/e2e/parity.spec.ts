@@ -1,17 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64",
 );
-
-async function dismissCookies(page: Page) {
-  try {
-    await page.getByTestId("cookies-reject").click({ timeout: 8_000 });
-  } catch {
-    // déjà choisi
-  }
-}
 
 const RECIPIENTS: { label: string; coupleOccasions: boolean; unique: string }[] = [
   { label: "Mon mari", coupleOccasions: true, unique: "Depuis combien de temps ?" },

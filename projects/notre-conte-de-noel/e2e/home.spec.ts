@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { visibleRecipients } from "../lib/funnel.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
 
   await expect(page.getByTestId("hero-video").or(page.getByTestId("hero-still"))).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
@@ -50,7 +51,10 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
   await expect(page.getByTestId("photo-to-3d-pair-soon")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(0);
   await expect(page.getByTestId("still-carousel")).toBeVisible();
-  await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/funnel\/home\//);
+  await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute(
+    "src",
+    /funnel\/home\/|funnel%2Fhome%2F/,
+  );
   await expect(page.getByText("Le conte complet")).toHaveCount(0);
   await expect(page.getByText(/79,90/)).toHaveCount(0);
   await expect(page.getByTestId("pricing-pack")).toHaveCount(0);
@@ -77,7 +81,7 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
 test("footer compact sur iPhone SE, pas Offrir à", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   const footer = page.getByTestId("site-footer");
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.getByText("Offrir à")).toHaveCount(0);
@@ -91,7 +95,7 @@ test("footer compact sur iPhone SE, pas Offrir à", async ({ page }) => {
 test("bandeau de délai : tout le texte tient sur iPhone SE", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/aide");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   const banner = page.getByTestId("site-deadline-banner");
   await expect(banner).toBeVisible();
   await expect(banner).toContainText("21 décembre");
@@ -109,7 +113,7 @@ test("bandeau de délai : tout le texte tient sur iPhone SE", async ({ page }) =
 test("header iPhone SE : logo et CTA sur une seule ligne", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   const header = page.locator("header").first();
   const cta = page.getByTestId("header-cta");
   await expect(header).toBeVisible();
@@ -126,7 +130,7 @@ test("header iPhone SE : logo et CTA sur une seule ligne", async ({ page }) => {
 test("nav Tarifs : au moins 44×44", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   const tarifs = page.getByTestId("nav-tarifs");
   await expect(tarifs).toBeVisible();
   const box = await tarifs.evaluate((el) => el.getBoundingClientRect());
@@ -136,7 +140,7 @@ test("nav Tarifs : au moins 44×44", async ({ page }) => {
 
 test("funnel : tuiles destinataire avec image /funnel/<étape>/<option>.webp", async ({ page }) => {
   await page.goto("/creer");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await expect(page.getByTestId("step-destinataire")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("funnel-illustration")).toHaveCount(0);
@@ -146,7 +150,7 @@ test("funnel : tuiles destinataire avec image /funnel/<étape>/<option>.webp", a
 
 test("admin : le formulaire d'avis testeurs est là", async ({ page }) => {
   await page.goto("/admin");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await page.getByTestId("admin-password").fill("test-admin");
   await page.getByRole("button", { name: "Entrer" }).click();
   await expect(page.getByTestId("admin-testimonials")).toBeVisible();

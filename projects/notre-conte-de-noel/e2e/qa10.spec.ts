@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { DRAFT_STORAGE_KEY, EMPTY_DRAFT } from "../lib/funnel.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 test("hero : aucun 404 hero-9x16", async ({ page }) => {
   const missing: string[] = [];
@@ -7,7 +8,7 @@ test("hero : aucun 404 hero-9x16", async ({ page }) => {
     if (res.status() === 404 && res.url().includes("hero-9x16")) missing.push(res.url());
   });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await expect(page.getByTestId("hero-still").or(page.getByTestId("hero-video"))).toBeVisible();
   await page.waitForTimeout(400);
   expect(missing).toEqual([]);
@@ -15,7 +16,7 @@ test("hero : aucun 404 hero-9x16", async ({ page }) => {
 
 test("compteur : le total ne change pas du destinataire à l'occasion", async ({ page }) => {
   await page.goto("/creer");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await expect(page.getByTestId("step-destinataire")).toBeVisible();
   const first = await page.getByTestId("step-progress").innerText();
   const total1 = Number(first.match(/sur (\d+)/)?.[1] ?? 0);
@@ -30,7 +31,7 @@ test("compteur : le total ne change pas du destinataire à l'occasion", async ({
 test("footer : le second rang ne commence pas par un point médian", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   const footer = page.getByTestId("site-footer");
   await footer.scrollIntoViewIfNeeded();
   const text = (await footer.innerText()).replace(/\s+/g, " ");
@@ -44,7 +45,7 @@ test("footer : le second rang ne commence pas par un point médian", async ({ pa
 test("iPhone SE : padding sous les sections au moins aussi haut que la barre collante", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   const bar = page.getByTestId("home-sticky-cta");
   await expect(bar).toBeVisible();
   const barH = (await bar.boundingBox())?.height ?? 0;
@@ -64,7 +65,7 @@ test("prénoms identiques refusés", async ({ page }) => {
     },
   );
   await page.goto("/questions/prenom-destinataire");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await page.getByTestId("input-buyer-name").fill("Léa");
   await page.getByTestId("input-recipient-name").fill("Lea");
   await page.getByTestId("funnel-next").click();

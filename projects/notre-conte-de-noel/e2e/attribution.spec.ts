@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { EMPTY_DRAFT } from "../lib/funnel.ts";
 import { checkoutMetadata } from "../lib/utm.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const LANDING =
   "/?utm_source=meta&utm_medium=paid&utm_campaign=couple-deadline&utm_content=vid&utm_term=noel&fbclid=FbClick123&cid=111&asid=222&adid=333";
@@ -19,7 +20,7 @@ test("params ads survivent jusqu'au POST /api/checkout, metadata et event_id ali
   });
 
   await page.goto(LANDING);
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await page.goto("/creer");
   await page.goto("/aide");
 

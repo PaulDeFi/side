@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+const scriptEval = isDev ? " 'unsafe-eval'" : "";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://js.stripe.com https://connect.facebook.net",
+  `script-src 'self' 'unsafe-inline'${scriptEval} 'wasm-unsafe-eval' https://challenges.cloudflare.com https://js.stripe.com https://connect.facebook.net`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://www.facebook.com https://*.facebook.com https://*.fbcdn.net https://*.supabase.co",
   "font-src 'self'",
@@ -30,6 +33,9 @@ const showAllRecipients =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // CI e2e uses `next dev`. The default bottom-left issues badge sits on the
+  // cookie banner and intercepts Playwright clicks until the test times out.
+  devIndicators: process.env.CI ? false : { position: "top-right" },
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
     "/*": ["./fonts/**/*"],

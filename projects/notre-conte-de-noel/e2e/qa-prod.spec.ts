@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { EMPTY_DRAFT } from "../lib/funnel.ts";
+import { dismissCookies } from "./dismiss-cookies.ts";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -110,7 +111,7 @@ test("prod : /api/preview à l'étape e-mail ne doit pas renvoyer d'erreur", asy
   expect(body.id).toBeTruthy();
 
   await page.goto("/creer");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
+  await dismissCookies(page);
   await page.getByTestId("chip-Mon mari").click();
   await page.goto("/questions/email");
   await page.getByTestId("input-email").fill("paul@instatech.fr");

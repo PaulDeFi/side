@@ -147,7 +147,9 @@ test("MediaPipe est auto-hébergé, sans CDN", () => {
   const csp = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
   assert.doesNotMatch(csp, /jsdelivr/);
   assert.match(csp, /wasm-unsafe-eval/);
-  assert.ok(!csp.replaceAll("'wasm-unsafe-eval'", "").includes("'unsafe-eval'"));
+  assert.match(csp, /const scriptEval = isDev \? " 'unsafe-eval'" : ""/);
+  const productionCsp = csp.replace(/const scriptEval = isDev \? " 'unsafe-eval'" : "";/, "");
+  assert.ok(!productionCsp.replaceAll("'wasm-unsafe-eval'", "").includes("'unsafe-eval'"));
   assert.match(csp, /worker-src 'self' blob:/);
   const loader = readFileSync(new URL("./faces-mediapipe.ts", import.meta.url), "utf8");
   assert.equal(MEDIAPIPE_DELEGATE, "CPU");
