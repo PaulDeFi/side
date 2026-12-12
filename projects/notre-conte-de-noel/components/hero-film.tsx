@@ -3,14 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 
 const POSTER = "/films/hero-poster.webp";
-const SRC_WIDE = "/films/hero-16x9.mp4";
-const SRC_TALL = "/films/hero-9x16.mp4";
+const STILL = "/funnel/home/hero.webp";
 
-export function HeroFilm() {
+export function HeroFilm({
+  wideSrc,
+  tallSrc,
+}: {
+  wideSrc?: string | null;
+  tallSrc?: string | null;
+}) {
   const video = useRef<HTMLVideoElement | null>(null);
   const [active, setActive] = useState(false);
   const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
+  const hasVideo = Boolean(wideSrc || tallSrc);
 
   useEffect(() => {
     const el = video.current;
@@ -33,11 +39,11 @@ export function HeroFilm() {
     void el.play().catch(() => undefined);
   }, [active]);
 
-  if (failed) {
+  if (!hasVideo || failed) {
     return (
       <figure>
         <img
-          src="/funnel/home/hero.webp"
+          src={STILL}
           alt="Un couple sur son canapé regarde son propre film de Noël animé à la télévision"
           className="aspect-video w-full rounded-[32px] object-cover"
           data-testid="hero-still"
@@ -62,8 +68,8 @@ export function HeroFilm() {
       >
         {active ? (
           <>
-            <source src={SRC_WIDE} type="video/mp4" media="(min-width: 640px)" />
-            <source src={SRC_TALL} type="video/mp4" />
+            {wideSrc ? <source src={wideSrc} type="video/mp4" media="(min-width: 640px)" /> : null}
+            {tallSrc ? <source src={tallSrc} type="video/mp4" /> : wideSrc ? <source src={wideSrc} type="video/mp4" /> : null}
           </>
         ) : null}
       </video>

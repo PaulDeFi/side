@@ -13,6 +13,12 @@ test("gabarit : Il était une fois + 6 titres", () => {
   assert.match(story.opening, /^Il était une fois/i);
   assert.equal(story.chapters.length, 6);
   assert.equal(story.model, "fallback-template");
+  const ines = templateStoryPreview({
+    ...EMPTY_DRAFT,
+    recipientFirstName: "Inès",
+  });
+  assert.match(ines.chapters[0] || "", /d'Inès/);
+  assert.doesNotMatch(ines.chapters[0] || "", /de Inès/);
 });
 
 test("sans ANTHROPIC_API_KEY, generateStoryPreview reste sur le gabarit", async () => {

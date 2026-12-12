@@ -8,6 +8,7 @@ import { computeTotalCents, VOUCHER, type DurationId, type ExtraId, type Product
 import type { StoryPreview } from "./chapters.ts";
 import type { Utm } from "./utm.ts";
 import { EMPTY_UTM, normalizeUtm } from "./utm.ts";
+import { PHOTO_RETENTION } from "./brand.ts";
 
 export const ORDER_STATUSES = [
   "preview",
@@ -134,7 +135,7 @@ export function createOrderInput(params: {
     previewImageUrl: params.previewImageUrl,
     photoPath: params.draft.photoPath || undefined,
     customerToken: randomUUID(),
-    photosDeleteAfter: addDays(now, PHOTO_DAYS),
+    photosDeleteAfter: addDays(now, PHOTO_RETENTION.previewDays),
     filmDeleteAfter: addDays(now, FILM_DAYS),
     createdAt: now,
     updatedAt: now,

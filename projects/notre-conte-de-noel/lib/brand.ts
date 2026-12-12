@@ -52,7 +52,9 @@ export const GUARANTEE = {
 
 export const PHOTO_RETENTION = {
   daysAfterDelivery: 30,
+  previewDays: 7,
   label: "30 jours après la livraison",
+  previewLabel: "7 jours si vous n'avez pas commandé",
 } as const;
 
 export const SITE_URL =

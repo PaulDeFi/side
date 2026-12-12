@@ -54,7 +54,7 @@ export default function Page() {
       </p>
       <h2>Photos</h2>
       <p>
-        Les photos servent uniquement à produire le conte. Elles sont supprimées {PHOTO_RETENTION.label},
+        Les photos servent uniquement à produire le film. Elles sont supprimées {PHOTO_RETENTION.label},
         ou plus tôt sur demande.
       </p>
       <h2>IA et licence</h2>

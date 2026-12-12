@@ -27,9 +27,12 @@ import {
   nextStep,
   occasionsFor,
   photoConsentError,
+  FIRST_NAME_MAX,
+  photoNeedsMoreFaces,
   photoQuiState,
   placeDetailPlaceholder,
   prevStep,
+  sameFirstName,
   SHORT_FUNNEL_MAX,
   SHORT_FUNNEL_MIN,
   stepIndex,
@@ -230,6 +233,8 @@ test("compteur d'étapes : le parcours visible avance de 1 et le total ne recule
     hasPhoto: true,
     photoFaces: [{ id: "f1", src: "data:image/jpeg;base64,x" }],
   };
+  assert.equal(stepIndex("destinataire", EMPTY_DRAFT).total, stepIndex("destinataire", couple).total);
+  assert.equal(stepIndex("destinataire", couple).total, stepIndex("occasion", couple).total);
   assert.equal(stepIndex("destinataire", couple).total, stepIndex("email", withPlace).total);
   assert.equal(stepIndex("email", withOrigin).total, stepIndex("email", withPhoto).total);
   assert.equal(stepIndex("email", couple).total, stepIndex("email", withPhoto).total);
@@ -280,6 +285,16 @@ test("couple : vos prénoms sur une seule étape", () => {
     }),
     null,
   );
+  assert.match(
+    validateStep("prenom-destinataire", {
+      ...draft,
+      buyerFirstName: "Léa",
+      recipientFirstName: "Lea",
+    }) ?? "",
+    /identiques/,
+  );
+  assert.equal(sameFirstName("Inès", "Ines"), true);
+  assert.equal(FIRST_NAME_MAX, 24);
   assert.ok(!visibleSteps(draft).includes("prenom-acheteur"));
   assert.ok(visibleSteps(draft).includes("rire-what"));
   assert.equal(nextStep("rire-what", { ...draft, funnyDetail: "Un plat brûlé" }), "present");
@@ -496,6 +511,27 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
     "/funnel/histoire-detail/son-rire.webp",
   );
   assert.equal(neededContextVariants().length, 0);
+});
+
+test("rire-what ne répète pas Un cadeau raté ; Fier(e) comme Aimé(e)", () => {
+  const rireWhat = chipsFor("rire-what", "mari");
+  const rire = chipsFor("rire", "mari");
+  assert.ok(rire.includes("Un cadeau raté"));
+  assert.equal(rireWhat.includes("Un cadeau raté"), false);
+  assert.ok(chipsFor("sentiment", "mari").includes("Fier(e)"));
+  assert.equal(chipsFor("sentiment", "mari").includes("Fier / fière"), false);
+});
+
+test("une photo à un visage pour un couple : photoNeedsMoreFaces", () => {
+  const draft = {
+    ...EMPTY_DRAFT,
+    recipient: "mari" as const,
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    photoFaces: [{ id: "f1", src: "x" }],
+  };
+  assert.equal(photoNeedsMoreFaces(draft), true);
+  assert.match(validateStep("photo-qui", draft) ?? "", /assez de visages|Changez de photo/);
 });
 
 test("apparence et animaux : taches de rousseur, chiens et chats séparés", () => {

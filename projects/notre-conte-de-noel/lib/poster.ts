@@ -32,7 +32,7 @@ function esc(value: string): string {
 
 export function filmPosterTitle(draft: Draft): string {
   const who = titleFromDraft(draft);
-  if (!who || who === "Votre conte") return "La magie de Noël";
+  if (!who || who === "Votre conte" || who === "Votre film") return "La magie de Noël";
   return `${who} et la magie de Noël`;
 }
 

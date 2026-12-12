@@ -68,16 +68,15 @@ test("3. enfant : pas de « depuis combien de temps » ni « au travail »", asy
   await expect(page.getByText("Où l'histoire a-t-elle commencé ?")).toHaveCount(0);
 });
 
-test("7. /offrir-a-enfants saute l'étape destinataire", async ({ page }) => {
-  await page.goto("/offrir-a-enfants");
-  await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
-  await expect(page.getByTestId("cta-primary").first()).toHaveAttribute(
-    "href",
-    "/creer?destinataire=enfants",
-  );
-  await page.getByTestId("cta-primary").first().click();
-  await expect(page.getByTestId("step-destinataire")).toHaveCount(0);
-  await expect(page.getByTestId("step-occasion")).toBeVisible();
+test("7. parcours hors couple : 308 vers /offrir-a-couple", async ({ page }) => {
+  for (const path of ["/offrir-a-enfants", "/offrir-a-maman", "/offrir-a-grands-parents"]) {
+    const res = await page.goto(path);
+    expect(res?.url() ?? page.url()).toMatch(/\/offrir-a-couple\/?$/);
+  }
+  const creer = await page.goto("/creer?destinataire=enfants");
+  const landed = new URL(creer?.url() ?? page.url());
+  expect(landed.pathname.replace(/\/$/, "")).toBe("/offrir-a-couple");
+  expect(landed.searchParams.get("destinataire")).toBeNull();
 });
 
 test("8. Film sous 24 h, clôture le 21 à 23 h 59, pas d'Express affiché", async ({ page }) => {

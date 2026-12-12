@@ -3,11 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  BLUR_VARIANCE_MIN,
   DARK_LUMA_MAX,
   FACE_CROP_EDGE,
   FACE_DISPLAY_CSS,
   FACE_MIN_EDGE,
+  FACE_SHARP_EDGE,
   faceQualityWarning,
+  facesQualityWarning,
+  isBlurrySample,
   isSmallFace,
   laplacianVariance,
   meanLuma,
@@ -23,28 +27,90 @@ import {
   tileWindows,
 } from "./faces-mediapipe.ts";
 
-test("une image unie a une variance nulle, un damier a du contraste", () => {
-  const flat = new Uint8ClampedArray(8 * 8 * 4);
-  for (let i = 0; i < flat.length; i += 4) {
-    flat[i] = 80;
-    flat[i + 1] = 80;
-    flat[i + 2] = 80;
-    flat[i + 3] = 255;
-  }
-  assert.equal(laplacianVariance(flat, 8, 8), 0);
-
-  const checker = new Uint8ClampedArray(8 * 8 * 4);
-  for (let y = 0; y < 8; y += 1) {
-    for (let x = 0; x < 8; x += 1) {
-      const v = (x + y) % 2 === 0 ? 0 : 255;
-      const i = (y * 8 + x) * 4;
-      checker[i] = v;
-      checker[i + 1] = v;
-      checker[i + 2] = v;
-      checker[i + 3] = 255;
+function rgba(width: number, height: number, at: (x: number, y: number) => number): Uint8ClampedArray {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const v = at(x, y);
+      const i = (y * width + x) * 4;
+      data[i] = v;
+      data[i + 1] = v;
+      data[i + 2] = v;
+      data[i + 3] = 255;
     }
   }
-  assert.ok(laplacianVariance(checker, 8, 8) > 18);
+  return data;
+}
+
+/** Flou gaussien séparable (approximation) sur un canal recopié RGB. */
+function gaussianBlur(src: Uint8ClampedArray, width: number, height: number, sigma: number): Uint8ClampedArray {
+  const radius = Math.max(1, Math.ceil(sigma * 3));
+  const kernel: number[] = [];
+  let ksum = 0;
+  for (let i = -radius; i <= radius; i += 1) {
+    const w = Math.exp(-(i * i) / (2 * sigma * sigma));
+    kernel.push(w);
+    ksum += w;
+  }
+  for (let i = 0; i < kernel.length; i += 1) kernel[i] /= ksum;
+  const tmp = new Float32Array(width * height);
+  const out = new Uint8ClampedArray(src.length);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let acc = 0;
+      for (let k = -radius; k <= radius; k += 1) {
+        const xx = Math.min(width - 1, Math.max(0, x + k));
+        acc += src[(y * width + xx) * 4] * kernel[k + radius];
+      }
+      tmp[y * width + x] = acc;
+    }
+  }
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let acc = 0;
+      for (let k = -radius; k <= radius; k += 1) {
+        const yy = Math.min(height - 1, Math.max(0, y + k));
+        acc += tmp[yy * width + x] * kernel[k + radius];
+      }
+      const v = Math.round(acc);
+      const i = (y * width + x) * 4;
+      out[i] = v;
+      out[i + 1] = v;
+      out[i + 2] = v;
+      out[i + 3] = 255;
+    }
+  }
+  return out;
+}
+
+test("une image unie a une variance nulle, un damier a du contraste", () => {
+  const flat = rgba(8, 8, () => 80);
+  assert.equal(laplacianVariance(flat, 8, 8), 0);
+
+  const checker = rgba(8, 8, (x, y) => ((x + y) % 2 === 0 ? 0 : 255));
+  assert.ok(laplacianVariance(checker, 8, 8) > BLUR_VARIANCE_MIN);
+});
+
+test("flou fort (sigma 25 et 60) sur un crop 128 px : alerte, photo nette : pas d'alerte", () => {
+  assert.equal(FACE_SHARP_EDGE, 128);
+  const w = FACE_SHARP_EDGE;
+  const sharp = rgba(w, w, (x, y) => {
+    const cx = x - w / 2;
+    const cy = y - w / 2;
+    const r = Math.hypot(cx, cy);
+    if (r < 36) return 210;
+    if (r < 40) return 20;
+    const eye = Math.hypot(cx + 12, cy + 8) < 5 || Math.hypot(cx - 12, cy + 8) < 5;
+    return eye ? 15 : 160;
+  });
+  assert.equal(isBlurrySample(sharp, w, w), false);
+  assert.ok(laplacianVariance(sharp, w, w) >= BLUR_VARIANCE_MIN);
+
+  const sigma25 = gaussianBlur(sharp, w, w, 25);
+  const sigma60 = gaussianBlur(sharp, w, w, 60);
+  assert.equal(isBlurrySample(sigma25, w, w), true, `sigma25 var=${laplacianVariance(sigma25, w, w)}`);
+  assert.equal(isBlurrySample(sigma60, w, w), true, `sigma60 var=${laplacianVariance(sigma60, w, w)}`);
+  assert.ok(facesQualityWarning([{ blurry: true }])?.includes("floue"));
 });
 
 test("qualité photo : visage trop petit, flou ou sombre, sans bloquer", () => {

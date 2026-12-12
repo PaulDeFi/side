@@ -72,6 +72,7 @@ const LABEL_IDS: Record<string, string> = {
   Surprise: "surprise",
   "Aimé(e)": "aime",
   "Fier / fière": "fier",
+  "Fier(e)": "fier",
   "Ému(e)": "emu",
 };
 

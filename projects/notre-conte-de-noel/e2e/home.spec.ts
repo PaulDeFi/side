@@ -44,6 +44,8 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
   await expect(page.getByTestId("photo-to-3d-pair-paul")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-couple-d")).toBeVisible();
   await expect(page.getByTestId("photo-to-3d-pair-couple-e")).toBeVisible();
+  await expect(page.getByText("Couple D")).toHaveCount(0);
+  await expect(page.getByText("Couple E")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-pair-couple-f")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-pair-soon")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(0);
@@ -62,6 +64,7 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
   await expect(page.getByTestId("pricing-180")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vous recevez votre film sous 24 h", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vos questions" })).toBeVisible();
+  await expect(page.getByText(/autorité parentale/i)).toHaveCount(0);
   const homeBanner = page.getByTestId("deadline-banner");
   await expect(homeBanner).toBeVisible();
   const homeBox = await homeBanner.evaluate((el) => ({

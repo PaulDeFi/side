@@ -2,9 +2,15 @@ export type DetectedFace = {
   id: string;
   src: string;
   warning?: string;
+  blurry?: boolean;
+  dark?: boolean;
+  small?: boolean;
 };
 
-const BLUR_MIN = 18;
+/** Variance of Laplacian on a face crop resized so the short side is 128 px. */
+export const BLUR_VARIANCE_MIN = 14;
+/** Recadrage d'analyse : jamais en dessous de 128 px (pas le 64 px de l'image entière). */
+export const FACE_SHARP_EDGE = 128;
 /** Côté du cadre visage dans l'image d'origine. En dessous, ressemblance fragile. */
 export const FACE_MIN_EDGE = 160;
 /** Luminance moyenne 0–255. En dessous, la photo est trop sombre. */
@@ -67,6 +73,36 @@ export function laplacianVariance(data: Uint8ClampedArray, width: number, height
 export const FACE_DISPLAY_CSS = 144;
 export const FACE_CROP_EDGE = 512;
 
+export function isBlurrySample(data: Uint8ClampedArray, width: number, height: number): boolean {
+  return laplacianVariance(data, width, height) < BLUR_VARIANCE_MIN;
+}
+
+/** Une alerte globale : union des défauts de tous les visages. */
+export function facesQualityWarning(
+  faces: { blurry?: boolean; dark?: boolean; small?: boolean; warning?: string }[],
+): string | undefined {
+  return faceQualityWarning({
+    blurry: faces.some((face) => face.blurry),
+    dark: faces.some((face) => face.dark),
+    small: faces.some((face) => face.small),
+  });
+}
+
+function sampleFace(
+  bitmap: ImageBitmap,
+  box: { x: number; y: number; width: number; height: number },
+): { data: Uint8ClampedArray; width: number; height: number } | null {
+  const canvas = document.createElement("canvas");
+  const scale = FACE_SHARP_EDGE / Math.max(1, Math.min(box.width, box.height));
+  canvas.width = Math.max(FACE_SHARP_EDGE, Math.round(box.width * scale));
+  canvas.height = Math.max(FACE_SHARP_EDGE, Math.round(box.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(bitmap, box.x, box.y, box.width, box.height, 0, 0, canvas.width, canvas.height);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return { data: image.data, width: canvas.width, height: canvas.height };
+}
+
 function cropToDataUrl(
   bitmap: ImageBitmap,
   box: { x: number; y: number; width: number; height: number },
@@ -120,42 +156,46 @@ async function detectBoxes(bitmap: ImageBitmap): Promise<Box[]> {
   }
 }
 
+function qualityFromSample(
+  bitmap: ImageBitmap,
+  box: { x: number; y: number; width: number; height: number },
+): { blurry: boolean; dark: boolean; small: boolean } {
+  const small = isSmallFace(box);
+  const sample = sampleFace(bitmap, box);
+  if (!sample) return { blurry: false, dark: false, small };
+  return {
+    blurry: isBlurrySample(sample.data, sample.width, sample.height),
+    dark: meanLuma(sample.data) < DARK_LUMA_MAX,
+    small,
+  };
+}
+
 export async function facesFromFile(file: File): Promise<{ faces: DetectedFace[]; blurry: boolean }> {
   const bitmap = await createImageBitmap(file);
-  const sample = document.createElement("canvas");
-  const sw = 64;
-  const sh = Math.max(1, Math.round((bitmap.height / bitmap.width) * sw));
-  sample.width = sw;
-  sample.height = sh;
-  const sctx = sample.getContext("2d");
-  if (!sctx) {
-    bitmap.close();
-    throw new Error("Nous n'avons pas pu analyser cette photo.");
-  }
-  sctx.drawImage(bitmap, 0, 0, sw, sh);
-  const pixels = sctx.getImageData(0, 0, sw, sh).data;
-  const blurry = laplacianVariance(pixels, sw, sh) < BLUR_MIN;
-  const dark = meanLuma(pixels) < DARK_LUMA_MAX;
   const boxes = await detectBoxes(bitmap);
   const faces: DetectedFace[] = [];
   if (boxes.length === 0) {
-    const tiny = isSmallFace({ width: bitmap.width, height: bitmap.height });
+    const quality = qualityFromSample(bitmap, { x: 0, y: 0, width: bitmap.width, height: bitmap.height });
+    const warning =
+      faceQualityWarning(quality) ||
+      "Nous n'avons pas détecté de visage. Vous pouvez quand même l'attribuer, ou changer de photo.";
     faces.push({
       id: crypto.randomUUID(),
       src: cropToDataUrl(bitmap, { x: 0, y: 0, width: bitmap.width, height: bitmap.height }),
-      warning:
-        faceQualityWarning({ blurry, dark, small: tiny }) ||
-        "Nous n'avons pas détecté de visage. Vous pouvez quand même l'attribuer, ou changer de photo.",
+      warning,
+      ...quality,
     });
   } else {
     for (const box of boxes) {
+      const quality = qualityFromSample(bitmap, box);
       faces.push({
         id: crypto.randomUUID(),
         src: cropToDataUrl(bitmap, box),
-        warning: faceQualityWarning({ blurry, dark, small: isSmallFace(box) }),
+        warning: faceQualityWarning(quality),
+        ...quality,
       });
     }
   }
   bitmap.close();
-  return { faces, blurry };
+  return { faces, blurry: faces.some((face) => face.blurry) };
 }

@@ -138,6 +138,9 @@ test("pages légales : pas de placeholder, L221-28, médiateur à désigner", ()
   assert.doesNotMatch(blob, /\bXXX\b/);
   assert.doesNotMatch(blob, /à compléter/i);
   assert.match(blob, /L221-28 3° et 13°/);
+  const privacy = readFileSync(path.join(process.cwd(), "app/confidentialite/page.tsx"), "utf8");
+  assert.match(privacy, /7 jours/);
+  assert.match(privacy, /aperçu/);
   assert.match(blob, /profession libérale non réglementée|companyLine/);
   assert.match(COMPANY.mediateur, /en cours de désignation/);
 });

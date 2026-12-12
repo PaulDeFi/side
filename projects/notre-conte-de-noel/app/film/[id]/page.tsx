@@ -27,7 +27,7 @@ export default async function Page({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-serif text-4xl">{order.scenario?.title || "Votre conte"}</h1>
+      <h1 className="font-serif text-4xl">{order.scenario?.title || "Votre film"}</h1>
       <p className="mt-3 text-sm text-muted-foreground">Film généré par IA. Usage privé. Ne pas revendre.</p>
       {order.status === "delivered" && order.filmPath ? (
         <video className="mt-6 w-full rounded-3xl bg-night" controls src={filmSrc} />

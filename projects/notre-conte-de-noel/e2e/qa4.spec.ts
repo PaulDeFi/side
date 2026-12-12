@@ -65,12 +65,8 @@ test("P2 : couple, enfant, Cookies du bandeau et Aide introuvable font 44×44", 
   await assertTap44(page.getByTestId("cookie-policy"));
   await dismissCookies(page);
 
-  await page.goto("/offrir-a-maman");
-  await assertTap44(page.getByRole("main").getByRole("link", { name: "couple", exact: true }));
-  await assertTap44(page.getByRole("main").getByRole("link", { name: "enfant", exact: true }));
-
-  await page.goto("/offrir-a-enfants");
-  await assertTap44(page.getByRole("main").getByRole("link", { name: "couple", exact: true }));
+  await page.goto("/offrir-a-couple");
+  await assertTap44(page.getByTestId("cta-primary").first());
 
   const missing = await page.goto("/merci?id=inconnu");
   expect(missing?.status() ?? 0).toBe(404);

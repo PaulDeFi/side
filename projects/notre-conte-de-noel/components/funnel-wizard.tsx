@@ -30,6 +30,8 @@ import {
   needsSecondName,
   nextStep,
   occasionsFor,
+  FIRST_NAME_MAX,
+  photoNeedsMoreFaces,
   photoQuiState,
   prevStep,
   stepIndex,
@@ -275,7 +277,7 @@ export function FunnelWizard({
         persist(nextDraft);
         setDraft(nextDraft);
         setWhoSkipAsk(false);
-        goTo(nextStep(step, nextDraft));
+        goTo(nextStep("photo-qui", nextDraft));
         return;
       }
       void (async () => {
@@ -405,7 +407,7 @@ export function FunnelWizard({
             <div className="mb-4">
               <FilmPromiseBanner testId="film-promise-funnel" />
             </div>
-            <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce conte ?')}</h1>
+            <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce film ?')}</h1>
             <IllustratedChips
               tone={tone}
               context={draft.recipient}
@@ -676,6 +678,21 @@ export function FunnelWizard({
               assign[role] = faceId;
               patch({ photoAssign: assign });
             }}
+            onChangePhoto={() => router.push("/questions/photo")}
+            onSkipPhoto={() => {
+              const nextDraft = {
+                ...draft,
+                hasPhoto: false,
+                photos: {},
+                photoPath: "",
+                photoFaces: [],
+                photoAssign: {},
+              };
+              persist(nextDraft);
+              setDraft(nextDraft);
+              setWhoSkipAsk(false);
+              goTo(nextStep("photo-qui", nextDraft));
+            }}
           />
         )}
 
@@ -701,9 +718,10 @@ export function FunnelWizard({
                     value={draft.buyerFirstName}
                     onChange={(e) => patch({ buyerFirstName: e.target.value })}
                     autoComplete="given-name"
-                    maxLength={24}
+                    maxLength={FIRST_NAME_MAX}
                     placeholder="Votre prénom"
                   />
+                  <NameCounter value={draft.buyerFirstName} />
                 </label>
                 <label className="block text-sm font-medium">
                   Le prénom de votre conjoint(e)
@@ -713,9 +731,10 @@ export function FunnelWizard({
                     value={draft.recipientFirstName}
                     onChange={(e) => patch({ recipientFirstName: e.target.value })}
                     autoComplete="off"
-                    maxLength={24}
+                    maxLength={FIRST_NAME_MAX}
                     placeholder="Prénom de votre conjoint(e)"
                   />
+                  <NameCounter value={draft.recipientFirstName} />
                 </label>
               </>
             ) : (
@@ -726,9 +745,10 @@ export function FunnelWizard({
                   value={draft.recipientFirstName}
                   onChange={(e) => patch({ recipientFirstName: e.target.value })}
                   autoComplete="off"
-                  maxLength={24}
+                  maxLength={FIRST_NAME_MAX}
                   placeholder="Prénom"
                 />
+                <NameCounter value={draft.recipientFirstName} />
                 {needsSecondName(draft.recipient) ? (
                   <label className="block text-sm">
                     Un second prénom, si besoin (optionnel)
@@ -737,9 +757,10 @@ export function FunnelWizard({
                       className="mt-1 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
                       value={draft.recipientSecondName}
                       onChange={(e) => patch({ recipientSecondName: e.target.value })}
-                      maxLength={24}
+                      maxLength={FIRST_NAME_MAX}
                       placeholder="Optionnel"
                     />
+                    <NameCounter value={draft.recipientSecondName} />
                   </label>
                 ) : null}
               </>
@@ -766,9 +787,10 @@ export function FunnelWizard({
               value={draft.buyerFirstName}
               onChange={(e) => patch({ buyerFirstName: e.target.value })}
               autoComplete="given-name"
-              maxLength={24}
+              maxLength={FIRST_NAME_MAX}
               placeholder="Votre prénom"
             />
+            <NameCounter value={draft.buyerFirstName} />
           </fieldset>
         )}
 
@@ -951,12 +973,12 @@ export function FunnelWizard({
 
         {step === "livre" && (
           <fieldset>
-            <h1 className={titleClass}>{nbspFr('Le même conte en livre PDF ?')}</h1>
+            <h1 className={titleClass}>{nbspFr('Le même film en livre PDF ?')}</h1>
             <p className="mt-3 text-sm text-muted-foreground">
               {EXTRAS.book.pitch} {euros(EXTRAS.book.priceCents)} TTC. L'exemple ci-dessous n'est pas encore votre livre.
             </p>
             <div className="mt-4 overflow-hidden rounded-[24px] border border-border bg-card p-4">
-              <p className="font-serif text-2xl">{draft.recipientFirstName || "Votre"} conte</p>
+              <p className="font-serif text-2xl">{draft.recipientFirstName || "Votre"} film</p>
               <p className="mt-2 text-sm text-muted-foreground">Pages illustrées après l'achat, pas avant.</p>
             </div>
             <div className="mt-6 grid gap-3">
@@ -1063,7 +1085,7 @@ export function FunnelWizard({
       ) : null}
 
       <div className={`mt-6 flex gap-3 ${step === "portraits" ? "sticky bottom-0 z-10 -mx-4 bg-background px-4 py-3" : ""}`}>
-        {(autreOpen ||
+        {((autreOpen ||
           ![
             "destinataire",
             "occasion",
@@ -1082,7 +1104,8 @@ export function FunnelWizard({
             "chanson",
             "livre",
             "photo",
-          ].includes(step)) ? (
+          ].includes(step)) &&
+          !(step === "photo-qui" && photoNeedsMoreFaces(draft))) ? (
           <button
             type="button"
             data-testid="funnel-next"
@@ -1103,6 +1126,17 @@ export function FunnelWizard({
         ) : null}
       </div>
     </div>
+  );
+}
+
+function NameCounter({ value }: { value: string }) {
+  const n = value.length;
+  if (!n) return null;
+  return (
+    <p className="mt-1 text-xs text-muted-foreground" data-testid="name-counter">
+      {n}/{FIRST_NAME_MAX}
+      {n >= FIRST_NAME_MAX ? " — 24 caractères, c'est le maximum." : ""}
+    </p>
   );
 }
 
