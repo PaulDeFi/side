@@ -33,6 +33,9 @@ export function laplacianVariance(data: Uint8ClampedArray, width: number, height
   return sumSq / n - mean * mean;
 }
 
+/** Recadrage visage : 512 px max, jamais plus grand que la source (2× d'un affichage 144–192 px). */
+export const FACE_CROP_EDGE = 512;
+
 function cropToDataUrl(
   bitmap: ImageBitmap,
   box: { x: number; y: number; width: number; height: number },
@@ -43,8 +46,7 @@ function cropToDataUrl(
   const w = Math.min(bitmap.width - x, box.width * (1 + pad * 2));
   const h = Math.min(bitmap.height - y, box.height * (1 + pad * 2));
   const canvas = document.createElement("canvas");
-  const edge = 512;
-  const scale = Math.min(1, edge / Math.max(w, h));
+  const scale = Math.min(1, FACE_CROP_EDGE / Math.max(w, h));
   canvas.width = Math.max(1, Math.round(w * scale));
   canvas.height = Math.max(1, Math.round(h * scale));
   const ctx = canvas.getContext("2d");

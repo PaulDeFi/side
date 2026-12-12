@@ -1,5 +1,7 @@
 "use client";
 
+import { NaturalFitImg } from "@/components/natural-fit-img";
+import { FACE_CROP_EDGE } from "@/lib/faces";
 import { funnelCharacters, type Draft, type PortraitRole } from "@/lib/funnel";
 
 export function PhotoWhoStep({
@@ -28,10 +30,15 @@ export function PhotoWhoStep({
             className="flex w-[min(100%,11rem)] flex-col items-center rounded-[28px] border border-border bg-card p-3"
             data-testid={`who-face-${index}`}
           >
-            <img
+            <NaturalFitImg
               src={face.src}
               alt=""
-              className="aspect-square w-32 rounded-full object-cover object-center sm:w-36"
+              width={FACE_CROP_EDGE}
+              height={FACE_CROP_EDGE}
+              maxCssPx={144}
+              sizes="144px"
+              round
+              className="rounded-full object-cover object-center"
             />
             {face.warning ? <p className="mt-2 text-center text-sm text-primary">{face.warning}</p> : null}
             <div className="mt-3 grid w-full gap-2">

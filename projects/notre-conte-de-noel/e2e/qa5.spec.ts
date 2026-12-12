@@ -241,7 +241,17 @@ test("ami et autre : tuiles couple et Surprise en chips texte", async ({ page })
     await page.goto("/questions/essentiel");
     await expect(page.getByTestId("chip-Surprise")).toHaveAttribute("data-chip", "text");
     await expect(page.getByTestId("chip-img-surprise")).toHaveCount(0);
+    await expect(page.locator('[data-testid^="chip-img-"][src*="couple-"]')).toHaveCount(0);
+
+    await page.goto("/questions/lieu");
+    await expect(page.locator('[data-testid^="chip-img-"][src*="couple-"]')).toHaveCount(0);
   }
+
+  await seedDraft(page, { recipient: "autre" });
+  await page.goto("/questions/autres");
+  await dismissCookies(page);
+  await expect(page.getByTestId("chip-Personne d'autre")).toHaveAttribute("data-chip", "text");
+  await expect(page.getByTestId("chip-img-personne-dautre")).toHaveCount(0);
 });
 
 test("univers Étoiles : pas de --destinataire hors flux enfant", async ({ page }) => {

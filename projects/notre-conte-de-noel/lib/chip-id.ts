@@ -151,10 +151,22 @@ export function isCoupleOnlyOption(step: string, optionId: string): boolean {
   return SHARED_COUPLE_OPTIONS.some((row) => row.step === step && row.option === optionId);
 }
 
-/** Ami(e) et « quelqu'un d'autre » : pas l'image de couple pour ces 4 tuiles. */
+/** Fichier préfixé couple- : dessin du couple adulte, pas un ami ni « quelqu'un d'autre ». */
+export function isCoupleDrawnFile(rel: string): boolean {
+  const file = rel.split("/").pop() || "";
+  return file.startsWith("couple-");
+}
+
+/** Surprise et « Personne d'autre » : chip texte, jamais une case vide. */
+export function isTextOnlyChip(optionId: string, label?: string): boolean {
+  if (optionId === "surprise" || optionId === "personne-dautre") return true;
+  return label === "Surprise" || label === "Personne d'autre";
+}
+
+/** Ami(e) et « quelqu'un d'autre » : pas l'image de couple (liste fixe ou fichier couple-*). */
 export function hideCoupleFallback(step: string, optionId: string, tone?: string | null): boolean {
-  if (!isCoupleOnlyOption(step, optionId)) return false;
-  return tone === "ami" || tone === "autre";
+  if (tone !== "ami" && tone !== "autre") return false;
+  return isCoupleOnlyOption(step, optionId);
 }
 
 /** Chemin réel sous /funnel/, d'après l'option du code, le ton, et le manifeste des fichiers. */
@@ -198,11 +210,13 @@ export function funnelImageIfPresent(
   optionId: string,
   opts: { label?: string; tone?: string | null; context?: string | null } = {},
 ): string | null {
+  if (isTextOnlyChip(optionId, opts.label)) return null;
   if (hideCoupleFallback(step, optionId, opts.tone)) return null;
   const src = resolveFunnelImageSrc(step, optionId, opts);
   const rel = assetRel(src);
   if (!FUNNEL_ASSET_FILES.has(rel)) return null;
   if (rel === "shared/surprise.webp") return null;
+  if ((opts.tone === "ami" || opts.tone === "autre") && isCoupleDrawnFile(rel)) return null;
   return src;
 }
 

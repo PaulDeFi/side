@@ -61,7 +61,7 @@ export function characterPrompt(draft: Draft, role: PortraitRole, name: string):
 export function characterTemplateSvg(name: string, role: PortraitRole): string {
   const fill = role === "pet" ? "#C4A35A" : "#F6EBD8";
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" role="img" aria-label="Portrait ${esc(name)}">
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520" role="img" aria-label="Portrait ${esc(name)}">
   <rect width="400" height="520" fill="#1C2740"/>
   <circle cx="200" cy="210" r="78" fill="${fill}"/>
   <ellipse cx="200" cy="400" rx="110" ry="90" fill="${fill}" opacity="0.85"/>

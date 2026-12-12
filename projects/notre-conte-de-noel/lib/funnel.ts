@@ -464,16 +464,28 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
 }
 
 /**
- * Le total suit le parcours réel (étapes visibles).
- * Le compteur avance de 1 et le dernier pas est N sur N.
+ * Total figé dès le destinataire : skips court / univers / acheteur, pas les skips
+ * « pas encore de lieu » ni photo-qui (le chemin apparence est plus long, le dénominateur
+ * ne recule jamais : 22 → 23 → 24 → 23).
  */
+function progressSkip(step: FunnelStep, draft: Draft): boolean {
+  if (step === "figures") return true;
+  if (draft.short && SHORT_SKIP.has(step)) return true;
+  if ((step === "univers" || step === "doudou") && !isChildRecipient(draft.recipient)) return true;
+  if ((step === "prenom-acheteur" || step === "apparence-2") && isChildRecipient(draft.recipient)) {
+    return true;
+  }
+  if (step === "photo-qui") return true;
+  return false;
+}
+
 export function progressPool(draft: Draft): FunnelStep[] {
-  return visibleSteps(draft);
+  return stepPool(draft).filter((step) => !progressSkip(step, draft));
 }
 
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
   const shown = visibleSteps(draft);
-  const total = Math.max(1, shown.length);
+  const total = Math.max(1, progressPool(draft).length, shown.length);
   const idx = shown.indexOf(current);
   if (idx >= 0) return { current: idx + 1, total };
   const all = stepPool(draft);

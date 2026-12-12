@@ -1,6 +1,6 @@
 import type { FunnelStep } from "./funnel.ts";
 
-export type IllustrationSlot = { src: string; alt: string };
+export type IllustrationSlot = { src: string; alt: string; width?: number; height?: number };
 
 export const ILLUSTRATION_MANIFEST: {
   source: string;
@@ -23,7 +23,7 @@ export const ILLUSTRATION_MANIFEST: {
     { id: "12-sapin-famille", src: "/funnel/home/carousel-12-sapin-famille.webp", alt: "Une famille qui pose l'étoile sur le sapin" },
   ],
   funnel: {
-    chanson: { src: "/funnel/chanson/oui.webp", alt: "Un couple qui chante près du piano" },
-    livre: { src: "/funnel/livre/oui.webp", alt: "Des enfants qui lisent un livre de conte illustré" },
+    chanson: { src: "/funnel/chanson/oui.webp", alt: "Un couple qui chante près du piano", width: 512, height: 512 },
+    livre: { src: "/funnel/livre/oui.webp", alt: "Des enfants qui lisent un livre de conte illustré", width: 512, height: 512 },
   },
 };
