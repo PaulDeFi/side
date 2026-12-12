@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { CONSENT_COPY } from "@/lib/consent";
-import { facesFromFile } from "@/lib/faces";
+import { NaturalFitImg } from "@/components/natural-fit-img";
+import { FACE_CROP_EDGE, facesFromFile } from "@/lib/faces";
 import {
   applyCharacterPhoto,
   funnelCharacters,
@@ -220,7 +221,17 @@ export function PhotoStep({
       <div className="mt-6 space-y-4" data-testid="photo-slots">
         {faces.map((face, index) => (
           <article key={face.id} className="rounded-[28px] border border-border bg-muted p-3" data-testid={`photo-face-${index}`}>
-            <img src={face.src} alt="" className="mx-auto aspect-square w-40 rounded-full object-cover object-center sm:w-48" data-testid={index === 0 ? "photo-preview-recipient" : undefined} />
+            <NaturalFitImg
+              src={face.src}
+              alt=""
+              width={FACE_CROP_EDGE}
+              height={FACE_CROP_EDGE}
+              maxCssPx={192}
+              sizes="(min-width: 640px) 192px, 160px"
+              round
+              className="mx-auto rounded-full object-cover object-center"
+              testId={index === 0 ? "photo-preview-recipient" : undefined}
+            />
             {face.warning ? (
               <p className="mt-2 text-sm text-primary" data-testid={`photo-face-warning-${index}`}>
                 {face.warning}

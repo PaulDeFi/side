@@ -7,7 +7,9 @@ import {
   contextKeys,
   neededContextVariants,
   funnelImageIfPresent,
+  isCoupleDrawnFile,
   isPlainChipStep,
+  isTextOnlyChip,
   resolveFunnelImageSrc,
 } from "./chip-id.ts";
 import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
@@ -193,7 +195,7 @@ test("figures sautée : on passe à livre, pas au début", () => {
   assert.equal(nextStep("livre", EMPTY_DRAFT), "portraits");
 });
 
-test("compteur d'étapes : le parcours visible avance de 1 et finit à N sur N", () => {
+test("compteur d'étapes : le parcours visible avance de 1 et le total ne recule pas", () => {
   const couple = { ...EMPTY_DRAFT, recipient: "mari" as const };
   const shown = visibleSteps(couple);
   assert.ok(!shown.includes("univers"));
@@ -207,13 +209,22 @@ test("compteur d'étapes : le parcours visible avance de 1 et finit à N sur N",
   const first = stepIndex(shown[0], couple);
   const last = stepIndex(shown.at(-1)!, couple);
   assert.equal(first.current, 1);
-  assert.equal(last.current, last.total);
-  assert.equal(last.total, shown.length);
+  assert.equal(last.current, shown.length);
+  assert.ok(last.total >= last.current);
   const withPlace = { ...couple, place: "Au travail" };
   const duree = stepIndex("duree", withPlace);
   const lieu = stepIndex("lieu", withPlace);
   assert.equal(lieu.current, duree.current + 1);
   assert.equal(lieu.total, duree.total);
+  const withOrigin = { ...withPlace, originStory: "Un regard" };
+  const withPhoto = {
+    ...withOrigin,
+    hasPhoto: true,
+    photoFaces: [{ id: "f1", src: "data:image/jpeg;base64,x" }],
+  };
+  assert.equal(stepIndex("destinataire", couple).total, stepIndex("email", withPlace).total);
+  assert.equal(stepIndex("email", withOrigin).total, stepIndex("email", withPhoto).total);
+  assert.equal(stepIndex("email", couple).total, stepIndex("email", withPhoto).total);
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {
@@ -332,6 +343,27 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
   assert.equal(
     funnelImageIfPresent("present-detail", "soirees-jeux", { label: "Soirées jeux", tone: "autre" }),
     null,
+  );
+  assert.equal(isTextOnlyChip("surprise", "Surprise"), true);
+  assert.equal(isTextOnlyChip("personne-dautre", "Personne d'autre"), true);
+  assert.equal(isCoupleDrawnFile("lieu/couple-au-travail.webp"), true);
+  assert.equal(isCoupleDrawnFile("lieu/ami-a-l-ecole.webp"), false);
+  assert.equal(
+    funnelImageIfPresent("lieu", "au-travail", { label: "Au travail", tone: "autre", context: "autre" }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("essentiel", "un-lieu", { label: "Un lieu", tone: "autre", context: "autre" }),
+    null,
+  );
+  assert.equal(
+    funnelImageIfPresent("lieu", "a-l-ecole", { label: "À l'école", tone: "ami", context: "meilleure-amie" }),
+    "/funnel/lieu/ami-a-l-ecole.webp",
+  );
+  assert.ok(
+    funnelImageIfPresent("lieu", "au-travail", { label: "Au travail", tone: "couple", context: "mari" })?.includes(
+      "couple-",
+    ),
   );
   assert.ok(
     funnelImageIfPresent("histoire-detail", "son-rire", { label: "Son rire", tone: "couple", context: "mari" }),

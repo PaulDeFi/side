@@ -46,6 +46,7 @@ import { applyPortrait } from "@/lib/portraits";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 import { FunnelIllustration } from "@/components/funnel-illustration";
+import { NaturalFitImg } from "@/components/natural-fit-img";
 import { IllustratedChips } from "@/components/illustrated-chips";
 import { PhotoStep } from "@/components/photo-step";
 import { PhotoWhoStep } from "@/components/photo-who-step";
@@ -1157,9 +1158,20 @@ function PortraitsStep({
           const active = busyRole === c.role;
           return (
             <article key={c.role} className="overflow-hidden rounded-3xl border border-border bg-card" data-testid={`portrait-${c.role}`}>
-              <div className="relative mx-auto aspect-[3/4] max-h-[42vh] w-full bg-muted" data-testid={`portrait-frame-${c.role}`}>
+              <div
+                className={`relative mx-auto flex w-full items-center justify-center bg-muted ${src ? "min-h-40" : "aspect-[3/4] max-h-[42vh]"}`}
+                data-testid={`portrait-frame-${c.role}`}
+              >
                 {src ? (
-                  <img src={src} alt="" className="h-full w-full object-cover" />
+                  <NaturalFitImg
+                    src={src}
+                    alt=""
+                    width={src.startsWith("data:image/svg") ? 400 : 768}
+                    height={src.startsWith("data:image/svg") ? 520 : 1024}
+                    maxCssPx={768}
+                    sizes="(min-width: 640px) 360px, 90vw"
+                    className="max-h-[min(42vh,1024px)] object-contain"
+                  />
                 ) : (
                   <p className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
                     {active ? `Dessin de ${c.name}…` : `${c.name}, en attente`}

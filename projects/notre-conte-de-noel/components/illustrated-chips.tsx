@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chipId, funnelImageIfPresent, isPlainChipStep } from "@/lib/chip-id";
+import { chipId, funnelImageIfPresent, isPlainChipStep, isTextOnlyChip } from "@/lib/chip-id";
 import { splitChips, type FunnelTone } from "@/lib/funnel";
 
 const TILE_IDLE =
@@ -60,11 +60,12 @@ export function IllustratedChips({
   const forcePlain = plain || isPlainChipStep(imageStep || step);
 
   function srcFor(label: string, id: string): string | null {
-    if (forcePlain || broken[id]) return null;
+    if (forcePlain || broken[id] || isTextOnlyChip(id, label)) return null;
     return funnelImageIfPresent(imageStep || step, id, { label, tone, context });
   }
 
-  const allPlain = labels.every((label) => !srcFor(label, chipId(label)));
+  const tiles = labels.filter((label) => Boolean(srcFor(label, chipId(label))));
+  const texts = labels.filter((label) => !srcFor(label, chipId(label)));
 
   function chosen(label: string): boolean {
     if (label === "Autre") return autreSelected;
@@ -87,61 +88,69 @@ export function IllustratedChips({
     }, 50);
   }, [autreSelected]);
 
+  function textButton(label: string) {
+    const id = chipId(label);
+    const on = chosen(label);
+    return (
+      <button
+        key={`${id}-${label}`}
+        type="button"
+        data-testid={`chip-${label}`}
+        data-option={id}
+        data-chip="text"
+        className={on ? TEXT_ON : TEXT_IDLE}
+        onClick={() => pick(label)}
+      >
+        {label}
+      </button>
+    );
+  }
+
+  function tileButton(label: string) {
+    const id = chipId(label);
+    const src = srcFor(label, id);
+    const on = chosen(label);
+    if (!src) return null;
+    return (
+      <button
+        key={`${id}-${label}`}
+        type="button"
+        data-testid={`chip-${label}`}
+        data-option={id}
+        className={on ? TILE_ON : TILE_IDLE}
+        onClick={() => pick(label)}
+      >
+        <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-muted">
+          <img
+            src={src}
+            alt=""
+            className="h-full w-full object-cover"
+            data-testid={`chip-img-${id}`}
+            onError={() => setBroken((prev) => ({ ...prev, [id]: true }))}
+          />
+          {plus ? (
+            <span
+              className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-primary text-lg font-extrabold text-primary-foreground"
+              aria-hidden
+            >
+              +
+            </span>
+          ) : null}
+        </span>
+        <span className="mt-2 block px-0.5 text-left text-sm font-medium leading-snug">{label}</span>
+      </button>
+    );
+  }
+
   return (
     <>
-      <div
-        className={allPlain ? "mt-6 flex flex-wrap gap-2" : "mt-6 grid grid-cols-2 gap-3"}
-        data-testid={`chips-${step}`}
-      >
-        {labels.map((label) => {
-          const id = chipId(label);
-          const src = srcFor(label, id);
-          const on = chosen(label);
-          if (!src) {
-            return (
-              <button
-                key={`${id}-${label}`}
-                type="button"
-                data-testid={`chip-${label}`}
-                data-option={id}
-                data-chip="text"
-                className={on ? TEXT_ON : TEXT_IDLE}
-                onClick={() => pick(label)}
-              >
-                {label}
-              </button>
-            );
-          }
-          return (
-            <button
-              key={`${id}-${label}`}
-              type="button"
-              data-testid={`chip-${label}`}
-              data-option={id}
-              className={on ? TILE_ON : TILE_IDLE}
-              onClick={() => pick(label)}
-            >
-              <span className="relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-muted">
-                <img
-                  src={src}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  data-testid={`chip-img-${id}`}
-                  onError={() => setBroken((prev) => ({ ...prev, [id]: true }))}
-                />
-                {plus ? (
-                  <span
-                    className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-primary text-lg font-extrabold text-primary-foreground"
-                    aria-hidden
-                  >
-                    +
-                  </span>
-                ) : null}
-              </span>
-              <span className="mt-2 block px-0.5 text-left text-sm font-medium leading-snug">{label}</span>
-            </button>
-          );
-        })}
+      <div data-testid={`chips-${step}`}>
+        {tiles.length ? (
+          <div className="mt-6 grid grid-cols-2 gap-3">{tiles.map((label) => tileButton(label))}</div>
+        ) : null}
+        {texts.length ? (
+          <div className={`flex flex-wrap gap-2 ${tiles.length ? "mt-3" : "mt-6"}`}>{texts.map((label) => textButton(label))}</div>
+        ) : null}
       </div>
       {autre && autreSelected ? (
         <input
