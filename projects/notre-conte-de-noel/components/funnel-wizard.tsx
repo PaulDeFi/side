@@ -17,8 +17,8 @@ import {
   noOtherCast,
   petBreedsFor,
   toggleChip,
-  RECIPIENT_CHOICES,
   RECIPIENT_LABELS,
+  visibleRecipients,
   UTM_STORAGE_KEY,
   STEPS_WITH_AUTRE,
   applyCharacterPhoto,
@@ -41,6 +41,7 @@ import {
   type PortraitRole,
   type RecipientId,
 } from "@/lib/funnel";
+import { showUpsells } from "@/lib/flags";
 import { euros, EXTRAS } from "@/lib/pricing";
 import { applyPortrait } from "@/lib/portraits";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
@@ -90,6 +91,8 @@ function choiceValue(step: FunnelStep, draft: Draft): string {
     case "rire":
       return draft.funnyMemory;
     case "rire-detail":
+      return draft.funnyWho;
+    case "rire-what":
       return draft.funnyDetail;
     case "present":
       return draft.present;
@@ -140,7 +143,11 @@ export function FunnelWizard({
 
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    } catch (error) {
+      console.error("[draft] localStorage", error);
+    }
   }, [draft, hydrated]);
 
   useEffect(() => {
@@ -188,7 +195,11 @@ export function FunnelWizard({
   const progress = useMemo(() => stepIndex(step, draft), [step, draft]);
 
   function persist(next: Draft) {
-    window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+    try {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+    } catch (error) {
+      console.error("[draft] localStorage", error);
+    }
   }
 
   function patch(partial: Partial<Draft>) {
@@ -392,10 +403,10 @@ export function FunnelWizard({
               tone={tone}
               context={draft.recipient}
               step="destinataire"
-              options={RECIPIENT_CHOICES.map((id) => RECIPIENT_LABELS[id])}
+              options={visibleRecipients().map((id) => RECIPIENT_LABELS[id])}
               value={draft.recipient ? RECIPIENT_LABELS[draft.recipient] : ""}
               onPick={(label) => {
-                const id = RECIPIENT_CHOICES.find((r) => RECIPIENT_LABELS[r] === label);
+                const id = visibleRecipients().find((r) => RECIPIENT_LABELS[r] === label);
                 if (!id) return;
                 pick({
                   recipient: id,
@@ -544,26 +555,32 @@ export function FunnelWizard({
         )}
 
         {step === "rire-detail" && (
-          <fieldset className="space-y-2">
+          <fieldset>
             <h1 className={titleClass}>{nbspFr("Qui était là ?")}</h1>
             <IllustratedChips
               tone={tone}
               context={draft.recipient}
-              step="rire-who"
+              step="rire-detail"
               imageStep="rire-detail"
               options={chipsFor("rire-detail", draft.recipient)}
               value={draft.funnyWho}
               onPick={(label) => patch({ funnyWho: toggleChip(draft.funnyWho, label) })}
               multiple
             />
-            <h2 className="pt-4 font-serif text-2xl leading-tight">{nbspFr("Que s'est-il passé ?")}</h2>
+          </fieldset>
+        )}
+
+        {step === "rire-what" && (
+          <fieldset>
+            <h1 className={titleClass}>{nbspFr("Que s'est-il passé ?")}</h1>
             <IllustratedChips
               tone={tone}
               context={draft.recipient}
-              step="rire-detail"
+              step="rire-what"
+              imageStep="rire-detail"
               options={RIRE_WHAT_CHIPS}
               value={draft.funnyDetail}
-              onPick={(label) => pick({ funnyDetail: label })}
+              onPick={(label) => patch({ funnyDetail: label })}
               autre
               onAutre={(v) => patch({ funnyDetail: v })}
             />
@@ -658,33 +675,68 @@ export function FunnelWizard({
         {step === "prenom-destinataire" && (
           <fieldset className="space-y-4">
             <h1 className={titleClass}>
-              {draft.recipient === "petit-enfant" ? "Le prénom du petit-enfant" : "Le prénom à l'écran"}
+              {draft.recipient === "petit-enfant"
+                ? "Le prénom du petit-enfant"
+                : tone === "couple"
+                  ? "Vos prénoms"
+                  : "Le prénom à l'écran"}
             </h1>
             {draft.recipient === "petit-enfant" ? (
               <p className="text-sm text-muted-foreground">De la part de Papi et Mamie.</p>
             ) : null}
-            <input
-              data-testid="input-recipient-name"
-              className="mt-6 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
-              value={draft.recipientFirstName}
-              onChange={(e) => patch({ recipientFirstName: e.target.value })}
-              autoComplete="off"
-              maxLength={24}
-              placeholder="Prénom"
-            />
-            {needsSecondName(draft.recipient) ? (
-              <label className="block text-sm">
-                Un second prénom, si besoin (optionnel)
+            {tone === "couple" ? (
+              <>
+                <label className="block text-sm font-medium">
+                  Votre prénom
+                  <input
+                    data-testid="input-buyer-name"
+                    className="mt-1 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+                    value={draft.buyerFirstName}
+                    onChange={(e) => patch({ buyerFirstName: e.target.value })}
+                    autoComplete="given-name"
+                    maxLength={24}
+                    placeholder="Votre prénom"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Le prénom de votre conjoint(e)
+                  <input
+                    data-testid="input-recipient-name"
+                    className="mt-1 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+                    value={draft.recipientFirstName}
+                    onChange={(e) => patch({ recipientFirstName: e.target.value })}
+                    autoComplete="off"
+                    maxLength={24}
+                    placeholder="Prénom de votre conjoint(e)"
+                  />
+                </label>
+              </>
+            ) : (
+              <>
                 <input
-                  data-testid="input-recipient-name-2"
-                  className="mt-1 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
-                  value={draft.recipientSecondName}
-                  onChange={(e) => patch({ recipientSecondName: e.target.value })}
+                  data-testid="input-recipient-name"
+                  className="mt-6 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+                  value={draft.recipientFirstName}
+                  onChange={(e) => patch({ recipientFirstName: e.target.value })}
+                  autoComplete="off"
                   maxLength={24}
-                  placeholder="Optionnel"
+                  placeholder="Prénom"
                 />
-              </label>
-            ) : null}
+                {needsSecondName(draft.recipient) ? (
+                  <label className="block text-sm">
+                    Un second prénom, si besoin (optionnel)
+                    <input
+                      data-testid="input-recipient-name-2"
+                      className="mt-1 min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+                      value={draft.recipientSecondName}
+                      onChange={(e) => patch({ recipientSecondName: e.target.value })}
+                      maxLength={24}
+                      placeholder="Optionnel"
+                    />
+                  </label>
+                ) : null}
+              </>
+            )}
           </fieldset>
         )}
 
@@ -726,7 +778,11 @@ export function FunnelWizard({
         {step === "autres" && (
           <fieldset className="space-y-4">
             <h1 className={titleClass}>{nbspFr("Qui d'autre doit apparaître ?")}</h1>
-            <p className="text-sm text-muted-foreground">Un animal est gratuit. Chaque enfant ajouté : {euros(EXTRAS.extraPerson.priceCents)} TTC.</p>
+            <p className="text-sm text-muted-foreground">
+              {showUpsells()
+                ? `Un animal est gratuit. Chaque enfant ajouté : ${euros(EXTRAS.extraPerson.priceCents)} TTC.`
+                : "Un animal est gratuit."}
+            </p>
             <p className="text-sm font-medium">{nbspFr("Un animal ?")}</p>
             <IllustratedChips
               tone={tone}
@@ -777,39 +833,43 @@ export function FunnelWizard({
             ) : (
               <input data-testid="input-pet-kind" className="hidden" value={draft.petKind} readOnly />
             )}
-            <p className="text-sm font-medium">Enfants supplémentaires</p>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                data-testid="extra-kids-minus"
-                className="min-h-12 min-w-12 rounded-full border border-border"
-                onClick={() => {
-                  const n = Math.max(0, draft.extraKids - 1);
-                  patch({ extraKids: n, extras: { ...draft.extras, extraPerson: n > 0 } });
-                }}
-              >
-                −
-              </button>
-              <span data-testid="extra-kids-count">{draft.extraKids}</span>
-              <button
-                type="button"
-                data-testid="extra-kids-plus"
-                className="min-h-12 min-w-12 rounded-full border border-border"
-                onClick={() => {
-                  const n = draft.extraKids + 1;
-                  patch({ extraKids: n, extras: { ...draft.extras, extraPerson: true } });
-                }}
-              >
-                +
-              </button>
-            </div>
-            <input
-              className="min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
-              placeholder="Prénom d'un autre personnage (optionnel)"
-              maxLength={24}
-              value={draft.extraCast}
-              onChange={(e) => patch({ extraCast: e.target.value })}
-            />
+            {showUpsells() ? (
+              <>
+                <p className="text-sm font-medium">Enfants supplémentaires</p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    data-testid="extra-kids-minus"
+                    className="min-h-12 min-w-12 rounded-full border border-border"
+                    onClick={() => {
+                      const n = Math.max(0, draft.extraKids - 1);
+                      patch({ extraKids: n, extras: { ...draft.extras, extraPerson: n > 0 } });
+                    }}
+                  >
+                    −
+                  </button>
+                  <span data-testid="extra-kids-count">{draft.extraKids}</span>
+                  <button
+                    type="button"
+                    data-testid="extra-kids-plus"
+                    className="min-h-12 min-w-12 rounded-full border border-border"
+                    onClick={() => {
+                      const n = draft.extraKids + 1;
+                      patch({ extraKids: n, extras: { ...draft.extras, extraPerson: true } });
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
+                <input
+                  className="min-h-11 w-full rounded-2xl border border-border bg-card px-4 py-2 text-base"
+                  placeholder="Prénom d'un autre personnage (optionnel)"
+                  maxLength={24}
+                  value={draft.extraCast}
+                  onChange={(e) => patch({ extraCast: e.target.value })}
+                />
+              </>
+            ) : null}
           </fieldset>
         )}
 
@@ -1008,7 +1068,6 @@ export function FunnelWizard({
             "histoire",
             "histoire-detail",
             "rire",
-            "rire-detail",
             "present",
             "present-detail",
             "sentiment",

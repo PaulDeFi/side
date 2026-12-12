@@ -1,3 +1,4 @@
+import { COUPLE_LAUNCH_RECIPIENTS, showAllRecipients, showUpsells } from "./flags.ts";
 import { nbspFr } from "./nbsp.ts";
 
 export const RECIPIENT_CHOICES = [
@@ -21,6 +22,11 @@ export const RECIPIENT_ALIASES = ["partenaire", "ami"] as const;
 export const RECIPIENTS = [...RECIPIENT_CHOICES, ...RECIPIENT_ALIASES] as const;
 
 export type RecipientId = (typeof RECIPIENTS)[number];
+
+export function visibleRecipients(): RecipientId[] {
+  if (showAllRecipients()) return [...RECIPIENT_CHOICES];
+  return [...COUPLE_LAUNCH_RECIPIENTS];
+}
 
 export const RECIPIENT_LABELS: Record<RecipientId, string> = {
   mari: "Mon mari",
@@ -113,11 +119,20 @@ export const RIRE_WHO_CHIPS = [
   "Les invités du réveillon",
 ];
 
+/** Couple : pas d'enfants / grands-parents / toute la famille. */
+export const RIRE_WHO_COUPLE_CHIPS = [
+  "Nous deux",
+  "Des amis",
+  "Notre animal",
+  "Les invités du réveillon",
+];
+
 export const RIRE_WHAT_CHIPS = [
   "Un plat brûlé",
   "Un verre renversé",
   "En retard ou au mauvais endroit",
   "Un cadeau raté",
+  "Je ne sais plus",
 ];
 
 export const LIEU_DETAIL_WORK = [
@@ -185,6 +200,7 @@ export const FUNNEL_STEPS = [
   "histoire-detail",
   "rire",
   "rire-detail",
+  "rire-what",
   "present",
   "present-detail",
   "sentiment",
@@ -393,6 +409,7 @@ const SHORT_SKIP = new Set<FunnelStep>([
   "histoire-detail",
   "rire",
   "rire-detail",
+  "rire-what",
   "present",
   "present-detail",
   "apparence-1",
@@ -406,11 +423,13 @@ const SHORT_SKIP = new Set<FunnelStep>([
 
 function shouldSkip(step: FunnelStep, draft: Draft): boolean {
   if (step === "figures") return true;
+  if (!showUpsells() && (step === "chanson" || step === "livre")) return true;
   if (draft.short && SHORT_SKIP.has(step)) return true;
   if ((step === "univers" || step === "doudou") && !isChildRecipient(draft.recipient)) return true;
   if ((step === "prenom-acheteur" || step === "apparence-2") && isChildRecipient(draft.recipient)) {
     return true;
   }
+  if (step === "prenom-acheteur" && isCoupleLike(draft.recipient)) return true;
   if ((step === "apparence-1" || step === "apparence-2") && (draft.skipAppearance || draft.hasPhoto)) {
     return true;
   }
@@ -432,7 +451,7 @@ export const SHORT_STEPS: FunnelStep[] = [
   "essentiel",
 ];
 
-export const SHORT_FUNNEL_MIN = 8;
+export const SHORT_FUNNEL_MIN = 6;
 export const SHORT_FUNNEL_MAX = 10;
 
 export function visibleSteps(draft: Draft): FunnelStep[] {
@@ -475,11 +494,13 @@ function photoQuiResolved(draft: Draft): boolean {
 
 function progressSkip(step: FunnelStep, draft: Draft): boolean {
   if (step === "figures") return true;
+  if (!showUpsells() && (step === "chanson" || step === "livre")) return true;
   if (draft.short && SHORT_SKIP.has(step)) return true;
   if ((step === "univers" || step === "doudou") && !isChildRecipient(draft.recipient)) return true;
   if ((step === "prenom-acheteur" || step === "apparence-2") && isChildRecipient(draft.recipient)) {
     return true;
   }
+  if (step === "prenom-acheteur" && isCoupleLike(draft.recipient)) return true;
   if (photoQuiResolved(draft)) {
     return step === "apparence-1" || step === "apparence-2";
   }
@@ -573,8 +594,7 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "rire":
       return need(draft.funnyMemory, "Un souvenir suffit, même tout petit.");
     case "rire-detail":
-      if (!draft.funnyWho.trim()) return "Choisissez qui était là.";
-      return need(draft.funnyDetail, "Choisissez ce qui s'est passé, ou « Autre ».");
+      return need(draft.funnyWho, "Choisissez qui était là.");
     case "present":
       return need(draft.present, "Une phrase sur aujourd'hui.");
     case "present-detail":
@@ -588,11 +608,17 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
       return photoConsentError(draft);
     }
     case "prenom-destinataire":
+      if (isCoupleLike(draft.recipient)) {
+        if (!draft.buyerFirstName.trim()) return "Indiquez votre prénom.";
+        return need(draft.recipientFirstName, "Indiquez le prénom de votre conjoint(e).");
+      }
       return need(draft.recipientFirstName, "Indiquez le prénom à l'écran.");
     case "apparence-1":
       return appearanceFilled(draft.appearance) ? null : "Un trait, ou revenez à la photo.";
     case "prenom-acheteur":
       return need(draft.buyerFirstName, "Indiquez votre prénom.");
+    case "rire-what":
+      return need(draft.funnyDetail, "Choisissez ce qui s'est passé, ou « Autre ».");
     case "apparence-2":
       return appearanceFilled(draft.appearanceBuyer) ? null : "Un trait, ou passez.";
     case "autres":
@@ -750,7 +776,11 @@ export function chipsFor(step: FunnelStep, recipient: RecipientId | null, ctx: {
     }
     return HISTOIRE_DETAIL_CHIPS;
   }
-  if (step === "rire-detail") return RIRE_WHO_CHIPS;
+  if (step === "rire-detail") {
+    if (isCoupleLike(recipient) || !showAllRecipients()) return RIRE_WHO_COUPLE_CHIPS;
+    return RIRE_WHO_CHIPS;
+  }
+  if (step === "rire-what") return RIRE_WHAT_CHIPS;
   if (step === "present-detail") {
     if (isChildRecipient(recipient)) {
       return ["Les pyjamas", "Le doudou", "Le goûter", "L'histoire du soir", "Soirées jeux"];
@@ -768,7 +798,7 @@ export const STEPS_WITH_AUTRE = new Set<FunnelStep>([
   "histoire",
   "histoire-detail",
   "rire",
-  "rire-detail",
+  "rire-what",
   "present",
   "present-detail",
   "essentiel",
@@ -830,6 +860,9 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       couple: "Voici vos personnages",
       enfant: "Voici le personnage",
     },
+    "prenom-destinataire": {
+      couple: "Vos prénoms",
+    },
   };
   const text =
     byTone[step]?.[tone] ||
@@ -846,6 +879,7 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       "histoire-detail": "Qu'est-ce qui vous a frappé ?",
       rire: "De quoi riez-vous encore ?",
       "rire-detail": "Qui était là ?",
+      "rire-what": "Que s'est-il passé ?",
       present: "Qu'est-ce qui vous définit aujourd'hui ?",
       "present-detail": "Quel geste ou quelle habitude vous ressemble ?",
       sentiment: "Que doit-on ressentir à la fin ?",

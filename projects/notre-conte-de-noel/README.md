@@ -56,7 +56,7 @@ Ne pas merger à l'aveugle : relire les pages légales (médiateur encore à `[�
 
 ## Coût IA par aperçu (avant paiement)
 
-Une affiche 3:4 (Gemini 2.5 Flash Image / Nano Banana) : **≈ 0,04 USD** (environ 0,04 €), hors overlay titre (sharp, 0 $). Budget coupe-circuit `MAX_PREVIEW_COST_USD=0,25`. Plafond **3 aperçus IA / IP / jour** (`PREVIEW_AI_MAX_PER_IP`). Sans `GEMINI_API_KEY` ni `FAL_KEY`, l'affiche reste le template SVG (0 $). En CI : `PREVIEW_IMAGE_PROVIDER=mock` (aucun appel payant).
+Une image 3:4 (Gemini 3 Pro Image / Nano Banana Pro) : **≈ 0,15 USD** par image, hors overlay titre (sharp, 0 $). Un couple = 2 portraits + 1 affiche ≈ 0,45 USD, au-dessus du budget `MAX_PREVIEW_COST_USD=0,25` (le coupe-circuit ne compare qu'une image à la fois, donc il ne coupe pas trop tôt). Plafond **3 aperçus IA / IP / jour** (`PREVIEW_AI_MAX_PER_IP`). Sans `GEMINI_API_KEY` ni `FAL_KEY`, l'affiche reste le template SVG (0 $). En CI : `PREVIEW_IMAGE_PROVIDER=mock` (aucun appel payant). Modèles : `GEMINI_IMAGE_MODEL` (défaut `gemini-3-pro-image-preview`), `IMAGE_MODEL` (défaut `fal-ai/nano-banana-pro/edit`).
 
 ## Coût IA par film (ordre de grandeur, models.md 11/12)
 

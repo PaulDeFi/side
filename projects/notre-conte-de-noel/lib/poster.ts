@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import type { Draft, PortraitRole } from "./funnel.ts";
-import { titleFromDraft } from "./funnel.ts";
+import { funnelCharacters, isCoupleLike, titleFromDraft } from "./funnel.ts";
 import { storePhoto, readPhoto } from "./photos.ts";
 import { previewCostBudgetUsd } from "./preview.ts";
 import { allowAiPosterHit } from "./rate-limit.ts";
@@ -43,6 +43,9 @@ export function wrapPosterTitle(title: string, max = 26): string[] {
   return [title.slice(0, cut), title.slice(cut + 1)];
 }
 
+export const IDENTITY_PRESERVE =
+  "Préserve l'identité de la personne sur la photo de référence : forme du visage, nez, sourcils, barbe ou absence de barbe, cheveux (couleur, coupe, implantation), couleur de peau, âge, lunettes si présentes. C'est la même personne, en personnage 3D style Pixar, pas un visage générique.";
+
 export function characterPrompt(draft: Draft, role: PortraitRole, name: string): string {
   const looks =
     role === "buyer"
@@ -51,10 +54,14 @@ export function characterPrompt(draft: Draft, role: PortraitRole, name: string):
         ? { hair: draft.petCoat, eyes: "", extra: `${draft.petKind} ${draft.petBreed}`.trim() }
         : draft.appearance;
   const who = role === "pet" ? `animal de compagnie (${draft.petKind || "chien ou chat"}) nommé ${name}` : `personnage de conte nommé ${name}`;
+  const looksLine = [looks.hair && `cheveux ${looks.hair}`, looks.eyes && `yeux ${looks.eyes}`, looks.extra]
+    .filter(Boolean)
+    .join(", ");
   return [
     "Portrait vertical de personnage de conte de Noël, format 3:4, animation 3D style Pixar, CGI stylisé, peau subsurface, éclairage cinéma, pas d'aquarelle, pas de 2D plat, pas de photoréalisme.",
-    `Sujet : ${who}. Cheveux ${looks.hair || "bruns"}, yeux ${looks.eyes || "marron"}, ${looks.extra || "silhouette simple"}.`,
-    "Neige douce, lumière dorée. Aucun texte dans l'image, aucune marque déposée.",
+    IDENTITY_PRESERVE,
+    `Sujet : ${who}${looksLine ? `. Traits complémentaires : ${looksLine}` : ""}.`,
+    "La première image jointe est le recadrage du visage choisi. Neige douce, lumière dorée. Aucun texte dans l'image, aucune marque déposée.",
   ].join(" ");
 }
 
@@ -76,12 +83,79 @@ export function imagePrompt(draft: Draft): string {
       : draft.mood === "aventure"
         ? "petite aventure hivernale"
         : "ton tendre, conte de Noël";
+  const people = funnelCharacters({
+    ...draft,
+    recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
+  }).filter((person) => person.role !== "pet");
+  const names = people.map((person) => person.name).filter(Boolean);
+  const couple = isCoupleLike(draft.recipient) && names.length >= 2;
+  const who = couple
+    ? `Les DEUX personnes du couple doivent apparaître, reconnaissables : ${names.join(" et ")}. Pas un seul personnage, pas de visage générique, pas de renne à la place d'un humain.`
+    : names.length
+      ? `Personnage 3D inspiré de ${names.join(" et ")}.`
+      : "Personnage 3D inspiré des photos de référence.";
   return [
     "Affiche verticale de film d'animation de Noël, format 3:4, animation 3D style Pixar, CGI chaleureux, peau subsurface, éclairage cinéma, pas d'aquarelle, pas de 2D plat.",
-    "Neige, sapins, lumière dorée, ciel de réveillon. Personnage 3D inspiré de la photo jointe (traits, cheveux, âge approximatif), pas de photoréalisme, aucune marque déposée.",
+    IDENTITY_PRESERVE,
+    "Neige, sapins, lumière dorée, ciel de réveillon. Pas de photoréalisme, aucune marque déposée.",
+    who,
+    "Les images jointes sont les recadrages de visages, dans le même ordre que les prénoms. Chaque visage de référence correspond à une personne à l'écran.",
     `Ambiance : ${mood}.`,
     "Aucun texte, aucun titre, aucun sous-titre, aucun générique dans l'image.",
   ].join(" ");
+}
+
+export function bufferFromDataUrl(src: string): Buffer | null {
+  if (!src.startsWith("data:")) return null;
+  const comma = src.indexOf(",");
+  if (comma < 0) return null;
+  try {
+    return Buffer.from(src.slice(comma + 1), "base64");
+  } catch {
+    return null;
+  }
+}
+
+async function jpegBuffer(raw: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(raw).jpeg({ quality: 85 }).toBuffer();
+  } catch {
+    return raw;
+  }
+}
+
+/** Recadrage du visage choisi pour un rôle, sinon photo stockée. */
+export async function faceBufferForRole(draft: Draft, role: PortraitRole): Promise<Buffer | undefined> {
+  const faceId = draft.photoAssign?.[role];
+  const face = (draft.photoFaces || []).find((item) => item.id === faceId);
+  if (face?.src) {
+    const fromData = bufferFromDataUrl(face.src);
+    if (fromData) return jpegBuffer(fromData);
+  }
+  const stored = draft.photos?.[role] || (role === "recipient" ? draft.photoPath : "");
+  if (stored) {
+    const raw = await readPhoto(stored);
+    if (raw) return jpegBuffer(raw);
+  }
+  return undefined;
+}
+
+export async function faceBuffersForDraft(draft: Draft): Promise<Buffer[]> {
+  const people = funnelCharacters({
+    ...draft,
+    recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
+  }).filter((person) => person.role !== "pet");
+  const buffers: Buffer[] = [];
+  for (const person of people) {
+    const buf = await faceBufferForRole(draft, person.role);
+    if (buf) buffers.push(buf);
+  }
+  if (buffers.length) return buffers;
+  if (draft.photoPath) {
+    const raw = await readPhoto(draft.photoPath);
+    if (raw) return [await jpegBuffer(raw)];
+  }
+  return [];
 }
 
 export function posterProviderMode(): "mock" | "gemini" | "fal" | "auto" | "off" {
@@ -191,6 +265,7 @@ export async function composePreviewPoster(params: {
   fetchImpl?: PaidFetch;
   prompt?: string;
   overlayTitle?: string;
+  photos?: Buffer[];
 }): Promise<PosterResult> {
   const { draft, svg, ip } = params;
   const mode = posterProviderMode();
@@ -212,17 +287,7 @@ export async function composePreviewPoster(params: {
     let raw: Buffer | null = null;
     let provider: PosterProvider | undefined;
     let costUsd = 0;
-    let photo: Buffer | undefined;
-    if (draft.photoPath) {
-      const raw = await readPhoto(draft.photoPath);
-      if (raw) {
-        try {
-          photo = await sharp(raw).jpeg({ quality: 85 }).toBuffer();
-        } catch {
-          photo = undefined;
-        }
-      }
-    }
+    const photos = params.photos?.length ? params.photos : await faceBuffersForDraft(draft);
     const prompt = params.prompt || imagePrompt(draft);
 
     if (wantMock) {
@@ -236,7 +301,7 @@ export async function composePreviewPoster(params: {
           raw = await callGemini({
             apiKey: process.env.GEMINI_API_KEY as string,
             prompt,
-            photo,
+            photos,
             fetchImpl: params.fetchImpl,
           });
           provider = "gemini";
@@ -250,7 +315,7 @@ export async function composePreviewPoster(params: {
           raw = await callFal({
             apiKey: process.env.FAL_KEY as string,
             prompt,
-            photo,
+            photos,
             fetchImpl: params.fetchImpl,
           });
           provider = "fal";
@@ -308,6 +373,7 @@ export async function composeCharacterPortrait(params: {
   fetchImpl?: PaidFetch;
 }): Promise<PosterResult> {
   const svg = characterTemplateSvg(params.name, params.role);
+  const face = await faceBufferForRole(params.draft, params.role);
   const fake: Draft = {
     ...params.draft,
     recipientFirstName: params.name,
@@ -321,6 +387,7 @@ export async function composeCharacterPortrait(params: {
     fetchImpl: params.fetchImpl,
     prompt: characterPrompt(params.draft, params.role, params.name),
     overlayTitle: params.name,
+    photos: face ? [face] : [],
   });
   return { ...result, svg, detail: result.detail.replace("affiche", "portrait") };
 }

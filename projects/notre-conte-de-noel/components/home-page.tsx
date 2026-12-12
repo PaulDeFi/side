@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
-import { HeroStill } from "@/components/hero-still";
+import { HeroFilm } from "@/components/hero-film";
 import { PhotoTo3d } from "@/components/photo-to-3d";
 import { PricingGrid } from "@/components/pricing-grid";
 import { HeroSocialProof, TestimonialSection } from "@/components/social-proof";
 import { StillCarousel } from "@/components/still-carousel";
 import { DELIVERY, GUARANTEE, ORDER_DEADLINE, SCENARIO_VALIDATION } from "@/lib/brand";
-import { RECIPIENT_CHOICES, RECIPIENT_LABELS } from "@/lib/funnel";
+import { RECIPIENT_LABELS, visibleRecipients } from "@/lib/funnel";
 import type { SocialProof } from "@/lib/social-proof";
 
 const STEPS = [
@@ -58,7 +58,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
             </span>
           </h1>
           <div className="order-3 min-w-0 lg:order-2 lg:row-span-2" id="exemple">
-            <HeroStill />
+            <HeroFilm />
           </div>
           <div className="order-2 lg:order-3">
             <div className="mt-1 sm:mt-4">
@@ -95,7 +95,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
           À partir de votre photo, nous créons vos personnages
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa, Paul, et trois
+          Vous envoyez des photos, nous modelons les personnages en 3D. Pas un diaporama. Voici Léa, Paul, et deux
           autres couples — le style, pas encore un film client.
         </p>
         <div className="mt-8">
@@ -119,10 +119,10 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       <section className="sheet px-5 py-10 sm:px-10" id="destinataires" data-testid="home-recipients">
         <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Vous offrez le film à qui ?</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Choisissez. Nous adaptons le questionnaire : couple, enfant, parents, amis.
+          Choisissez. Pour l&apos;instant, le parcours couple.
         </p>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {RECIPIENT_CHOICES.map((id) => (
+          {visibleRecipients().map((id) => (
             <Link
               key={id}
               href={`/creer?destinataire=${id}`}

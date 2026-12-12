@@ -159,8 +159,8 @@ export function isCoupleDrawnFile(rel: string): boolean {
 
 /** Surprise et « Personne d'autre » : chip texte, jamais une case vide. */
 export function isTextOnlyChip(optionId: string, label?: string): boolean {
-  if (optionId === "surprise" || optionId === "personne-dautre") return true;
-  return label === "Surprise" || label === "Personne d'autre";
+  if (optionId === "surprise" || optionId === "personne-dautre" || optionId === "je-ne-sais-plus") return true;
+  return label === "Surprise" || label === "Personne d'autre" || label === "Je ne sais plus";
 }
 
 /** Ami(e) et « quelqu'un d'autre » : pas l'image de couple (liste fixe ou fichier couple-*). */

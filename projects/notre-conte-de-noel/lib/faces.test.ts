@@ -59,7 +59,7 @@ test("MediaPipe est auto-hébergé, sans CDN", () => {
   assert.match(loader, /delegate:\s*MEDIAPIPE_DELEGATE/);
   assert.doesNotMatch(loader, /loadDetector\("GPU"\)/);
   assert.equal(FACE_DISPLAY_CSS, 144);
-  assert.equal(FACE_CROP_EDGE, 288);
+  assert.equal(FACE_CROP_EDGE, 512);
   assert.equal(DETECT_MAX_EDGE, 1024);
   assert.ok(MIN_DETECTION_CONFIDENCE < 0.5);
   const scaled = detectionCanvasSize(1260, 520);

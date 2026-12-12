@@ -29,15 +29,19 @@ import {
   photoQuiState,
   placeDetailPlaceholder,
   prevStep,
+  SHORT_FUNNEL_MAX,
+  SHORT_FUNNEL_MIN,
   stepIndex,
   stepQuestion,
   unassignedCharacters,
   validateStep,
+  visibleRecipients,
   visibleSteps,
 } from "./funnel.ts";
 
 test("le questionnaire suit la mécanique du concurrent (~20 pas affichés)", () => {
-  assert.ok(FUNNEL_STEPS.length >= 20 && FUNNEL_STEPS.length <= 28);
+  assert.ok(FUNNEL_STEPS.length >= 20 && FUNNEL_STEPS.length <= 30);
+  assert.ok(FUNNEL_STEPS.includes("rire-what"));
   assert.equal(FUNNEL_STEPS[0], "destinataire");
   assert.equal(FUNNEL_STEPS.at(-1), "email");
   assert.ok(FUNNEL_STEPS.includes("chanson"));
@@ -47,17 +51,18 @@ test("le questionnaire suit la mécanique du concurrent (~20 pas affichés)", ()
   assert.ok(FUNNEL_STEPS.includes("portraits"));
 });
 
-test("12 destinataires affichés", () => {
+test("12 destinataires dans le code, couple seulement à l'écran", () => {
   assert.equal(RECIPIENT_CHOICES.length, 12);
   assert.ok(RECIPIENT_CHOICES.includes("mari"));
   assert.ok(RECIPIENT_CHOICES.includes("petit-enfant"));
   assert.ok(RECIPIENT_CHOICES.includes("meilleure-amie"));
+  assert.deepEqual(visibleRecipients(), ["mari", "femme"]);
 });
 
 test("l'apparence est sautée si une photo est fournie", () => {
   const draft = { ...EMPTY_DRAFT, hasPhoto: true, recipient: "mari" as const };
-  assert.equal(nextStep("prenom-destinataire", draft), "prenom-acheteur");
-  assert.equal(nextStep("prenom-acheteur", draft), "photo");
+  assert.equal(nextStep("prenom-destinataire", draft), "photo");
+  assert.ok(!visibleSteps(draft).includes("prenom-acheteur"));
   assert.equal(nextStep("photo", draft), "autres");
   assert.ok(!visibleSteps(draft).includes("apparence-1"));
 });
@@ -73,7 +78,7 @@ test("après des visages, on attribue qui est qui", () => {
 
 test("on revient en arrière sans retomber sur l'apparence sautée", () => {
   const draft = { ...EMPTY_DRAFT, hasPhoto: true, recipient: "mari" as const };
-  assert.equal(prevStep("photo", draft), "prenom-acheteur");
+  assert.equal(prevStep("photo", draft), "prenom-destinataire");
   assert.equal(prevStep("autres", draft), "photo");
 });
 
@@ -181,7 +186,7 @@ test("précision du lieu adaptée à la branche", () => {
 test("variante pub : 8 à 10 étapes, e-mail tôt", () => {
   const draft = { ...EMPTY_DRAFT, short: true, recipient: "partenaire" as const };
   const vis = visibleSteps(draft);
-  assert.ok(vis.length >= 8 && vis.length <= 10);
+  assert.ok(vis.length >= SHORT_FUNNEL_MIN && vis.length <= SHORT_FUNNEL_MAX);
   assert.equal(vis[0], "destinataire");
   assert.equal(vis[1], "email");
   assert.ok(!vis.includes("figures"));
@@ -189,9 +194,11 @@ test("variante pub : 8 à 10 étapes, e-mail tôt", () => {
 });
 
 test("figures sautée : on passe à livre, pas au début", () => {
-  assert.equal(nextStep("chanson", EMPTY_DRAFT), "livre");
-  assert.equal(nextStep("figures", EMPTY_DRAFT), "livre");
   assert.ok(!visibleSteps(EMPTY_DRAFT).includes("figures"));
+  assert.ok(!visibleSteps(EMPTY_DRAFT).includes("chanson"));
+  assert.ok(!visibleSteps(EMPTY_DRAFT).includes("livre"));
+  assert.equal(nextStep("essentiel", EMPTY_DRAFT), "portraits");
+  assert.equal(nextStep("figures", EMPTY_DRAFT), "portraits");
   assert.equal(nextStep("livre", EMPTY_DRAFT), "portraits");
 });
 
@@ -249,6 +256,27 @@ test("compteur d'étapes : le parcours visible avance de 1 et le total ne recule
   }
 });
 
+test("couple : vos prénoms sur une seule étape", () => {
+  const draft = { ...EMPTY_DRAFT, recipient: "mari" as const };
+  assert.equal(stepQuestion("prenom-destinataire", "mari"), "Vos prénoms");
+  assert.match(validateStep("prenom-destinataire", draft) ?? "", /votre prénom/i);
+  assert.match(
+    validateStep("prenom-destinataire", { ...draft, buyerFirstName: "Paul" }) ?? "",
+    /conjoint/,
+  );
+  assert.equal(
+    validateStep("prenom-destinataire", {
+      ...draft,
+      buyerFirstName: "Paul",
+      recipientFirstName: "Léa",
+    }),
+    null,
+  );
+  assert.ok(!visibleSteps(draft).includes("prenom-acheteur"));
+  assert.ok(visibleSteps(draft).includes("rire-what"));
+  assert.equal(nextStep("rire-what", { ...draft, funnyDetail: "Un plat brûlé" }), "present");
+});
+
 test("e-mail : opt-in d'aperçu non pré-coché", () => {
   const draft = {
     ...EMPTY_DRAFT,
@@ -264,12 +292,16 @@ test("les précisions sont des vignettes, pas un texte obligatoire", () => {
   assert.ok(chipsFor("lieu-detail", "mari", { place: "Au travail" }).includes("Dans la même équipe"));
   assert.ok(chipsFor("lieu-detail", "mari", { place: "En soirée" }).includes("Au bar"));
   assert.ok(chipsFor("rire-detail", "mari").includes("Nous deux"));
+  assert.ok(!chipsFor("rire-detail", "mari").includes("Les enfants"));
+  assert.ok(!chipsFor("rire-detail", "mari").includes("Les grands-parents"));
+  assert.ok(!chipsFor("rire-detail", "mari").includes("Toute la famille"));
+  assert.ok(chipsFor("rire-what", "mari").includes("Un plat brûlé"));
+  assert.ok(chipsFor("rire-what", "mari").includes("Je ne sais plus"));
   assert.ok(chipsFor("lieu-detail", "enfants").includes("Sous le sapin"));
   assert.ok(chipsFor("present-detail", "mari").includes("Le café du matin"));
-  assert.equal(
-    validateStep("rire-detail", { ...EMPTY_DRAFT, funnyWho: "Nous deux", funnyDetail: "Autre" }),
-    null,
-  );
+  assert.equal(validateStep("rire-detail", { ...EMPTY_DRAFT, funnyWho: "Nous deux" }), null);
+  assert.equal(validateStep("rire-what", { ...EMPTY_DRAFT, funnyDetail: "Autre" }), null);
+  assert.equal(nextStep("rire-detail", { ...EMPTY_DRAFT, funnyWho: "Nous deux" }), "rire-what");
   assert.equal(validateStep("lieu-detail", { ...EMPTY_DRAFT, placeDetail: "Dans la même équipe" }), null);
   assert.match(validateStep("rire-detail", EMPTY_DRAFT) ?? "", /qui était là/);
 });
@@ -284,7 +316,11 @@ test("chaque option a un fichier /funnel/<étape>/<id>.webp", () => {
   const rows = funnelOptionManifest();
   assert.ok(rows.length > 40);
   assert.ok(rows.some((row) => row.step === "destinataire" && row.option === "mari"));
-  assert.ok(rows.some((row) => row.step === "rire-detail" && row.option === "autre"));
+  assert.equal(
+    rows.some((row) => row.step === "rire-detail" && row.option === "autre"),
+    false,
+  );
+  assert.ok(rows.some((row) => row.step === "rire-what" && row.option === "autre"));
   const keys = rows.map((row) => `${row.step}/${row.option}`);
   assert.equal(keys.length, new Set(keys).size);
   const disk = JSON.parse(readFileSync(new URL("../public/funnel/manifest.json", import.meta.url), "utf8")) as {
@@ -368,6 +404,7 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
   );
   assert.equal(isTextOnlyChip("surprise", "Surprise"), true);
   assert.equal(isTextOnlyChip("personne-dautre", "Personne d'autre"), true);
+  assert.equal(isTextOnlyChip("je-ne-sais-plus", "Je ne sais plus"), true);
   assert.equal(isCoupleDrawnFile("lieu/couple-au-travail.webp"), true);
   assert.equal(isCoupleDrawnFile("lieu/ami-a-l-ecole.webp"), false);
   assert.equal(

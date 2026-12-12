@@ -445,21 +445,6 @@
     },
     {
       "step": "rire-detail",
-      "option": "les-enfants",
-      "file": "rire-detail/les-enfants.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "grands-parents",
-      "file": "rire-detail/grands-parents.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "toute-la-famille",
-      "file": "rire-detail/toute-la-famille.webp"
-    },
-    {
-      "step": "rire-detail",
       "option": "des-amis",
       "file": "rire-detail/des-amis.webp"
     },
@@ -474,9 +459,34 @@
       "file": "rire-detail/invites-reveillon.webp"
     },
     {
-      "step": "rire-detail",
+      "step": "rire-what",
+      "option": "plat-brule",
+      "file": "rire-what/plat-brule.webp"
+    },
+    {
+      "step": "rire-what",
+      "option": "verre-renverse",
+      "file": "rire-what/verre-renverse.webp"
+    },
+    {
+      "step": "rire-what",
+      "option": "en-retard",
+      "file": "rire-what/en-retard.webp"
+    },
+    {
+      "step": "rire-what",
+      "option": "cadeau-rate",
+      "file": "rire-what/cadeau-rate.webp"
+    },
+    {
+      "step": "rire-what",
+      "option": "je-ne-sais-plus",
+      "file": "rire-what/je-ne-sais-plus.webp"
+    },
+    {
+      "step": "rire-what",
       "option": "autre",
-      "file": "rire-detail/autre.webp"
+      "file": "rire-what/autre.webp"
     },
     {
       "step": "present",
@@ -982,26 +992,6 @@
       "step": "essentiel",
       "option": "les-petits-enfants",
       "file": "essentiel/les-petits-enfants.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "plat-brule",
-      "file": "rire-detail/plat-brule.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "verre-renverse",
-      "file": "rire-detail/verre-renverse.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "en-retard",
-      "file": "rire-detail/en-retard.webp"
-    },
-    {
-      "step": "rire-detail",
-      "option": "cadeau-rate",
-      "file": "rire-detail/cadeau-rate.webp"
     },
     {
       "step": "apparence-1",

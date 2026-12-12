@@ -33,15 +33,15 @@ export function laplacianVariance(data: Uint8ClampedArray, width: number, height
   return sumSq / n - mean * mean;
 }
 
-/** Affichage Qui est qui : 144 CSS px. Recadrage à 2× pour l'écran retina. */
+/** Affichage Qui est qui : 144 CSS px. Recadrage ≥ 512 px (référence identité + retina). */
 export const FACE_DISPLAY_CSS = 144;
-export const FACE_CROP_EDGE = FACE_DISPLAY_CSS * 2;
+export const FACE_CROP_EDGE = 512;
 
 function cropToDataUrl(
   bitmap: ImageBitmap,
   box: { x: number; y: number; width: number; height: number },
 ): string {
-  const pad = 0.18;
+  const pad = 0.4;
   const x = Math.max(0, box.x - box.width * pad);
   const y = Math.max(0, box.y - box.height * pad);
   const w = Math.min(bitmap.width - x, box.width * (1 + pad * 2));

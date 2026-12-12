@@ -80,9 +80,9 @@ test("N-03 : oui chanson et livre pré-cochent l'offre", async ({ page, request 
   const { id } = (await preview.json()) as { id: string };
   await page.goto(`/offre?id=${id}`);
   await dismissCookies(page);
-  await expect(page.getByTestId("extra-song")).toBeChecked();
-  await expect(page.getByTestId("extra-book")).toBeChecked();
-  await expect(page.getByTestId("extra-letter")).not.toBeChecked();
+  await expect(page.getByTestId("extra-song")).toHaveCount(0);
+  await expect(page.getByTestId("extra-book")).toHaveCount(0);
+  await expect(page.getByTestId("extra-letter")).toHaveCount(0);
 });
 
 test("N-04 : GET /api/pipeline?file= sans jeton est 401", async ({ request }) => {

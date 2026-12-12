@@ -57,17 +57,30 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "Un regard", "histoire-detail");
   await chip(page, "Son regard", "rire");
   await chip(page, "Un cadeau raté", "rire-detail");
-  await expect(page.getByTestId("chip-Autre")).toBeVisible();
+  await expect(page.getByTestId("chip-Nous deux")).toBeVisible();
+  await expect(page.getByTestId("chip-Les enfants")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Les grands-parents")).toHaveCount(0);
+  await expect(page.getByTestId("chip-Toute la famille")).toHaveCount(0);
   await page.getByTestId("chip-Nous deux").click();
-  await chip(page, "Un plat brûlé", "present");
+  await expect(page.getByTestId("funnel-next")).toBeVisible();
+  await next(page);
+  await expect(page.getByTestId("step-rire-what")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByText(/Que s.est-il passé/)).toBeVisible();
+  await expect(page.getByTestId("chip-Autre")).toBeVisible();
+  await expect(page.getByTestId("chip-Je ne sais plus")).toBeVisible();
+  await expect(page.getByTestId("funnel-next")).toBeVisible();
+  await page.getByTestId("chip-Un plat brûlé").click();
+  await next(page);
+  await expect(page.getByTestId("step-present")).toBeVisible();
   await chip(page, "On se taquine", "present-detail");
   await chip(page, "Le café du matin", "sentiment");
   await expect(page.getByTestId("step-sentiment")).toBeVisible();
   await chip(page, "Aimé(e)", "prenom-destinataire");
-  await page.getByTestId("input-recipient-name").fill("Léa");
-  await next(page);
-  await expect(page.getByTestId("step-prenom-acheteur")).toBeVisible();
+  await expect(page.getByText("Votre prénom")).toBeVisible();
+  await expect(page.getByText("Le prénom de votre conjoint(e)")).toBeVisible();
   await page.getByTestId("input-buyer-name").fill("Paul");
+  await page.getByTestId("input-recipient-name").fill("Léa");
   await next(page);
   await expect(page.getByTestId("step-photo")).toBeVisible();
   await expect(page.getByTestId("photo-example").locator("img").first()).toHaveAttribute("src", /example-lea-photo/);
@@ -75,10 +88,18 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await expect(page.getByTestId("photo-slot-name-buyer")).toHaveText("Paul");
 
   await page.getByTestId("consent-photo").check();
-  await page.getByTestId("input-photo").setInputFiles([
-    { name: "portrait.png", mimeType: "image/png", buffer: PNG },
-    { name: "portrait-2.png", mimeType: "image/png", buffer: PNG },
-  ]);
+  await page.getByTestId("input-photo").setInputFiles({
+    name: "couple.png",
+    mimeType: "image/png",
+    buffer: PNG,
+  });
+  await expect(page.getByTestId("photo-stored")).toBeVisible();
+  await page.getByTestId("choose-photo").click();
+  await page.getByTestId("input-photo").setInputFiles({
+    name: "visage.png",
+    mimeType: "image/png",
+    buffer: PNG,
+  });
   await expect(page.getByTestId("photo-stored")).toBeVisible();
   await expect(page.getByTestId("photo-preview-recipient")).toBeVisible();
   await expect(page.getByTestId("photo-change-0")).toBeVisible();
@@ -97,10 +118,6 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await chip(page, "Tendre", "essentiel");
   await page.getByTestId("chip-Surprise").click();
   await next(page);
-  await expect(page.getByTestId("step-chanson")).toBeVisible();
-  await page.getByTestId("upsell-song-no").click();
-  await expect(page.getByTestId("step-livre")).toBeVisible({ timeout: 12_000 });
-  await page.getByTestId("upsell-book-no").click();
   await expect(page.getByTestId("step-portraits")).toBeVisible({ timeout: 12_000 });
   await next(page);
   await expect(page.getByTestId("step-email")).toBeVisible();
@@ -118,6 +135,8 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
 
   await page.getByTestId("consent-immediate").check();
   await page.getByTestId("consent-waive").check();
+  await expect(page.getByTestId("extra-song")).toHaveCount(0);
+  await expect(page.getByTestId("extra-book")).toHaveCount(0);
   await page.screenshot({ path: path.join(shotDir, `${tag}-offre.png`), fullPage: true });
   await page.getByTestId("pay-button").click();
   await expect(page.getByTestId("page-merci")).toBeVisible({ timeout: 20_000 });
