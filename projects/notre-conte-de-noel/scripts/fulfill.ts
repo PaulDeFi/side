@@ -1,6 +1,7 @@
+import { persistOrderArtifacts } from "../lib/films.ts";
 import { getOrder, listOrders, saveOrder } from "../lib/orders.ts";
 import { purgePreviewPhotos } from "../lib/photos.ts";
-import { runApprovedToQa, runPaidToScenario } from "../lib/pipeline/index.ts";
+import { runApprovedToQa, runPaidToScenario, storeRenderOutput } from "../lib/pipeline/index.ts";
 
 const action = process.argv[2] || "list";
 const id = process.argv[3];
@@ -43,13 +44,13 @@ if (action === "scenario") {
   }
   order.scenario = result.scenario;
   order.status = "scenario_ready";
+  await persistOrderArtifacts(order.id);
   await saveOrder(order);
   console.log(result);
 } else if (action === "render") {
   order.status = "rendering";
   const result = await runApprovedToQa(order);
-  order.filmPath = result.filmPath;
-  order.status = result.blockedReason ? "rendering" : "qa_pending";
+  await storeRenderOutput(order, result);
   await saveOrder(order);
   console.log(result);
   if (result.blockedReason) process.exit(1);

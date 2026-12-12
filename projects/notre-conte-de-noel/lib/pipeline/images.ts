@@ -4,8 +4,9 @@ import sharp from "sharp";
 import type { Order, Scenario } from "../orders.ts";
 import { readPhoto } from "../photos.ts";
 import { IDENTITY_PRESERVE, faceBuffersForDraft } from "../poster.ts";
-import { callFal, callGemini, POSTER_COST_USD, type PaidFetch } from "../poster-providers.ts";
+import { callFal, callGemini, type PaidFetch } from "../poster-providers.ts";
 import { writableDataDir } from "../storage.ts";
+import { imageUsdPerShot } from "./costs.ts";
 import { allowPaidPipeline, PROVIDERS } from "./providers.ts";
 
 export type StepResult = { ok: boolean; detail: string; costUsd: number; files: string[] };
@@ -130,7 +131,7 @@ export async function generateReferenceImages(
         : await renderShot({ prompt, photos, fetchImpl: opts?.fetchImpl });
       await writeFile(dest, buf);
       files.push(dest);
-      if (!mock) costUsd += POSTER_COST_USD;
+      if (!mock) costUsd += imageUsdPerShot();
     } catch (error) {
       const detail = error instanceof Error ? error.message : "erreur plan";
       return { ok: false, detail: `Plan ${index + 1} : ${detail}`, costUsd, files };
@@ -140,7 +141,7 @@ export async function generateReferenceImages(
   const model = mock ? "mock" : PROVIDERS.imageModel;
   return {
     ok: true,
-    detail: `${files.length} plans ${model} (Nano Banana Pro, visages + photo entière)`,
+    detail: `${files.length} plans ${model} (Nano Banana Pro, visages + photo entière), ${costUsd.toFixed(2)} $`,
     costUsd,
     files,
   };
