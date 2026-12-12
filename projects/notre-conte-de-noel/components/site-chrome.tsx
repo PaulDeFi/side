@@ -14,7 +14,7 @@ const HIDE_CTA = ["/offre", "/apercu", "/merci"];
 
 function Logo() {
   return (
-    <Link href="/" className="min-h-[44px] text-lg font-extrabold tracking-tight text-foreground">
+    <Link href="/" className="font-serif min-h-[44px] text-lg font-semibold text-foreground">
       {BRAND.name}
     </Link>
   );
@@ -55,7 +55,7 @@ function Footer({ nested = false }: { nested?: boolean }) {
     >
       <div className="grid gap-6 sm:grid-cols-3">
         <div>
-          <p className="text-lg font-extrabold text-foreground">{BRAND.name}</p>
+          <p className="font-serif text-lg font-semibold text-foreground">{BRAND.name}</p>
           <p className="mt-2">
             {BRAND.tagline} {BRAND.promise}
           </p>
@@ -146,7 +146,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const hideCta = HIDE_CTA.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
-    <div className="page-frame min-h-screen px-3 py-3 sm:px-5 sm:py-5">
+    <div className="page-frame m-1.5 min-h-[calc(100dvh-0.75rem)] rounded-[20px] px-2.5 py-2.5 sm:m-2.5 sm:min-h-[calc(100dvh-1.25rem)] sm:rounded-[28px] sm:px-4 sm:py-4">
       {isHome ? (
         <>
           <div className="sheet mx-auto max-w-6xl px-5 py-3 sm:px-10">

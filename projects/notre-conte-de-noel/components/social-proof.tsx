@@ -45,7 +45,7 @@ export function TestimonialSection({ proof }: { proof: SocialProof }) {
   if (proof.quotes.length === 0) {
     return (
       <section className="sheet px-5 py-10 sm:px-10" id="avis" data-testid="tester-reviews-empty">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Avis de nos premiers testeurs</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Avis de nos premiers testeurs</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Nous n'affichons aucun avis tant qu'un testeur n'a pas donné le sien, avec son accord. La place reste
           ici.
@@ -56,7 +56,7 @@ export function TestimonialSection({ proof }: { proof: SocialProof }) {
 
   return (
     <section className="sheet px-5 py-10 sm:px-10" id="avis" data-testid="tester-reviews">
-      <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Avis de nos premiers testeurs</h2>
+      <h2 className="headline text-3xl sm:text-4xl">Avis de nos premiers testeurs</h2>
       <p className="mt-3 max-w-2xl text-muted-foreground">
         Chaque avis vient d'une personne qui a testé le film. Nous marquons « Testeur ». Nous n'inventons rien.
       </p>

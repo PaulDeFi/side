@@ -97,6 +97,16 @@ test("la home ne parle plus de figures de papier ni de sosie", () => {
   assert.match(home, /vous en êtes les héros/i);
 });
 
+test("la marque n'emprunte ni le rouge ni les polices de Joshua", () => {
+  const css = readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
+  const layout = readFileSync(path.join(process.cwd(), "app/layout.tsx"), "utf8");
+  assert.match(css, /--primary: #b3202a/);
+  assert.doesNotMatch(css, /--primary: #c8102e/);
+  assert.match(layout, /Fraunces/);
+  assert.match(layout, /Nunito_Sans/);
+  assert.doesNotMatch(layout, /Onest|Cormorant|Gabarito|Figtree/);
+});
+
 test("la LP et /offre parlent à la voix active", () => {
   const blob = [
     "components/home-page.tsx",

@@ -35,6 +35,13 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute("src", /\/stills\//);
   await expect(page.getByRole("heading", { name: "Nous livrons pour le 24", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Vos questions" })).toBeVisible();
+
+  const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--primary").trim());
+  expect(primary.toLowerCase()).toBe("#b3202a");
+  const headingFont = await page.getByRole("heading", { level: 1 }).evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(headingFont.toLowerCase()).toMatch(/fraunces/);
+  const bodyFont = await page.locator("body").evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(bodyFont.toLowerCase()).toMatch(/nunito/);
 });
 
 test("funnel : pas d'illustration cassée tant que la branche assets n'est pas là", async ({ page }) => {

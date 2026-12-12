@@ -51,9 +51,11 @@ export function HomePage({ proof }: { proof: SocialProof }) {
     <main className="mx-auto max-w-6xl space-y-4">
       <section className="sheet overflow-hidden px-5 pb-8 pt-5 sm:px-10 sm:pb-12 sm:pt-6">
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
-          <h1 className="order-1 text-[1.7rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="headline order-1 text-[1.75rem] text-foreground sm:text-5xl lg:text-[3.25rem]">
             Votre propre conte de Noël.
-            <span className="mt-1 block text-primary">Vous en êtes les héros.</span>
+            <span className="mt-2 block font-serif text-[1.35rem] font-medium italic text-primary sm:text-3xl lg:text-[2.35rem]">
+              Vous en êtes les héros.
+            </span>
           </h1>
           <div className="order-3 min-w-0 lg:order-2 lg:row-span-2" id="exemple">
             <HeroDemo large autoPlay />
@@ -89,7 +91,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       <StillCarousel />
 
       <section className="sheet px-5 py-10 sm:px-10" id="personnages">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h2 className="headline text-3xl sm:text-4xl">
           À partir de votre photo, nous créons vos personnages
         </h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
@@ -102,7 +104,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10" id="demo">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Voici à quoi ressemblera votre film</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Voici à quoi ressemblera votre film</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Nous avons généré un extrait pour la lumière, la neige, la voix. Tant qu'aucun client n'a reçu le sien, nous ne
           prétendons pas le contraire.
@@ -113,7 +115,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10" id="etapes">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Comment votre film prend vie</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Comment votre film prend vie</h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-3">
           {STEPS.map((step) => (
             <li key={step.n} className="rounded-[32px] border border-border bg-muted p-5">
@@ -126,7 +128,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10" id="destinataires" data-testid="home-recipients">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Vous offrez le film à qui ?</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Vous offrez le film à qui ?</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Choisissez. Nous adaptons le questionnaire : couple, enfant, parents, amis.
         </p>
@@ -136,7 +138,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
               key={id}
               href={`/creer?destinataire=${id}`}
               data-testid={`recipient-card-${id}`}
-              className="inline-flex min-h-[72px] items-center justify-center rounded-[32px] border border-border bg-muted px-3 py-4 text-center text-lg font-extrabold tracking-tight hover:border-primary"
+              className="inline-flex min-h-[72px] items-center justify-center rounded-[32px] border border-border bg-muted px-3 py-4 text-center font-serif text-lg font-semibold hover:border-primary"
             >
               {RECIPIENT_LABELS[id]}
             </Link>
@@ -147,14 +149,14 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       <TestimonialSection proof={proof} />
 
       <section className="sheet px-5 py-10 sm:px-10" id="dedicace">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Et pour finir, votre dédicace</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Et pour finir, votre dédicace</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           La narratrice lit vos phrases, si vous le souhaitez. Personne d'autre n'a ce film.
         </p>
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10" id="prix">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Vous payez une fois, pas d'abonnement</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Vous payez une fois, pas d'abonnement</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           Trois durées, prix TTC, TVA 20 % incluse. Nous n'avons pas vendu plus cher les trente jours précédents.
         </p>
@@ -168,7 +170,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         id="delai"
         data-testid="deadline-banner"
       >
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Nous livrons pour le 24</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Nous livrons pour le 24</h2>
         <p className="mt-3 max-w-2xl text-primary-foreground/90">
           {ORDER_DEADLINE.banner} Vous validez le scénario, nous envoyons le film. Nous n'ouvrons l'Express (3 h) que
           les 22 et 23 décembre, selon la capacité.
@@ -176,7 +178,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10" id="faq">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Vos questions</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Vos questions</h2>
         <dl className="mt-8 space-y-3">
           {FAQ.map((item) => (
             <div key={item.q} className="rounded-[32px] border border-border bg-muted p-5">
@@ -193,7 +195,7 @@ export function HomePage({ proof }: { proof: SocialProof }) {
       </section>
 
       <section className="sheet px-5 py-10 sm:px-10">
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Si le film vous déçoit</h2>
+        <h2 className="headline text-3xl sm:text-4xl">Si le film vous déçoit</h2>
         <p className="mt-3 max-w-2xl text-muted-foreground">
           {GUARANTEE.label}, {GUARANTEE.afterDays} jours après la livraison, avec {GUARANTEE.retouchLabel}. Vous
           personnalisez nettement le film : vous perdez le droit de rétractation légal une fois que nous lançons la

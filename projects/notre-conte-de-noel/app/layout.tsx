@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Onest } from "next/font/google";
+import { Fraunces, Nunito_Sans } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import { CookieBanner } from "@/components/cookie-banner";
 import { MetaPixel } from "@/components/meta-pixel";
@@ -7,10 +7,19 @@ import { SiteChrome } from "@/components/site-chrome";
 import { UtmCapture } from "@/components/utm-capture";
 import "./globals.css";
 
-const onest = Onest({
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-onest",
+  variable: "--font-nunito",
+  display: "swap",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.instatech.fr";
@@ -45,7 +54,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth">
-      <body className={`${onest.variable} font-sans antialiased`}>
+      <body className={`${fraunces.variable} ${nunitoSans.variable} font-sans antialiased`}>
         <UtmCapture />
         <SiteChrome>{children}</SiteChrome>
         <CookieBanner />
