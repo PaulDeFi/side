@@ -29,21 +29,27 @@ export async function sendMail(params: {
   html: string;
   text: string;
 }): Promise<{ ok: boolean; detail: string }> {
-  const resend = client();
-  if (!resend) {
-    console.info("[email:dry-run]", params.subject, params.to);
-    return { ok: true, detail: "RESEND_API_KEY absente : e-mail non envoyé (dry-run)." };
+  try {
+    const resend = client();
+    if (!resend) {
+      console.info("[email:dry-run]", params.subject, params.to);
+      return { ok: true, detail: "RESEND_API_KEY absente : e-mail non envoyé (dry-run)." };
+    }
+    const { error } = await resend.emails.send({
+      from: `${BRAND.name} <${fromAddress()}>`,
+      to: params.to,
+      replyTo: process.env.EMAIL_REPLY_TO || BRAND.email,
+      subject: params.subject,
+      html: params.html,
+      text: params.text,
+    });
+    if (error) return { ok: false, detail: error.message };
+    return { ok: true, detail: "envoyé" };
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "erreur e-mail";
+    console.error("[email]", detail);
+    return { ok: false, detail };
   }
-  const { error } = await resend.emails.send({
-    from: `${BRAND.name} <${fromAddress()}>`,
-    to: params.to,
-    replyTo: process.env.EMAIL_REPLY_TO || BRAND.email,
-    subject: params.subject,
-    html: params.html,
-    text: params.text,
-  });
-  if (error) return { ok: false, detail: error.message };
-  return { ok: true, detail: "envoyé" };
 }
 
 export function confirmationEmail(order: Order): { subject: string; html: string; text: string } {
@@ -73,12 +79,15 @@ ${BRAND.email}`;
     return { subject, html, text };
   }
   const scenarioUrl = `${SITE_URL}/commande/${order.id}/scenario?token=${encodeURIComponent(order.customerToken)}`;
+  const aideUrl = `${SITE_URL}/aide`;
   const text = `${hello}
 
 Nous avons bien reçu votre commande (${euros(order.amountCents)} TTC).
 Numéro : ${order.id}
 
-${FILM_PROMISE.banner}. Un humain relit le film avant envoi.
+${FILM_PROMISE.delivery}. Un humain relit le film avant envoi.
+
+${FILM_PROMISE.retouch}, gratuite. Pour la demander, répondez à cet e-mail ou écrivez à ${BRAND.email} avec votre numéro de commande. Aide : ${aideUrl}
 
 Voir le scénario : ${scenarioUrl}
 
@@ -89,7 +98,8 @@ ${BRAND.email}`;
   const html = `<p>${escapeHtml(hello)}</p>
 <p>Nous avons bien reçu votre commande (<strong>${euros(order.amountCents)} TTC</strong>).</p>
 <p>Numéro : <code>${escapeHtml(order.id)}</code></p>
-<p>${FILM_PROMISE.banner}. Un humain relit le film avant envoi.</p>
+<p>${escapeHtml(FILM_PROMISE.delivery)}. Un humain relit le film avant envoi.</p>
+<p>${escapeHtml(FILM_PROMISE.retouch)}, gratuite. Pour la demander, répondez à cet e-mail ou écrivez à <a href="mailto:${BRAND.email}">${escapeHtml(BRAND.email)}</a> avec votre numéro de commande. <a href="${aideUrl}">Aide</a>.</p>
 <p><a href="${scenarioUrl}">Voir le scénario</a></p>
 <p>Satisfait ou refait, sinon remboursé sous 14 jours après livraison.</p>`;
   return { subject, html, text };

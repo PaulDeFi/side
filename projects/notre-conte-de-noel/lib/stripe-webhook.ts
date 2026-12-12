@@ -93,8 +93,12 @@ async function fulfillPaidOrder(
   if (intent) order.stripePaymentIntent = intent;
   await deps.saveOrder(order);
   await deps.recordPurchase(order);
-  const mail = deps.confirmationEmail(order);
-  await deps.sendMail({ to: order.email, ...mail });
+  try {
+    const mail = deps.confirmationEmail(order);
+    await deps.sendMail({ to: order.email, ...mail });
+  } catch (error) {
+    console.error("[stripe] confirmation e-mail", error);
+  }
   const capi = await deps.sendPurchaseCapi(order);
   try {
     const pipeline = await deps.runPaidToScenario(order);
