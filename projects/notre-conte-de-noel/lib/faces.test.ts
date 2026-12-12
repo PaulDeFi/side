@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   DETECT_MAX_EDGE,
+  FACE_DETECTOR_OPTIONS,
+  MEDIAPIPE_DELEGATE,
   MEDIAPIPE_WASM_ROOT,
   MIN_DETECTION_CONFIDENCE,
   detectionCanvasSize,
@@ -52,7 +54,10 @@ test("MediaPipe est auto-hébergé, sans CDN", () => {
   assert.match(csp, /wasm-unsafe-eval/);
   assert.match(csp, /worker-src 'self' blob:/);
   const loader = readFileSync(new URL("./faces-mediapipe.ts", import.meta.url), "utf8");
-  assert.match(loader, /delegate:\s*"CPU"/);
+  assert.equal(MEDIAPIPE_DELEGATE, "CPU");
+  assert.equal(FACE_DETECTOR_OPTIONS.baseOptions.delegate, "CPU");
+  assert.match(loader, /delegate:\s*MEDIAPIPE_DELEGATE/);
+  assert.doesNotMatch(loader, /loadDetector\("GPU"\)/);
   assert.equal(DETECT_MAX_EDGE, 1024);
   assert.ok(MIN_DETECTION_CONFIDENCE < 0.5);
   const scaled = detectionCanvasSize(1260, 520);

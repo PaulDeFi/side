@@ -12,12 +12,21 @@ async function dismissCookies(page: Page) {
   }
 }
 
-test("une photo de groupe à 3 visages en détecte 3", async ({ page }) => {
+test("une photo de groupe à 3 visages en détecte 3", async ({ page, browserName }) => {
+  test.fixme(
+    browserName === "firefox" && Boolean(process.env.CI),
+    "headless Firefox CI without WebGL2 — MediaPipe WASM still creates a GPU context even with baseOptions.delegate=CPU. WebKit/Chromium are the ship target. See docs/firefox-faces-ci.md.",
+  );
   const cdn: string[] = [];
   const wasm: string[] = [];
+  const faceLogs: string[] = [];
   page.on("request", (req) => {
     if (req.url().includes("jsdelivr")) cdn.push(req.url());
     if (req.url().includes("/mediapipe/wasm/")) wasm.push(req.url());
+  });
+  page.on("console", (msg) => {
+    const text = msg.text();
+    if (text.includes("[faces]")) faceLogs.push(text);
   });
   await page.addInitScript(
     ({ key, draft }) => {
@@ -46,4 +55,8 @@ test("une photo de groupe à 3 visages en détecte 3", async ({ page }) => {
   await expect(page.getByTestId("photo-face-warning-0")).toHaveCount(0);
   expect(cdn).toEqual([]);
   expect(wasm.some((url) => url.includes("vision_wasm"))).toBeTruthy();
+  expect(faceLogs.some((line) => line.includes('delegate":"CPU"') || line.includes("delegate=CPU"))).toBeTruthy();
+  const counts = faceLogs.filter((line) => /detections=\d+/.test(line));
+  expect(counts.length).toBeGreaterThan(0);
+  console.log("[faces-e2e]", browserName, faceLogs.join(" | "));
 });

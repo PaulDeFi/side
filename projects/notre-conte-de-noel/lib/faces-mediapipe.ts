@@ -3,7 +3,18 @@
 export const MEDIAPIPE_WASM_ROOT = "/mediapipe/wasm";
 export const DETECT_MAX_EDGE = 1024;
 export const MIN_DETECTION_CONFIDENCE = 0.35;
+/** Premier chargement : CPU. Pas un repli GPU. Le graphe WASM tente quand même WebGL2. */
+export const MEDIAPIPE_DELEGATE = "CPU" as const;
 const MODEL_SRC = "/mediapipe/blaze_face_short_range.tflite";
+
+export const FACE_DETECTOR_OPTIONS = {
+  baseOptions: {
+    modelAssetPath: MODEL_SRC,
+    delegate: MEDIAPIPE_DELEGATE,
+  },
+  runningMode: "IMAGE" as const,
+  minDetectionConfidence: MIN_DETECTION_CONFIDENCE,
+};
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -109,40 +120,32 @@ function detectOnTiles(detector: MpDetector, canvas: HTMLCanvasElement): Box[] {
   return mergeFaceBoxes(found);
 }
 
-async function loadDetector(delegate: "CPU" | "GPU"): Promise<MpDetector> {
+async function loadDetector(): Promise<MpDetector | null> {
   const vision = await import("@mediapipe/tasks-vision");
   const fileset = await vision.FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_ROOT);
-  return vision.FaceDetector.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: MODEL_SRC, delegate },
-    runningMode: "IMAGE",
-    minDetectionConfidence: MIN_DETECTION_CONFIDENCE,
-  });
+  console.log("[faces] MediaPipe baseOptions", JSON.stringify(FACE_DETECTOR_OPTIONS.baseOptions));
+  try {
+    return await vision.FaceDetector.createFromOptions(fileset, FACE_DETECTOR_OPTIONS);
+  } catch (error) {
+    console.warn("[faces] MediaPipe CPU createFromOptions a échoué", error);
+    return null;
+  }
 }
 
 async function getDetector(): Promise<MpDetector | null> {
-  if (!detectorPromise) {
-    detectorPromise = (async () => {
-      try {
-        return await loadDetector("CPU");
-      } catch (cpuErr) {
-        console.warn("[faces] MediaPipe CPU a échoué, tentative GPU", cpuErr);
-        try {
-          return await loadDetector("GPU");
-        } catch (gpuErr) {
-          console.warn("[faces] MediaPipe GPU a échoué", gpuErr);
-          return null;
-        }
-      }
-    })();
-  }
+  if (!detectorPromise) detectorPromise = loadDetector();
   return detectorPromise;
 }
 
 export async function mediaPipeFaceBoxes(bitmap: ImageBitmap): Promise<Box[]> {
   const detector = await getDetector();
-  if (!detector) return [];
+  if (!detector) {
+    console.log("[faces] detections=0 delegate=" + MEDIAPIPE_DELEGATE + " reason=no-detector");
+    return [];
+  }
   const { canvas, scale } = bitmapToDetectionCanvas(bitmap);
   const hits = detectOnTiles(detector, canvas);
+  console.log("[faces] detections=" + hits.length + " delegate=" + MEDIAPIPE_DELEGATE);
   return hits.map((box) => ({
     x: box.x / scale,
     y: box.y / scale,
