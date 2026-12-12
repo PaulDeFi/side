@@ -30,6 +30,7 @@ test("le questionnaire suit la mécanique du concurrent (~20 pas affichés)", ()
   assert.ok(FUNNEL_STEPS.includes("chanson"));
   assert.ok(FUNNEL_STEPS.includes("livre"));
   assert.ok(FUNNEL_STEPS.includes("photo"));
+  assert.ok(FUNNEL_STEPS.includes("photo-qui"));
   assert.ok(FUNNEL_STEPS.includes("portraits"));
 });
 
@@ -46,6 +47,15 @@ test("l'apparence est sautée si une photo est fournie", () => {
   assert.equal(nextStep("prenom-acheteur", draft), "photo");
   assert.equal(nextStep("photo", draft), "autres");
   assert.ok(!visibleSteps(draft).includes("apparence-1"));
+});
+
+test("après des visages, on attribue qui est qui", () => {
+  const faces = [{ id: "f1", src: "data:image/jpeg;base64,x" }];
+  const draft = { ...EMPTY_DRAFT, hasPhoto: true, recipient: "mari" as const, photoFaces: faces };
+  assert.equal(nextStep("photo", draft), "photo-qui");
+  assert.equal(nextStep("photo-qui", draft), "autres");
+  assert.equal(prevStep("autres", draft), "photo-qui");
+  assert.equal(stepQuestion("photo-qui", "mari"), "Qui est qui\u00a0?");
 });
 
 test("on revient en arrière sans retomber sur l'apparence sautée", () => {
@@ -78,6 +88,10 @@ test("photo d'enfant : tuteur obligatoire", () => {
   assert.equal(isChildRecipient("enfants"), true);
   assert.equal(isChildRecipient("petit-enfant"), true);
   assert.match(validateStep("photo", draft) ?? "", /tuteur/);
+  assert.equal(
+    validateStep("photo", { ...EMPTY_DRAFT, recipient: "enfants" as const, childGuardianConsent: false }),
+    null,
+  );
 });
 
 test("enfant : pas de prénom ni d'apparence de l'acheteur", () => {

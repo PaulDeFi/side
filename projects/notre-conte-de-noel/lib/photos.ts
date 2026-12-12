@@ -2,12 +2,11 @@ import { unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { PHOTO_RETENTION } from "./brand.ts";
-import { CLIENT_ERROR } from "./http.ts";
 import { ensureDataDir, supabaseConfigured, warnIfNoSupabase } from "./storage.ts";
 
 const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"]);
 const HEIC = new Set(["image/heic", "image/heif"]);
-const MAX_BYTES = 8_000_000;
+const MAX_BYTES = 25_000_000;
 export const PHOTO_BUCKET = "photos";
 
 async function localPhotoDir(): Promise<string> {
@@ -17,7 +16,7 @@ async function localPhotoDir(): Promise<string> {
 export function assertImageFile(type: string, size: number, filename = ""): string | null {
   const heicName = /\.hei[cf]$/i.test(filename);
   if (!ALLOWED.has(type) && !heicName) return "Format accepté : JPEG, PNG, WebP, GIF ou HEIC.";
-  if (size > MAX_BYTES) return "Photo trop lourde (8 Mo maximum).";
+  if (size > MAX_BYTES) return "Photo trop lourde (25 Mo maximum).";
   return null;
 }
 
@@ -59,7 +58,7 @@ export async function storePhoto(params: {
       contentType: params.contentType,
       upsert: false,
     });
-    if (error) throw new Error(CLIENT_ERROR);
+    if (error) throw new Error("Envoi de la photo impossible. Réessayez.");
     return { path: key, backend: "supabase" };
   }
   warnIfNoSupabase("photos.upload");
@@ -72,7 +71,7 @@ export async function storePhoto(params: {
     return { path: key, backend: "local" };
   } catch (error) {
     console.error("[photos] fallback local", error);
-    throw new Error(CLIENT_ERROR);
+    throw new Error("Envoi de la photo impossible. Réessayez.");
   }
 }
 

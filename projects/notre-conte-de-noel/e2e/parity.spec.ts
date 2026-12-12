@@ -53,22 +53,36 @@ test("photo : échec visible et étape bloquée", async ({ page }) => {
   await dismissCookies(page);
   await page.getByTestId("chip-Mon mari").click();
   await page.goto("/questions/photo");
+  const uploads: string[] = [];
   await page.route("**/api/upload", async (route) => {
+    uploads.push(route.request().url());
     await route.fulfill({
       status: 500,
       contentType: "application/json",
       body: JSON.stringify({ error: "Envoi de la photo impossible. Réessayez." }),
     });
   });
+  await page.getByTestId("choose-photo").click();
+  await expect(page.getByTestId("photo-error")).toBeVisible();
+  await expect(page.getByTestId("photo-error")).toHaveText(/consentement/);
+  await expect(page.getByTestId("photo-stored")).toHaveCount(0);
+  expect(uploads).toEqual([]);
+
+  await page.getByTestId("consent-photo").check();
   await page.getByTestId("input-photo").setInputFiles({
     name: "portrait.png",
     mimeType: "image/png",
     buffer: PNG,
   });
-  await expect(page.getByTestId("photo-error")).toHaveCount(1);
+  await expect(page.getByTestId("photo-stored")).toBeVisible();
+  expect(uploads).toEqual([]);
+  await page.getByTestId("photo-continue").click();
+  await expect(page.getByTestId("step-photo-qui")).toBeVisible();
+  await page.getByTestId("who-assign-recipient-0").click();
+  await page.getByTestId("funnel-next").click();
   await expect(page.getByTestId("photo-error")).toBeVisible();
-  await expect(page.getByTestId("photo-stored")).toHaveCount(0);
-  await expect(page.getByTestId("step-photo")).toBeVisible();
+  await expect(page.getByTestId("photo-error")).toHaveText(/impossible/);
+  await expect(page.getByTestId("step-photo-qui")).toBeVisible();
 });
 
 test("aperçu, e-mail, offre et calendrier", async ({ page }) => {

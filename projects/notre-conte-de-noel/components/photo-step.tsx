@@ -2,29 +2,39 @@
 
 import { useRef, useState } from "react";
 import { CONSENT_COPY } from "@/lib/consent";
+import { facesFromFile } from "@/lib/faces";
 import {
   applyCharacterPhoto,
   funnelCharacters,
   isChildRecipient,
   type Draft,
+  type PhotoFace,
   type PortraitRole,
 } from "@/lib/funnel";
-import { preparePhotoFile } from "@/lib/heic";
-import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
+import { preparePhotoFile } from "@/lib/photo-prepare";
+import { CLIENT_ERROR } from "@/lib/api-client";
+
+const PILLS = [
+  { title: "Verrouillée", text: "Cette photo n'est pas publiée." },
+  { title: "Pour le dessin", text: "Elle sert uniquement à créer les personnages." },
+  { title: "Puis effacée", text: "Au plus tard 30 jours après le film, ou plus tôt sur demande." },
+];
 
 function previewSrc(path: string | undefined): string | null {
   if (!path) return null;
-  if (path.startsWith("blob:") || path.startsWith("/")) return path;
+  if (path.startsWith("blob:") || path.startsWith("data:") || path.startsWith("/")) return path;
   return `/api/photos?path=${encodeURIComponent(path)}`;
 }
 
 export function PhotoStep({
   draft,
   busy,
+  error,
   onPatch,
   onBusy,
   onError,
   onSkip,
+  onContinue,
 }: {
   draft: Draft;
   busy: boolean;
@@ -33,49 +43,76 @@ export function PhotoStep({
   onBusy: (v: boolean) => void;
   onError: (message: string | null) => void;
   onSkip: () => void;
+  onContinue: () => void;
 }) {
-  const inputs = useRef<Partial<Record<PortraitRole, HTMLInputElement | null>>>({});
-  const [localPreview, setLocalPreview] = useState<Partial<Record<PortraitRole, string>>>({});
+  const input = useRef<HTMLInputElement | null>(null);
   const characters = funnelCharacters({
     ...draft,
     recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
   });
+  const faces = draft.photoFaces || [];
+  const canSend = draft.photoConsent && (!isChildRecipient(draft.recipient) || draft.childGuardianConsent);
 
-  async function onPick(role: PortraitRole, file: File | undefined) {
-    if (!file) return;
-    if (file.size > 8_000_000) {
-      onError("Photo trop lourde (8 Mo maximum).");
+  async function onPick(list: FileList | File[] | null) {
+    const files = list ? Array.from(list) : [];
+    if (!files.length) return;
+    if (!canSend) {
+      onError("Cochez le consentement avant d'envoyer une photo.");
       return;
     }
     onBusy(true);
     onError(null);
-    const localUrl = URL.createObjectURL(file);
-    setLocalPreview((prev) => ({ ...prev, [role]: localUrl }));
+    const nextFaces: PhotoFace[] = [...faces];
     try {
-      const prepared = await preparePhotoFile(file);
-      const body = new FormData();
-      body.append("file", prepared);
-      const res = await fetch("/api/upload", { method: "POST", body });
-      const json = await readResponseJson<{ path?: string; error?: string }>(res);
-      if (!res.ok || !json.path) throw new Error(json.error || "Envoi de la photo impossible. Réessayez.");
-      onPatch(applyCharacterPhoto(draft, role, json.path));
+      for (const file of files) {
+        const prepared = await preparePhotoFile(file);
+        const { faces: found } = await facesFromFile(prepared);
+        nextFaces.push(...found);
+      }
+      onPatch({ photoFaces: nextFaces, hasPhoto: nextFaces.length > 0 });
     } catch (e) {
-      setLocalPreview((prev) => {
-        const next = { ...prev };
-        delete next[role];
-        return next;
-      });
-      onPatch(applyCharacterPhoto(draft, role, ""));
       onError(e instanceof Error ? e.message : CLIENT_ERROR);
     } finally {
       onBusy(false);
+      if (input.current) input.current.value = "";
     }
   }
 
+  function removeFace(id: string) {
+    const nextFaces = faces.filter((face) => face.id !== id);
+    const assign = { ...draft.photoAssign };
+    for (const role of Object.keys(assign) as PortraitRole[]) {
+      if (assign[role] === id) delete assign[role];
+    }
+    const cleared = nextFaces.length
+      ? { photoFaces: nextFaces, photoAssign: assign, hasPhoto: true }
+      : applyCharacterPhoto({ ...draft, photos: {}, photoPath: "" }, "recipient", "");
+    onPatch({ ...cleared, photoFaces: nextFaces, photoAssign: assign });
+  }
+
+  const stored = characters.map((person) => ({
+    ...person,
+    src: previewSrc(draft.photos?.[person.role]),
+  }));
+
   return (
     <fieldset>
-      <legend className="font-serif text-[1.85rem] leading-tight sm:text-4xl">Les photos de vos personnages</legend>
-      <p className="mt-3 text-base leading-snug text-foreground" data-testid="photo-privacy">
+      <h1 className="font-serif text-[1.85rem] leading-tight sm:text-4xl">Les photos de vos personnages</h1>
+
+      <ul className="mt-4 grid gap-2 sm:grid-cols-3" data-testid="photo-privacy-pills">
+        {PILLS.map((pill) => (
+          <li key={pill.title} className="rounded-2xl border border-border bg-card px-3 py-3 text-sm">
+            <p className="font-semibold">
+              <span aria-hidden className="mr-1">
+                🔒
+              </span>
+              {pill.title}
+            </p>
+            <p className="mt-1 text-muted-foreground">{pill.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="sr-only" data-testid="photo-privacy">
         {CONSENT_COPY.photo}
       </p>
 
@@ -100,112 +137,27 @@ export function PhotoStep({
 
       <div className="mt-6 grid grid-cols-2 gap-3" data-testid="photo-tips">
         <figure className="rounded-2xl border border-border bg-card p-2" data-testid="photo-tip-good">
-          <img
-            src="/examples/example-lea-photo.jpg"
-            alt=""
-            className="aspect-square w-full rounded-xl object-cover object-center"
-          />
+          <img src="/examples/example-lea-photo.jpg" alt="" className="aspect-square w-full rounded-xl object-cover object-center" />
           <figcaption className="mt-2 text-center text-xs font-semibold text-primary">Comme ça</figcaption>
           <p className="text-center text-xs text-muted-foreground">Visage net, de face, assez près.</p>
         </figure>
         <figure className="rounded-2xl border border-border bg-card p-2" data-testid="photo-tip-bad">
-          <img
-            src="/stills/still-snow.jpg"
-            alt=""
-            className="aspect-square w-full rounded-xl object-cover object-[center_80%] opacity-70"
-          />
+          <img src="/stills/still-snow.jpg" alt="" className="aspect-square w-full rounded-xl object-cover object-[center_80%] opacity-70" />
           <figcaption className="mt-2 text-center text-xs font-semibold">Pas comme ça</figcaption>
           <p className="text-center text-xs text-muted-foreground">Trop loin, flou, ou tout le groupe.</p>
         </figure>
       </div>
 
-      <div className="mt-8 space-y-6" data-testid="photo-slots">
-        {characters.map((person) => {
-          const stored = draft.photos?.[person.role];
-          const src = localPreview[person.role] || previewSrc(stored);
-          return (
-            <article key={person.role} className="rounded-[28px] border border-border bg-muted p-3" data-testid={`photo-slot-${person.role}`}>
-              <p className="px-1 text-sm font-semibold" data-testid={`photo-slot-name-${person.role}`}>
-                {person.name}
-              </p>
-              <input
-                ref={(el) => {
-                  inputs.current[person.role] = el;
-                }}
-                data-testid={`input-photo-${person.role}`}
-                className="sr-only"
-                type="file"
-                accept="image/*,.heic,.heif"
-                onChange={(e) => void onPick(person.role, e.target.files?.[0])}
-              />
-              <button
-                type="button"
-                data-testid={`photo-drop-${person.role}`}
-                className="relative mt-2 flex min-h-[220px] w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-card"
-                onClick={() => inputs.current[person.role]?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = "copy";
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  void onPick(person.role, e.dataTransfer.files[0]);
-                }}
-                disabled={busy}
-              >
-                {src ? (
-                  <img
-                    src={src}
-                    alt={`Photo de ${person.name}`}
-                    className="absolute inset-0 h-full w-full object-cover object-center"
-                    data-testid={`photo-preview-${person.role}`}
-                  />
-                ) : (
-                  <span className="px-4 text-center text-sm text-muted-foreground">
-                    Déposez ou choisissez une photo de {person.name}
-                  </span>
-                )}
-              </button>
-              {src ? (
-                <>
-                  <p className="mt-2 text-sm" data-testid={person.role === "recipient" ? "photo-stored" : undefined}>
-                    Photo enregistrée
-                  </p>
-                  <button
-                    type="button"
-                    data-testid={`photo-change-${person.role}`}
-                    className="mt-2 min-h-11 w-full text-sm underline"
-                    onClick={() => inputs.current[person.role]?.click()}
-                  >
-                    Changer la photo
-                  </button>
-                </>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
-
-      <input
-        data-testid="input-photo"
-        className="sr-only"
-        type="file"
-        accept="image/*,.heic,.heif"
-        onChange={(e) => void onPick("recipient", e.target.files?.[0])}
-      />
-
-      {draft.hasPhoto ? (
-        <label className="mt-4 flex items-start gap-3 text-sm">
-          <input
-            data-testid="consent-photo"
-            className="mt-1 h-11 w-11 shrink-0"
-            type="checkbox"
-            checked={draft.photoConsent}
-            onChange={(e) => onPatch({ photoConsent: e.target.checked })}
-          />
-          <span>{CONSENT_COPY.rights}</span>
-        </label>
-      ) : null}
+      <label className="mt-6 flex items-start gap-3 text-sm">
+        <input
+          data-testid="consent-photo"
+          className="mt-1 h-11 w-11 shrink-0"
+          type="checkbox"
+          checked={draft.photoConsent}
+          onChange={(e) => onPatch({ photoConsent: e.target.checked })}
+        />
+        <span>{CONSENT_COPY.rights}</span>
+      </label>
       {isChildRecipient(draft.recipient) ? (
         <label className="mt-4 flex items-start gap-3 text-sm">
           <input
@@ -219,7 +171,108 @@ export function PhotoStep({
         </label>
       ) : null}
 
-      <button type="button" data-testid="skip-photo" className="mt-4 min-h-12 text-sm underline" onClick={onSkip}>
+      <input
+        ref={input}
+        data-testid="input-photo"
+        className="sr-only"
+        type="file"
+        accept="image/*,.heic,.heif"
+        multiple
+        onChange={(e) => void onPick(e.target.files)}
+      />
+
+      <button
+        type="button"
+        data-testid="choose-photo"
+        className={
+          faces.length
+            ? "mt-6 min-h-12 w-full rounded-full border border-border px-4 text-base"
+            : "mt-6 min-h-12 w-full rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground disabled:opacity-60"
+        }
+        disabled={busy}
+        onClick={() => {
+          if (!canSend) {
+            onError("Cochez le consentement avant d'envoyer une photo.");
+            return;
+          }
+          input.current?.click();
+        }}
+      >
+        {busy ? "Lecture des photos…" : faces.length ? "Ajouter des photos" : "Choisir des photos"}
+      </button>
+
+      <div className="mt-6 space-y-4" data-testid="photo-slots">
+        {faces.map((face, index) => (
+          <article key={face.id} className="rounded-[28px] border border-border bg-muted p-3" data-testid={`photo-face-${index}`}>
+            <img src={face.src} alt="" className="aspect-[3/4] w-full rounded-2xl object-cover object-center" data-testid={index === 0 ? "photo-preview-recipient" : undefined} />
+            {face.warning ? (
+              <p className="mt-2 text-sm text-primary" data-testid={`photo-face-warning-${index}`}>
+                {face.warning}
+              </p>
+            ) : null}
+            <p className="mt-2 text-sm" data-testid={index === 0 ? "photo-stored" : undefined}>
+              Photo enregistrée sur cet appareil
+            </p>
+            <div className="mt-2 flex gap-3">
+              <button
+                type="button"
+                data-testid={`photo-change-${index}`}
+                className="min-h-11 flex-1 rounded-full border border-border text-sm"
+                onClick={() => input.current?.click()}
+              >
+                Changer
+              </button>
+              <button
+                type="button"
+                data-testid={`photo-remove-${index}`}
+                className="min-h-11 flex-1 text-sm underline"
+                onClick={() => removeFace(face.id)}
+              >
+                Retirer
+              </button>
+            </div>
+          </article>
+        ))}
+        {stored
+          .filter((person) => person.src && !faces.length)
+          .map((person) => (
+            <article key={person.role} className="rounded-[28px] border border-border bg-muted p-3" data-testid={`photo-slot-${person.role}`}>
+              <p className="px-1 text-sm font-semibold" data-testid={`photo-slot-name-${person.role}`}>
+                {person.name}
+              </p>
+              <img src={person.src || ""} alt={`Photo de ${person.name}`} className="mt-2 aspect-[3/4] w-full rounded-2xl object-cover" data-testid={`photo-preview-${person.role}`} />
+              <p className="mt-2 text-sm" data-testid={person.role === "recipient" ? "photo-stored" : undefined}>
+                Photo enregistrée
+              </p>
+            </article>
+          ))}
+        {!faces.length
+          ? characters.map((person) => (
+              <p key={person.role} className="px-1 text-sm text-muted-foreground" data-testid={`photo-slot-name-${person.role}`}>
+                {person.name}
+              </p>
+            ))
+          : null}
+      </div>
+
+      {error ? (
+        <p className="mt-4 text-sm text-primary" data-testid="photo-error">
+          {error}
+        </p>
+      ) : null}
+
+      {faces.length || draft.hasPhoto ? (
+        <button
+          type="button"
+          data-testid="photo-continue"
+          className="mt-6 min-h-12 w-full rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground"
+          onClick={onContinue}
+        >
+          Continuer
+        </button>
+      ) : null}
+
+      <button type="button" data-testid="skip-photo" className="mt-4 min-h-12 w-full text-sm underline" onClick={onSkip}>
         Continuer sans photo
       </button>
     </fieldset>

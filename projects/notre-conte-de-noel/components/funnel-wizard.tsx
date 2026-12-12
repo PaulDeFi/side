@@ -21,6 +21,7 @@ import {
   RECIPIENT_LABELS,
   UTM_STORAGE_KEY,
   STEPS_WITH_AUTRE,
+  applyCharacterPhoto,
   chipsFor,
   funnelCharacters,
   isChildRecipient,
@@ -45,6 +46,8 @@ import { readStoredAttribution } from "@/lib/utm";
 import { FunnelIllustration } from "@/components/funnel-illustration";
 import { IllustratedChips } from "@/components/illustrated-chips";
 import { PhotoStep } from "@/components/photo-step";
+import { PhotoWhoStep } from "@/components/photo-who-step";
+import { fileFromDataUrl } from "@/lib/photo-prepare";
 import { BRAND } from "@/lib/brand";
 import { nbspFr } from "@/lib/nbsp";
 
@@ -61,6 +64,8 @@ function loadDraft(): Draft {
       appearanceBuyer: { ...EMPTY_DRAFT.appearanceBuyer, ...parsed.appearanceBuyer },
       portraits: { ...parsed.portraits },
       photos: { ...parsed.photos },
+      photoFaces: Array.isArray(parsed.photoFaces) ? parsed.photoFaces : [],
+      photoAssign: { ...parsed.photoAssign },
       extraKids: Number(parsed.extraKids) || 0,
       reminderOptIn: Boolean(parsed.reminderOptIn),
     };
@@ -195,11 +200,32 @@ export function FunnelWizard({
     else router.push(`/questions/${next}`);
   }
 
+  async function uploadAssigned(current: Draft): Promise<Draft> {
+    let next = current;
+    const people = funnelCharacters({
+      ...current,
+      recipientFirstName: current.recipientFirstName.trim() || "Le héros",
+    });
+    for (const person of people) {
+      const faceId = current.photoAssign?.[person.role];
+      const face = (current.photoFaces || []).find((item) => item.id === faceId);
+      if (!face) continue;
+      const file = await fileFromDataUrl(face.src, `${person.role}.jpg`);
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body });
+      const json = await readResponseJson<{ path?: string; error?: string }>(res);
+      if (!res.ok || !json.path) throw new Error(json.error || "Envoi de la photo impossible. Réessayez.");
+      next = { ...next, ...applyCharacterPhoto(next, person.role, json.path) };
+    }
+    return next;
+  }
+
   function goNext(override?: Draft) {
     const current = override ?? draft;
     persist(current);
     if (previewLock.current) return;
-    if (step === "photo" && busy) {
+    if ((step === "photo" || step === "photo-qui") && busy) {
       setError("Envoi de la photo en cours. Patientez une seconde.");
       return;
     }
@@ -207,6 +233,28 @@ export function FunnelWizard({
     const message = validateStep(step, current);
     if (message) {
       setError(message);
+      return;
+    }
+    if (step === "photo-qui") {
+      void (async () => {
+        setBusy(true);
+        setError(null);
+        try {
+          const uploaded = await uploadAssigned(current);
+          persist(uploaded);
+          setDraft(uploaded);
+          goTo(nextStep(step, uploaded));
+        } catch (e) {
+          const raw = e instanceof Error ? e.message : "";
+          setError(
+            !raw || /failed to fetch|networkerror|load failed/i.test(raw)
+              ? "Envoi de la photo impossible. Réessayez."
+              : raw,
+          );
+        } finally {
+          setBusy(false);
+        }
+      })();
       return;
     }
     goTo(nextStep(step, current));
@@ -518,10 +566,33 @@ export function FunnelWizard({
             onPatch={patch}
             onBusy={setBusy}
             onError={setError}
+            onContinue={() => goNext()}
             onSkip={() => {
-              const nextDraft = { ...draft, hasPhoto: false, photoConsent: false, photoPath: "", photos: {} };
+              const nextDraft = {
+                ...draft,
+                hasPhoto: false,
+                photoConsent: false,
+                photoPath: "",
+                photos: {},
+                photoFaces: [],
+                photoAssign: {},
+              };
               setDraft(nextDraft);
               goNext(nextDraft);
+            }}
+          />
+        )}
+
+        {step === "photo-qui" && (
+          <PhotoWhoStep
+            draft={draft}
+            onAssign={(role, faceId) => {
+              const assign = { ...draft.photoAssign };
+              for (const key of Object.keys(assign) as PortraitRole[]) {
+                if (assign[key] === faceId) delete assign[key];
+              }
+              assign[role] = faceId;
+              patch({ photoAssign: assign });
             }}
           />
         )}
@@ -832,10 +903,10 @@ export function FunnelWizard({
         )}
       </div>
 
-      {error ? (
+      {error && step !== "photo" ? (
         <p
           className="mt-4 text-sm text-primary"
-          data-testid={step === "photo" ? "photo-error" : "funnel-error"}
+          data-testid={step === "photo-qui" ? "photo-error" : "funnel-error"}
         >
           {error}
         </p>
@@ -861,6 +932,7 @@ export function FunnelWizard({
             "ambiance",
             "chanson",
             "livre",
+            "photo",
           ].includes(step)) ? (
           <button
             type="button"
@@ -870,7 +942,7 @@ export function FunnelWizard({
             disabled={busy}
           >
             {busy
-              ? step === "photo"
+              ? step === "photo" || step === "photo-qui"
                 ? "Envoi de la photo…"
                 : "Dessin de l'affiche… environ 20 secondes"
               : step === "email"

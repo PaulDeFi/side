@@ -50,8 +50,11 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   const font = await page.getByTestId("photo-privacy").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(font).toBeGreaterThanOrEqual(14);
   await expect(page.getByTestId("photo-example")).toBeVisible();
-
+  await expect(page.getByTestId("photo-privacy-pills")).toBeVisible();
   await expect(page.getByTestId("photo-example").locator("img").first()).toHaveAttribute("src", /example-lea-photo/);
+  await expect(page.getByTestId("photo-example").locator("img").nth(1)).toHaveAttribute("src", /example-lea-3d/);
+  await expect(page.getByTestId("choose-photo")).toBeVisible();
+  await expect(page.getByTestId("skip-photo")).toHaveClass(/underline/);
   await expect(page.getByTestId("photo-tips")).toBeVisible();
   await expect(page.getByTestId("photo-slots")).toBeVisible();
   await page.getByTestId("skip-photo").click();

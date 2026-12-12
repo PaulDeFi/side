@@ -191,6 +191,7 @@ export const FUNNEL_STEPS = [
   "prenom-destinataire",
   "prenom-acheteur",
   "photo",
+  "photo-qui",
   "apparence-1",
   "apparence-2",
   "autres",
@@ -212,6 +213,12 @@ export type Appearance = {
 };
 
 export type PortraitRole = "recipient" | "buyer" | "pet";
+
+export type PhotoFace = {
+  id: string;
+  src: string;
+  warning?: string;
+};
 
 export type Draft = {
   recipient: RecipientId | null;
@@ -248,6 +255,8 @@ export type Draft = {
   hasPhoto: boolean;
   photoPath: string;
   photos: Partial<Record<PortraitRole, string>>;
+  photoFaces: PhotoFace[];
+  photoAssign: Partial<Record<PortraitRole, string>>;
   photoConsent: boolean;
   childGuardianConsent: boolean;
   extras: {
@@ -303,6 +312,8 @@ export const EMPTY_DRAFT: Draft = {
   hasPhoto: false,
   photoPath: "",
   photos: {},
+  photoFaces: [],
+  photoAssign: {},
   photoConsent: false,
   childGuardianConsent: false,
   extras: {
@@ -405,6 +416,7 @@ function shouldSkip(step: FunnelStep, draft: Draft): boolean {
   }
   if (step === "lieu-detail" && !draft.place) return true;
   if (step === "histoire-detail" && !draft.originStory) return true;
+  if (step === "photo-qui" && !(draft.photoFaces && draft.photoFaces.length > 0)) return true;
   return false;
 }
 
@@ -416,6 +428,7 @@ export const SHORT_STEPS: FunnelStep[] = [
   "prenom-destinataire",
   "prenom-acheteur",
   "photo",
+  "photo-qui",
   "essentiel",
 ];
 
@@ -518,14 +531,16 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
       return need(draft.presentDetail, "Choisissez un geste, ou « Autre ».");
     case "sentiment":
       return need(draft.feeling, "Choisissez ce qui doit rester à la fin.");
-    case "photo":
-      if (draft.hasPhoto && !draft.photoConsent) {
-        return "Pour envoyer une photo, il faut cocher le consentement.";
-      }
+    case "photo": {
+      const has =
+        draft.hasPhoto || Boolean(draft.photoPath) || Boolean(draft.photoFaces && draft.photoFaces.length);
+      if (!has) return null;
+      if (!draft.photoConsent) return "Cochez le consentement avant d'envoyer une photo.";
       if (isChildRecipient(draft.recipient) && !draft.childGuardianConsent) {
         return "Pour un film sur un enfant, le consentement du tuteur est obligatoire.";
       }
       return null;
+    }
     case "prenom-destinataire":
       return need(draft.recipientFirstName, "Indiquez le prénom à l'écran.");
     case "apparence-1":
@@ -547,6 +562,8 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
     case "livre":
       return null;
     case "portraits":
+      return null;
+    case "photo-qui":
       return null;
     case "email":
       if (!isValidEmail(draft.email)) return "Indiquez un e-mail valide.";
@@ -784,6 +801,7 @@ export function stepQuestion(step: FunnelStep, recipient: RecipientId | null): s
       "present-detail": "Quel geste ou quelle habitude vous ressemble ?",
       sentiment: "Que doit-on ressentir à la fin ?",
       photo: "Une photo, si vous voulez",
+      "photo-qui": "Qui est qui ?",
       "prenom-destinataire": "Le prénom à l'écran",
       "apparence-1": "Traits de la personne à l'écran",
       "prenom-acheteur": "Votre prénom",

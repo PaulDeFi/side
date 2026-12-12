@@ -1,4 +1,4 @@
-import { CLIENT_ERROR, jsonError, withJson } from "@/lib/http";
+import { jsonError, withJson } from "@/lib/http";
 import { assertImageFile, storePhoto } from "@/lib/photos";
 
 export const runtime = "nodejs";
@@ -25,6 +25,6 @@ export const POST = withJson(async (request: Request) => {
       backend: stored.backend,
     });
   } catch (error) {
-    return jsonError(error instanceof Error ? new Error(CLIENT_ERROR) : error, 500);
+    return jsonError(error, 500);
   }
 });
