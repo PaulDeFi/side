@@ -3,24 +3,39 @@ import { titleFromDraft } from "../funnel.ts";
 import type { Order, Scenario } from "../orders.ts";
 import { DURATIONS } from "../pricing.ts";
 import { allowPaidPipeline, PROVIDERS } from "./providers.ts";
+import {
+  BANNED_CARD_PHRASES,
+  BANNED_CARD_WORDS,
+  NARRATION_WORD_MAX,
+  NARRATION_WORD_MIN,
+  NARRATION_WORD_TARGET,
+  SENTENCE_WORD_CAP,
+  VOICE_TAG_MAX,
+  VOICE_TAG_MIN,
+  dedicationCardText,
+  spokenWordCount,
+  stripVoiceTags,
+  styleFewShots,
+  styleRulesBlock,
+  voiceTagsIn,
+} from "./script-style.ts";
 
-/** Mots par seconde de voix off française, à coller à la durée de l'offre. */
+/** Mots par seconde de voix off française (référence débit, pas le budget total). */
 export const WORDS_PER_SECOND = 2.5;
 
 export const STRUCTURE_SLOTS = ["hook", "names", "personal", "humour", "peak", "ending"] as const;
 export type StructureSlot = (typeof STRUCTURE_SLOTS)[number];
 
-/** Part du film où la voix parle : le reste est musique, respirations, ouverture et fin. ~135 mots pour 90 s. */
+/** Part du film où la voix parle : le reste est titre, reprise musicale, carte. */
 export const SPEECH_SHARE = 0.6;
 
-/** Budget de mots de narration : 90 s → 135, 120 s → 180, 180 s → 270. */
-export function wordBudget(seconds: number): number {
-  return Math.round(seconds * WORDS_PER_SECOND * SPEECH_SHARE);
+/** Budget de mots parlé : 120–140, quelle que soit la durée de l'offre (le surplus est musique). */
+export function wordBudget(_seconds?: number): number {
+  return NARRATION_WORD_TARGET;
 }
 
-export function wordWindow(seconds: number): [number, number] {
-  const budget = wordBudget(seconds);
-  return [Math.round(budget * 0.92), Math.round(budget * 1.08)];
+export function wordWindow(_seconds?: number): [number, number] {
+  return [NARRATION_WORD_MIN, NARRATION_WORD_MAX];
 }
 
 /** Nombre de plans visé : 5 à 6,5 s par plan (90 s → 14 à 18). */
@@ -81,38 +96,27 @@ export function toneBrief(draft: Draft): string {
           : "Tendre, conte de Noël, sans mièvrerie.";
   return [
     "BRIEF DE TON",
-    "Tu es scénariste de courts films d'animation de Noël offerts en cadeau. Tu écris EN FRANÇAIS pour être DIT À VOIX HAUTE par une conteuse chaleureuse et dynamique, jamais pour être lu.",
-    "Esprit : un conte moderne dans la veine des grands films d'animation familiaux (sincère, drôle, lumineux), qui fait sourire dans les 10 premières secondes et serrer la gorge dans les 10 dernières. Aucune marque, aucun personnage ni univers protégé. Le Père Noël, les lutins, la neige sont libres.",
-    "Film privé, français ; tutoiement seulement si le lien le justifie. Si l'enfant est destinataire : dire « l'enfant », jamais « iel ».",
+    styleRulesBlock(),
+    "",
+    "Film privé, français. Tutoiement si le lien le justifie. Si l'enfant est destinataire : dire « l'enfant », jamais « iel ». Aucune marque, aucun personnage protégé.",
     `Ambiance : ${mood}`,
     "",
-    "ÉCRITURE POUR L'ORAL (règles dures)",
-    "- Phrases courtes : 6 à 14 mots, jamais plus de 18. Alterner phrases brèves (2-4 mots) et moyennes.",
-    "- Présent de narration ou passé composé à l'oral ; pas de passé simple à rallonge, pas de subjonctif imparfait, pas de « alors que », « tandis que », « lequel », « dont ».",
-    "- Une seule idée par phrase. « … » pour le suspens, « — » pour une rupture, « ! » pour l'élan, sans abus.",
-    "- Chiffres, âges, années en toutes lettres. Pas de parenthèses, pas d'émoji, pas de point-virgule.",
-    "- Au plus 3 onomatopées dans le film (« Ding ! », « Chut… »).",
-    "",
     "PRÉNOMS",
-    "- Graphie EXACTE fournie. Le héros : 6 à 10 occurrences pour 90 s (proportionnel au-delà), la première dans les 15 premiers mots, jamais deux fois dans la même phrase.",
-    "- L'acheteur apparaît 2 fois au plus (dédicace, « celui qui a envoyé la lettre »). Jamais « le héros », « l'enfant » comme nom.",
+    "- Graphie EXACTE fournie. Jamais « le héros », « l'enfant » comme nom.",
     "- phoneticAliases : pour chaque prénom difficile à lire, une graphie phonétique française (ex. {\"Maëlys\": \"Maé-lisse\"}).",
+    "",
+    styleFewShots(),
   ].join("\n");
 }
 
 export function structureSlotGuide(): string {
   return [
-    "STRUCTURE (un plan = une image + une ou deux phrases ; champ slot = le rôle du plan)",
-    "- hook : accroche ≤ 12 mots, une image ou une phrase qui intrigue. Jamais « Il était une fois X, un enfant qui… ».",
-    "- world : qui est le héros, un détail concret du parcours (lieu, objet, habitude).",
-    "- trigger : un événement magique qui lance l'aventure, relié au souvenir principal.",
-    "- stake : ce que le héros veut réussir, et pour qui c'est important.",
-    "- obstacle puis humour : un contretemps ; transformer le souvenir drôle en gag tendre, jamais moqueur.",
-    "- peak : le moment de bravoure, la musique monte.",
-    "- emotion : ralentir. La phrase la plus sincère du film, tirée du ressenti, du lien et des années.",
-    "- ending : écho de l'accroche (même image, sens transformé) puis dernière ligne ≤ 14 mots qui se termine par « Joyeux Noël, {prénom}. » ou une variante naturelle.",
-    "- dedication : seulement si une dédicace est fournie : la reprendre fidèlement, allégée pour l'oral (≤ 45 mots).",
-    "Case vide dans les faits = slot sauté, jamais comblé par un fait inventé.",
+    "PLANS VISUELS (un plan = une image ; champ slot = le rôle)",
+    "- Premier plan : slot hook, planType hook, narration vide = carte titre (prénoms à l'écran, 5–6 s).",
+    "- Plans parlants : world / humour / peak / emotion / ending. 8 à 10 lignes parlées au total.",
+    "- Dernier plan : slot dedication, narration vide = carte « Pour X. Avec amour, Y. Joyeux Noël ».",
+    "- 2 ou 3 plans sans parole au milieu (beauté, reprise) sont bienvenus.",
+    "Case vide dans les faits = ne pas inventer le souvenir. inventedDetails seulement pour des gestes anodins.",
   ].join("\n");
 }
 
@@ -125,55 +129,96 @@ export function scenarioPrompt(order: Order): string {
   const factLines =
     facts.map((fact) => `- [${fact.slot}] ${fact.label} : ${fact.value}`).join("\n") ||
     "- (aucune réponse factuelle hors prénoms vides)";
+  const card = dedicationCardText(order.draft.recipientFirstName, order.draft.buyerFirstName);
   return [
     toneBrief(order.draft),
     "",
     structureSlotGuide(),
     "",
-    `BUDGET DE MOTS : ${budget} mots de narration au total (entre ${minWords} et ${maxWords}), pour ${seconds} secondes. Débit de référence ${WORDS_PER_SECOND} mots/s sur ${Math.round(SPEECH_SHARE * 100)} % du film : le reste est musique et respiration.`,
-    `PLANS : entre ${minPlans} et ${maxPlans} plans, durationS entre 3,5 et 8 secondes, somme des durationS = ${seconds}. Pour chaque plan, narration ≤ floor((durationS − 1) × ${WORDS_PER_SECOND}) mots. 2 ou 3 plans sans narration (narration: "") sont recommandés : ouverture, plan de beauté, fin (au moins 5 s sans parole après la dernière phrase).`,
+    `BUDGET DE MOTS : ${budget} mots de narration parlée (entre ${minWords} et ${maxWords}), hors balises [warmly]. Le film dure ${seconds} s ; au-delà de ~50 s de voix, c'est de la musique. Débit de référence ${WORDS_PER_SECOND} mots/s.`,
+    `PLANS : entre ${minPlans} et ${maxPlans} plans, durationS entre 3,5 et 8 secondes, somme des durationS = ${seconds}. Pour un plan parlé, narration ≤ floor((durationS − 1) × ${WORDS_PER_SECOND}) mots (hors balises).`,
+    `Carte finale à l'écran (endCard et visual du dernier plan) : « ${card} ».`,
     "",
-    "FAITS DU CLIENT (n'invente jamais un fait personnel : souvenir, lieu réel, métier, date, objet, deuil, maladie). Chaque fait fourni doit apparaître au moins une fois, tel quel. Le décor et l'aventure fantastiques sont libres, tant qu'ils servent ces faits.",
+    "FAITS DU CLIENT (n'invente jamais un fait personnel : souvenir, lieu réel, métier, date, objet, deuil, maladie). Chaque fait fourni doit apparaître au moins une fois. Le décor visuel est libre, tant qu'il sert ces faits.",
     factLines,
     "",
-    'Réponds en JSON strict : { title, synopsis, phoneticNames: [prénoms], phoneticAliases: { prénom: graphie phonétique }, chapters: [{ slot, planType, durationS, heading, narration, voiceTag, visual }] }.',
-    `slot ∈ ${BEATS.join("|")} ; planType ∈ ${PLAN_TYPES.join("|")} ; voiceTag = une courte indication de jeu en anglais entre crochets (ex. [softly, with a smile], [excited], [whispers, in awe], [tenderly]) ; visual = consigne de plan EN ANGLAIS (cadrage, action, lumière), le personnage désigné seulement par son rôle, sans texte à l'écran, sans marque.`,
+    'Réponds en JSON strict : { title, synopsis, phoneticNames: [prénoms], phoneticAliases: { prénom: graphie phonétique }, inventedDetails: [string], endCard, chapters: [{ slot, planType, durationS, heading, narration, visual }] }.',
+    `slot ∈ ${BEATS.join("|")} ; planType ∈ ${PLAN_TYPES.join("|")} ; visual = consigne de plan EN ANGLAIS (cadrage, action, lumière), sauf les deux cartes (texte FR à l'écran). Pas de marque.`,
     `Titre suggéré d'après les prénoms : ${titleFromDraft(order.draft)}.`,
   ].join("\n");
 }
 
 export function validateScenario(scenario: Scenario, draft: Draft, seconds: number): string[] {
   const errs: string[] = [];
-  const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
+  const words = (t: string) => spokenWordCount(t);
   const chapters = scenario.chapters;
+  const spoken = chapters.filter((c) => trim(c.narration));
   const [minPlans, maxPlans] = planRange(seconds);
   if (chapters.length < minPlans || chapters.length > maxPlans) {
     errs.push(`${chapters.length} plans, attendu ${minPlans}-${maxPlans}`);
   }
-  const total = chapters.reduce((n, c) => n + words(c.narration), 0);
+  const total = spoken.reduce((n, c) => n + words(c.narration), 0);
   const [minWords, maxWords] = wordWindow(seconds);
   if (total < minWords || total > maxWords) errs.push(`narration ${total} mots, attendu ${minWords}-${maxWords}`);
   const sumDur = chapters.reduce((n, c) => n + (c.durationS ?? 0), 0);
   if (Math.abs(sumDur - seconds) > 3) errs.push(`somme des durationS ${sumDur.toFixed(1)} s, attendu ${seconds} s`);
-  for (const c of chapters) {
+  if (chapters.length) {
+    if (trim(chapters[0].narration)) errs.push("carte titre : le premier plan doit être muet");
+    const last = chapters[chapters.length - 1];
+    if (trim(last.narration)) errs.push("carte finale : le dernier plan doit être muet");
+    const card = dedicationCardText(draft.recipientFirstName, draft.buyerFirstName);
+    const cardBlob = `${last.visual} ${scenario.endCard || ""}`;
+    if (!/Pour .+\. Avec amour/i.test(cardBlob)) errs.push(`carte finale absente (attendu « ${card} »)`);
+  }
+  if (spoken[0] && !/^il était une fois/i.test(stripVoiceTags(spoken[0].narration))) {
+    errs.push("ouverture : la première ligne parlée doit commencer par « Il était une fois »");
+  }
+  const opening = spoken.slice(0, 2).map((c) => c.narration).join(" ");
+  const hero = trim(draft.recipientFirstName);
+  const buyer = trim(draft.buyerFirstName);
+  if (hero && !opening.includes(hero)) errs.push(`prénom ${hero} absent des 2 premières lignes parlées`);
+  if (buyer && !opening.includes(buyer)) errs.push(`prénom ${buyer} absent des 2 premières lignes parlées`);
+  const lastSpoken = spoken[spoken.length - 1]?.narration || "";
+  if (hero && !lastSpoken.includes(hero)) errs.push(`chute : le dernier texte parlé doit adresser ${hero}`);
+  if (!/Joyeux Noël/i.test(lastSpoken)) errs.push("pas de chute « Joyeux Noël » dans la dernière ligne parlée");
+
+  const allSpoken = spoken.map((c) => c.narration).join(" ");
+  const tags = voiceTagsIn(allSpoken);
+  if (tags.length < VOICE_TAG_MIN || tags.length > VOICE_TAG_MAX) {
+    errs.push(`balises voix ${tags.length}, attendu ${VOICE_TAG_MIN}-${VOICE_TAG_MAX}`);
+  }
+  if (/\]\s*\[/.test(allSpoken)) errs.push("deux balises voix de suite");
+  const bannedHit = [...BANNED_CARD_WORDS, ...BANNED_CARD_PHRASES].find((w) =>
+    stripVoiceTags(allSpoken).toLowerCase().includes(w),
+  );
+  if (bannedHit) errs.push(`formule de carte de vœux interdite : ${bannedHit}`);
+
+  let longSentences = 0;
+  for (const c of spoken) {
     const d = c.durationS ?? 0;
-    if (d < 3.5 || d > 8.5) errs.push(`plan ${c.heading}: durationS ${d} hors 3,5-8,5`);
-    const cap = Math.floor((d - 1) * WORDS_PER_SECOND);
+    const cap = Math.floor((Math.max(d, 3.5) - 1) * WORDS_PER_SECOND);
     if (words(c.narration) > cap) errs.push(`plan ${c.heading}: ${words(c.narration)} mots > ${cap}`);
-    for (const sentence of c.narration.split(/[.!?…]+/)) {
-      if (words(sentence) > 18) errs.push(`plan ${c.heading}: phrase de plus de 18 mots`);
+    for (const sentence of stripVoiceTags(c.narration).split(/[.!?…]+/)) {
+      if (spokenWordCount(sentence) > SENTENCE_WORD_CAP) longSentences += 1;
     }
-    if (/[0-9()\u{1F300}-\u{1FAFF}]/u.test(c.narration)) errs.push(`plan ${c.heading}: chiffre, parenthèse ou émoji`);
+    if (/[0-9()\u{1F300}-\u{1FAFF}]/u.test(stripVoiceTags(c.narration))) {
+      errs.push(`plan ${c.heading}: chiffre, parenthèse ou émoji`);
+    }
     if (/\b(iel|le héros)\b/i.test(c.narration)) errs.push(`plan ${c.heading}: formule interdite`);
   }
-  const hero = trim(draft.recipientFirstName);
-  if (hero) {
-    const n = chapters.map((c) => c.narration).join(" ").split(hero).length - 1;
-    const lo = Math.max(3, Math.round(seconds / 18));
-    const hi = Math.round(seconds / 9);
-    if (n < lo || n > hi) errs.push(`prénom ${hero} ${n} fois, attendu ${lo}-${hi}`);
+  if (longSentences > 1) errs.push(`${longSentences} phrases de plus de ${SENTENCE_WORD_CAP} mots (une seule autorisée)`);
+  for (const c of chapters) {
+    const d = c.durationS ?? 0;
+    if (d && (d < 3.5 || d > 8.5)) errs.push(`plan ${c.heading}: durationS ${d} hors 3,5-8,5`);
   }
-  if (!chapters.slice(-3).some((c) => /Joyeux Noël/i.test(c.narration))) errs.push("pas de chute « Joyeux Noël, … » dans les 3 derniers plans");
+  const momentFacts = funnelFacts(draft).filter((f) => f.slot === "personal" || f.slot === "humour" || f.slot === "peak");
+  const spokenPlain = stripVoiceTags(allSpoken).toLowerCase();
+  const usedFacts = momentFacts.filter((f) => {
+    const tokens = f.value.toLowerCase().split(/\s+/).filter((w) => w.length > 3);
+    return tokens.length > 0 && tokens.some((t) => spokenPlain.includes(t.replace(/[.,;:!?]/g, "")));
+  });
+  const needed = Math.min(4, momentFacts.length);
+  if (usedFacts.length < needed) errs.push(`moins de ${needed} moments tirés des réponses (4 à 5 attendus)`);
   if (/Ce détail absurde|Un objet, un lieu, une phrase|Chapitre \d/.test(JSON.stringify(scenario))) errs.push("texte de gabarit résiduel");
   return errs;
 }
@@ -360,7 +405,12 @@ export function parseScenario(text: string, model: string): Scenario {
     })),
     phoneticNames: parsed.phoneticNames || [],
     phoneticAliases: parsed.phoneticAliases || undefined,
+    inventedDetails: parsed.inventedDetails || undefined,
+    endCard: parsed.endCard || undefined,
     generatedAt: new Date().toISOString(),
     model,
   };
 }
+
+/** Alias demandé par le brief : même fonction que buildScenario. */
+export const buildLlmScenario = buildScenario;

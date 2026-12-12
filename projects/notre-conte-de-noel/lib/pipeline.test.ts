@@ -30,6 +30,7 @@ import {
 import { evaluatePitch, evaluateQuality, parseLoudnormJson, parseSilenceDurations, parseStreamInfo } from "./pipeline/quality.ts";
 import {
   FALLBACK_SCENARIO_MODEL,
+  buildLlmScenario,
   buildScenario,
   fallbackChapters,
   funnelFacts,
@@ -39,6 +40,7 @@ import {
   SPEECH_SHARE,
   validateScenario,
   wordBudget,
+  wordWindow,
 } from "./pipeline/scenario.ts";
 import {
   clipCount,
@@ -51,6 +53,9 @@ import {
 } from "./pipeline/video.ts";
 import {
   DEFAULT_ELEVENLABS_MODEL,
+  DEFAULT_ELEVENLABS_VOICE_ID,
+  DEFAULT_ELEVENLABS_STABILITY,
+  DEFAULT_ELEVENLABS_SIMILARITY,
   applyPhoneticAliases,
   generateVoiceover,
   shotRequestBody,
@@ -241,7 +246,7 @@ test("identité : les refs empilent visages puis photo entière", async () => {
   assert.equal(refs.length, 0);
 });
 
-test("voix : modèle v3, pas d'id hardcodé, env, tags, français", () => {
+test("voix : modèle v3, Tristan par défaut, env, tags, français", () => {
   const prev = { ...process.env };
   try {
     delete process.env.ELEVENLABS_MODEL;
@@ -252,9 +257,13 @@ test("voix : modèle v3, pas d'id hardcodé, env, tags, français", () => {
     delete process.env.ELEVENLABS_SPEED;
     const bare = voiceConfig(process.env);
     assert.equal(bare.model, DEFAULT_ELEVENLABS_MODEL);
-    assert.equal(bare.voiceId, undefined);
+    assert.equal(bare.voiceId, DEFAULT_ELEVENLABS_VOICE_ID);
+    assert.equal(bare.voiceId, "hv6gVog5LgtIUX88Nmq8");
     assert.equal(bare.language, "fr");
-    assert.equal(bare.stability, undefined);
+    assert.equal(bare.stability, DEFAULT_ELEVENLABS_STABILITY);
+    assert.equal(bare.stability, 0);
+    assert.equal(bare.similarityBoost, DEFAULT_ELEVENLABS_SIMILARITY);
+    assert.equal(bare.similarityBoost, 0.75);
     const src = readFileSync(new URL("./pipeline/voice.ts", import.meta.url), "utf8");
     assert.doesNotMatch(src, /\|\| "default"/);
     assert.doesNotMatch(src, /eleven_multilingual_v2/);
@@ -373,16 +382,24 @@ test("scénario : brief de ton, slots, budget, pas de faits inventés", () => {
   assert.match(prompt, /humour/);
   assert.match(prompt, /peak|sommet/i);
   assert.match(prompt, /ending|fin/i);
-  assert.match(prompt, /BUDGET DE MOTS : 135 mots/);
-  assert.match(prompt, /ÉCRITURE POUR L'ORAL/);
+  assert.match(prompt, /BUDGET DE MOTS : 130 mots/);
+  assert.match(prompt, /120 à 140 mots/);
+  assert.match(prompt, /STYLE ORAL/);
   assert.match(prompt, /PLANS : entre 14 et 18 plans/);
   assert.match(prompt, /Joyeux Noël/);
+  assert.match(prompt, /Pour Léa\. Avec amour, Paul\. Joyeux Noël/);
   assert.match(prompt, /n'invente jamais/);
   assert.match(prompt, /Un train de nuit/);
+  assert.match(prompt, /Il était une fois un marché de Noël/);
+  assert.match(prompt, /magique, merveilleux/);
+  assert.doesNotMatch(prompt, /Jamais « Il était une fois/);
   assert.equal(SPEECH_SHARE, 0.6);
-  assert.equal(wordBudget(90), 135);
-  assert.equal(wordBudget(120), 180);
-  assert.equal(wordBudget(180), 270);
+  assert.equal(wordBudget(90), 130);
+  assert.equal(wordBudget(120), 130);
+  assert.equal(wordBudget(180), 130);
+  assert.deepEqual(wordWindow(90), [120, 140]);
+  assert.deepEqual(wordWindow(180), [120, 140]);
+  assert.equal(buildLlmScenario, buildScenario);
   const facts = funnelFacts(order.draft).map((f) => f.value);
   assert.ok(facts.includes("Un train de nuit."));
   const chapters = fallbackChapters({ ...EMPTY_DRAFT, recipientFirstName: "Léa", originStory: "Un train de nuit." });
@@ -515,17 +532,38 @@ test("aucune génération payante : fetch interdit, mocks locaux", async () => {
   }
 });
 
-function oralScenario(n: number, narration: (i: number) => string, durationS = 90 / n) {
+const V4_SPOKEN = [
+  "[warmly] Il était une fois un train de nuit, et Léa qui regardait Paul par la vitre.",
+  "Paul, avec son manteau trop grand. Il l'enlève jamais. Même quand il fait chaud.",
+  "Ils ont raté l'arrêt. Elle a ri. Lui, moins. Le contrôleur a souri sans rien dire.",
+  "[chuckles] Depuis, ils disent encore : le train de Léa. Tu sais, celui qu'on rate.",
+  "La neige collait aux vitres. Personne n'a bougé. On entendait juste les rails, au loin.",
+  "[softly] Et là, dehors, ça a neigé plus fort. Pile au bon moment, comme ça.",
+  "[playfully] Le thermos était tiède. Les gants trop grands. Elle les a gardés toute la soirée.",
+  "[warmly] Léa… tu te souviens du wagon ? C'est encore votre train. Paul le sait. Joyeux Noël.",
+];
+
+function oralScenario(spoken: string[], extras?: { endCard?: string }) {
+  const endCard = extras?.endCard ?? "Pour Léa. Avec amour, Paul. Joyeux Noël";
+  const spokenDur = 8;
+  const titleDur = 5;
+  const endDur = 5;
+  const minPlans = 14;
+  const pads = Math.max(0, minPlans - spoken.length - 2);
+  const remaining = 90 - spoken.length * spokenDur - titleDur - endDur;
+  const padDur = pads ? remaining / pads : 4;
+  const narrations = ["", ...spoken, ...Array.from({ length: pads }, () => ""), ""];
   return {
     title: "Léa — un conte de Noël",
     synopsis: "",
-    chapters: Array.from({ length: n }, (_, i) => ({
-      heading: "Plan " + (i + 1),
-      narration: narration(i),
-      visual: "Wide shot of a snowy village.",
-      slot: "world",
-      planType: "wonder",
-      durationS,
+    endCard,
+    chapters: narrations.map((narration, i) => ({
+      heading: i === 0 ? "Titre" : i === narrations.length - 1 ? "Dédicace" : "Plan " + (i + 1),
+      narration,
+      visual: i === narrations.length - 1 ? endCard : i === 0 ? "Title card, names only." : "Wide shot of a snowy village.",
+      slot: i === 0 ? "hook" : i === narrations.length - 1 ? "dedication" : "world",
+      planType: i === 0 ? "hook" : i === narrations.length - 1 ? "outro" : "wonder",
+      durationS: i === 0 ? titleDur : i === narrations.length - 1 ? endDur : narration.trim() ? spokenDur : padDur,
     })),
     phoneticNames: ["Léa"],
     generatedAt: "2026-12-12T00:00:00.000Z",
@@ -533,32 +571,26 @@ function oralScenario(n: number, narration: (i: number) => string, durationS = 9
   };
 }
 
-function oralLine90(i: number): string {
-  const words = "La neige tombe sur le village ce soir.";
-  if (i < 5) return words + " Elle sourit à Léa.";
-  if (i === 14) return words + " Joyeux Noël, Léa.";
-  return words;
-}
-
-test("scénario : validation bloquante (mots, plans, prénom, chute, phrases longues)", () => {
-  const draft = { ...EMPTY_DRAFT, recipientFirstName: "Léa" };
-  // 15 plans de 6 s ; 8 mots par plan = 120 mots (trop peu pour 135 ± 8 %) → refusé
-  const thin = oralScenario(15, () => "Léa regarde la neige tomber doucement ce soir.", 6);
+test("scénario : validation bloquante (mots, cartes, prénom, chute, phrases, clichés)", () => {
+  const draft = { ...EMPTY_DRAFT, buyerFirstName: "Paul", recipientFirstName: "Léa", originStory: "Un train de nuit." };
+  const thin = oralScenario(["Il neige.", "Léa sourit."]);
   assert.ok(validateScenario(thin, draft, 90).some((e) => /narration/.test(e)));
-  // 15 plans de 6 s ; prénom 2 fois seulement ; pas de chute → refusé
-  const bad = oralScenario(15, (i) => (i === 0 ? "Léa regarde la neige tomber très doucement sur le grand village." : "La neige tombe doucement sur le petit village endormi ce soir."), 6);
+  const bad = oralScenario(
+    Array.from({ length: 8 }, () => "La neige tombe doucement sur le petit village endormi ce soir."),
+  );
   const errs = validateScenario(bad, draft, 90);
-  assert.ok(errs.some((e) => /prénom/.test(e)));
+  assert.ok(errs.some((e) => /prénom|Il était une fois/.test(e)));
   assert.ok(errs.some((e) => /Joyeux Noël/.test(e)));
-  // valide : 15 plans, ~143 mots, prénom 6 fois, chute
-  const good = oralScenario(15, oralLine90, 6);
-  const ok = validateScenario(good, draft, 90);
-  assert.deepEqual(ok, []);
-  // une phrase de plus de 18 mots, un chiffre et un gabarit résiduel sont refusés
-  const long = oralScenario(15, () => "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf", 8);
-  assert.ok(validateScenario(long, draft, 90).some((e) => /18 mots/.test(e)));
-  const digit = oralScenario(15, () => "Il a 7 ans.", 6);
+  const good = oralScenario(V4_SPOKEN);
+  assert.deepEqual(validateScenario(good, draft, 90), []);
+  const longLine =
+    "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt vingt-et-un vingt-deux vingt-trois";
+  const long = oralScenario(V4_SPOKEN.map((line, i) => (i < 2 ? longLine : line)));
+  assert.ok(validateScenario(long, draft, 90).some((e) => /22 mots/.test(e)));
+  const digit = oralScenario(V4_SPOKEN.map((line, i) => (i === 1 ? "Il a 7 ans et Paul rit." : line)));
   assert.ok(validateScenario(digit, draft, 90).some((e) => /chiffre/.test(e)));
+  const cliche = oralScenario(V4_SPOKEN.map((line, i) => (i === 4 ? line + " Un Noël magique." : line)));
+  assert.ok(validateScenario(cliche, draft, 90).some((e) => /magique/.test(e)));
 });
 
 test("scénario : parseScenario garde slot, planType, durée et tag de voix", () => {
@@ -583,8 +615,8 @@ test("scénario : essai refusé par la validation, erreurs renvoyées au modèle
     process.env.ANTHROPIC_API_KEY = "fake";
     const order = sampleOrder();
     order.duration = "90";
-    const good = oralScenario(15, oralLine90, 6);
-    const thin = oralScenario(15, () => "Il neige.", 6);
+    const good = oralScenario(V4_SPOKEN);
+    const thin = oralScenario(["Il neige.", "Léa sourit."]);
     const prompts: string[] = [];
     let n = 0;
     const fake = (async (_url: string, init: { body: string }) => {
@@ -642,7 +674,17 @@ test("voix : alias phonétiques, crans v3, tags sûrs, une ligne par plan", () =
   assert.equal(lines[1].next_text, undefined);
   assert.equal(lines[1].previous_text, "Maëlys arrive.");
   const body = shotRequestBody(lines[1], { withContext: true, seed: 7 });
-  assert.equal((body.voice_settings as { stability: number }).stability, 0.5);
+  assert.equal((body.voice_settings as { stability: number }).stability, 0);
+  const alreadyTagged = sampleOrder();
+  alreadyTagged.scenario = {
+    title: "T",
+    synopsis: "",
+    chapters: [{ heading: "a", narration: "[warmly] Il neige.", visual: "", planType: "hook", durationS: 5 }],
+    phoneticNames: [],
+    generatedAt: "2026-12-12T00:00:00.000Z",
+    model: "anthropic",
+  };
+  assert.equal(shotTtsPlan(alreadyTagged, cfg)[0].text, "[warmly] Il neige.");
   assert.equal(body.previous_text, "Maëlys arrive.");
   assert.equal(body.seed, 7);
   assert.equal("speed" in (body.voice_settings as object), false);
