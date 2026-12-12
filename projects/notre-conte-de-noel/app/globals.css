@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Flavor Monzoo (https://flavors.design/f/monzoo) — tokens light.
-     Primary remapped #ff4f40 → #c8102e (rouge Noël, cadre + CTA comme Joshua). */
+  /* Flavor Monzoo — primary remapped to pine #1b4d36 (AA on white).
+     Holly #c8102e and gold #c9a227 stay as accents, not as the frame. */
   --background: #ffffff;
   --foreground: #091723;
-  --primary: #c8102e;
+  --primary: #1b4d36;
   --primary-foreground: #ffffff;
   --muted: #f2f8f3;
   --muted-foreground: #6b747b;
   --border: #e4e4e7;
   --card: #ffffff;
-  --ring: #c8102e;
+  --ring: #1b4d36;
   --gold: #c9a227;
-  --pine: #091723;
+  --holly: #c8102e;
+  --pine: #1b4d36;
   --night: #091723;
-  --frame: #c8102e;
+  --frame: #1b4d36;
   --radius: 32px;
 }
 
@@ -30,6 +31,7 @@
   --color-card: var(--card);
   --color-ring: var(--ring);
   --color-gold: var(--gold);
+  --color-holly: var(--holly);
   --color-pine: var(--pine);
   --color-night: var(--night);
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
@@ -57,6 +59,7 @@ textarea:focus-visible {
 
 .page-frame {
   background: var(--frame);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 72%, white);
 }
 
 .sheet {

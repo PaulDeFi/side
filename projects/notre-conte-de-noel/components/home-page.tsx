@@ -53,7 +53,9 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
           <h1 className="order-1 text-[1.7rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
             Votre propre conte de Noël.
-            <span className="mt-1 block text-primary">Vous en êtes les héros.</span>
+            <span className="mt-1 block text-holly" data-testid="hero-accent">
+              Vous en êtes les héros.
+            </span>
           </h1>
           <div className="order-3 min-w-0 lg:order-2 lg:row-span-2" id="exemple">
             <HeroStill />

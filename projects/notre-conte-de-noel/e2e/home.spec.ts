@@ -14,6 +14,11 @@ test("home : film 3D, 12 destinataires, CTA au premier écran SE", async ({ page
   const cta = page.getByTestId("cta-primary").first();
   await expect(cta).toContainText("Créer mon film");
   await expect(cta).toBeInViewport();
+  await expect(cta).toHaveCSS("background-color", "rgb(27, 77, 54)");
+  await expect(page.getByTestId("hero-accent")).toHaveCSS("color", "rgb(200, 16, 46)");
+  await expect(page.getByTestId("deadline-banner")).toHaveCSS("background-color", "rgb(27, 77, 54)");
+  const frame = page.locator(".page-frame").first();
+  await expect(frame).toHaveCSS("background-color", "rgb(27, 77, 54)");
   await expect(page.getByTestId("hero-still")).toBeInViewport();
   await expect(page.getByText("Nous avons généré cet extrait de démonstration par IA")).toHaveCount(0);
   await expect(page.getByText("Voici à quoi ressemblera votre film")).toHaveCount(0);
