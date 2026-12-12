@@ -2,12 +2,12 @@ import type { NextConfig } from "next";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://js.stripe.com https://connect.facebook.net",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://js.stripe.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://www.facebook.com https://*.facebook.com https://*.fbcdn.net",
   "font-src 'self'",
   "media-src 'self' blob: data:",
-  "connect-src 'self' https://challenges.cloudflare.com https://api.stripe.com https://www.facebook.com https://graph.facebook.com https://connect.facebook.net",
+  "connect-src 'self' https://challenges.cloudflare.com https://api.stripe.com https://www.facebook.com https://graph.facebook.com https://connect.facebook.net https://cdn.jsdelivr.net",
   "frame-src https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://www.facebook.com",
   "frame-ancestors 'none'",
   "worker-src 'self' blob:",
@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": ["./fonts/**/*"],
   },
-  transpilePackages: ["heic2any"],
+  transpilePackages: ["heic2any", "@mediapipe/tasks-vision"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

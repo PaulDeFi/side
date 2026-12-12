@@ -6,6 +6,8 @@ import {
   chipImageSrc,
   contextKeys,
   neededContextVariants,
+  funnelImageIfPresent,
+  isPlainChipStep,
   resolveFunnelImageSrc,
 } from "./chip-id.ts";
 import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
@@ -21,10 +23,13 @@ import {
   isChildRecipient,
   nextStep,
   occasionsFor,
+  photoConsentError,
+  photoQuiState,
   placeDetailPlaceholder,
   prevStep,
   stepIndex,
   stepQuestion,
+  unassignedCharacters,
   validateStep,
   visibleSteps,
 } from "./funnel.ts";
@@ -94,10 +99,40 @@ test("photo d'enfant : tuteur obligatoire", () => {
   assert.equal(isChildRecipient("enfants"), true);
   assert.equal(isChildRecipient("petit-enfant"), true);
   assert.match(validateStep("photo", draft) ?? "", /tuteur/);
+  assert.match(photoConsentError(draft) ?? "", /tuteur/);
+  assert.match(
+    photoConsentError({ ...EMPTY_DRAFT, recipient: "enfants" as const, photoConsent: false, childGuardianConsent: true }) ?? "",
+    /droit à l'image/,
+  );
+  assert.doesNotMatch(
+    photoConsentError({ ...EMPTY_DRAFT, recipient: "enfants" as const, photoConsent: false, childGuardianConsent: true }) ?? "",
+    /tuteur/,
+  );
   assert.equal(
     validateStep("photo", { ...EMPTY_DRAFT, recipient: "enfants" as const, childGuardianConsent: false }),
     null,
   );
+});
+
+test("qui est qui : tout le monde ou personne, pas un entre-deux", () => {
+  const faces = [{ id: "f1", src: "data:image/jpeg;base64,x" }, { id: "f2", src: "data:image/jpeg;base64,y" }];
+  const base = {
+    ...EMPTY_DRAFT,
+    hasPhoto: true,
+    recipient: "mari" as const,
+    recipientFirstName: "Léa",
+    buyerFirstName: "Paul",
+    photoFaces: faces,
+  };
+  assert.equal(photoQuiState(base), "empty");
+  assert.equal(validateStep("photo-qui", base), null);
+  assert.equal(unassignedCharacters(base).map((p) => p.name).join(","), "Léa,Paul");
+  const one = { ...base, photoAssign: { recipient: "f1" } };
+  assert.equal(photoQuiState(one), "partial");
+  assert.match(validateStep("photo-qui", one) ?? "", /Paul/);
+  const both = { ...base, photoAssign: { recipient: "f1", buyer: "f2" } };
+  assert.equal(photoQuiState(both), "ok");
+  assert.equal(validateStep("photo-qui", both), null);
 });
 
 test("enfant : pas de prénom ni d'apparence de l'acheteur", () => {
@@ -167,6 +202,8 @@ test("compteur d'étapes : dénominateur fixe, même après une photo", () => {
   const names = stepIndex("prenom-acheteur", couple);
   assert.equal(names.total, photo.total);
   assert.ok(photo.current > names.current);
+  const mail = stepIndex("email", couple);
+  assert.equal(mail.current, mail.total);
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {
@@ -233,6 +270,23 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
     resolveFunnelImageSrc("essentiel", "surprise", { label: "Surprise", tone: "couple" }),
     "/funnel/shared/surprise.webp",
   );
+  assert.equal(
+    funnelImageIfPresent("essentiel", "surprise", { label: "Surprise", tone: "couple" }),
+    "/funnel/shared/surprise.webp",
+  );
+  assert.equal(
+    funnelImageIfPresent("essentiel", "autre", { label: "Autre" }),
+    "/funnel/shared/autre.webp",
+  );
+  assert.notEqual(
+    funnelImageIfPresent("essentiel", "surprise", { label: "Surprise" }),
+    funnelImageIfPresent("essentiel", "autre", { label: "Autre" }),
+  );
+  assert.equal(funnelImageIfPresent("apparence-1", "bruns", { label: "Bruns" }), null);
+  assert.equal(funnelImageIfPresent("autres", "personne-dautre", { label: "Personne d'autre" }), null);
+  assert.equal(isPlainChipStep("apparence-1"), true);
+  assert.equal(isPlainChipStep("apparence-2"), true);
+  assert.equal(isPlainChipStep("essentiel"), false);
   assert.equal(
     resolveFunnelImageSrc("sentiment", "aime", { label: "Aimé(e)", tone: "couple" }),
     "/funnel/sentiment/couple-aime-e.webp",

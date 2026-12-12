@@ -7,10 +7,12 @@ import {
   applyCharacterPhoto,
   funnelCharacters,
   isChildRecipient,
+  photoConsentError,
   type Draft,
   type PhotoFace,
   type PortraitRole,
 } from "@/lib/funnel";
+import { isHeicFile } from "@/lib/heic";
 import { preparePhotoFile } from "@/lib/photo-prepare";
 import { CLIENT_ERROR } from "@/lib/api-client";
 
@@ -46,18 +48,19 @@ export function PhotoStep({
   onContinue: () => void;
 }) {
   const input = useRef<HTMLInputElement | null>(null);
+  const [phase, setPhase] = useState<"idle" | "heic" | "faces">("idle");
   const characters = funnelCharacters({
     ...draft,
     recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
   });
   const faces = draft.photoFaces || [];
-  const canSend = draft.photoConsent && (!isChildRecipient(draft.recipient) || draft.childGuardianConsent);
 
   async function onPick(list: FileList | File[] | null) {
     const files = list ? Array.from(list) : [];
     if (!files.length) return;
-    if (!canSend) {
-      onError("Cochez le consentement avant d'envoyer une photo.");
+    const consent = photoConsentError(draft);
+    if (consent) {
+      onError(consent);
       return;
     }
     onBusy(true);
@@ -65,7 +68,9 @@ export function PhotoStep({
     const nextFaces: PhotoFace[] = [...faces];
     try {
       for (const file of files) {
+        setPhase(isHeicFile(file) ? "heic" : "faces");
         const prepared = await preparePhotoFile(file);
+        setPhase("faces");
         const { faces: found } = await facesFromFile(prepared);
         nextFaces.push(...found);
       }
@@ -73,6 +78,7 @@ export function PhotoStep({
     } catch (e) {
       onError(e instanceof Error ? e.message : CLIENT_ERROR);
     } finally {
+      setPhase("idle");
       onBusy(false);
       if (input.current) input.current.value = "";
     }
@@ -191,20 +197,30 @@ export function PhotoStep({
         }
         disabled={busy}
         onClick={() => {
-          if (!canSend) {
-            onError("Cochez le consentement avant d'envoyer une photo.");
+          const consent = photoConsentError(draft);
+          if (consent) {
+            onError(consent);
             return;
           }
           input.current?.click();
         }}
       >
-        {busy ? "Lecture des photos…" : faces.length ? "Ajouter des photos" : "Choisir des photos"}
+        {busy ? (phase === "heic" ? "Conversion…" : "Lecture des photos…") : faces.length ? "Ajouter des photos" : "Choisir des photos"}
       </button>
+      {busy && phase === "heic" ? (
+        <p className="mt-3 flex items-center gap-2 text-sm text-primary" data-testid="photo-heic-progress">
+          <span
+            className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"
+            aria-hidden
+          />
+          Conversion de la photo iPhone… (quelques secondes)
+        </p>
+      ) : null}
 
       <div className="mt-6 space-y-4" data-testid="photo-slots">
         {faces.map((face, index) => (
           <article key={face.id} className="rounded-[28px] border border-border bg-muted p-3" data-testid={`photo-face-${index}`}>
-            <img src={face.src} alt="" className="aspect-[3/4] w-full rounded-2xl object-cover object-center" data-testid={index === 0 ? "photo-preview-recipient" : undefined} />
+            <img src={face.src} alt="" className="mx-auto aspect-square w-40 rounded-full object-cover object-center sm:w-48" data-testid={index === 0 ? "photo-preview-recipient" : undefined} />
             {face.warning ? (
               <p className="mt-2 text-sm text-primary" data-testid={`photo-face-warning-${index}`}>
                 {face.warning}

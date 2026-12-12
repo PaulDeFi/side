@@ -465,7 +465,7 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
 
 /**
  * Dénominateur fixe (toutes les étapes hors figures).
- * Le numérateur suit les étapes visibles, sans saut.
+ * Le numérateur suit la même liste, pour que le dernier pas soit N sur N.
  */
 export function progressPool(draft: Draft): FunnelStep[] {
   return stepPool(draft).filter((step) => step !== "figures");
@@ -473,14 +473,45 @@ export function progressPool(draft: Draft): FunnelStep[] {
 
 export function stepIndex(current: FunnelStep, draft: Draft): { current: number; total: number } {
   const pool = progressPool(draft);
-  const shown = visibleSteps(draft);
   const total = Math.max(1, pool.length);
+  const at = pool.indexOf(current);
+  if (at >= 0) return { current: at + 1, total };
+  const shown = visibleSteps(draft);
   const idx = shown.indexOf(current);
-  if (idx >= 0) return { current: idx + 1, total };
-  const all = stepPool(draft);
-  const at = all.indexOf(current);
-  const before = all.slice(0, Math.max(0, at)).filter((s) => shown.includes(s)).length;
-  return { current: Math.min(total, before + 1), total };
+  if (idx >= 0) return { current: Math.min(total, idx + 1), total };
+  return { current: 1, total };
+}
+
+export function unassignedCharacters(draft: Draft): { role: PortraitRole; name: string }[] {
+  const named = {
+    ...draft,
+    recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
+  };
+  return funnelCharacters(named).filter((person) => !draft.photoAssign?.[person.role]);
+}
+
+export function photoQuiState(draft: Draft): "ok" | "empty" | "partial" {
+  const named = {
+    ...draft,
+    recipientFirstName: draft.recipientFirstName.trim() || "Le héros",
+  };
+  const people = funnelCharacters(named);
+  if (!people.length) return "ok";
+  const missing = people.filter((person) => !draft.photoAssign?.[person.role]);
+  if (missing.length === 0) return "ok";
+  if (missing.length === people.length) return "empty";
+  return "partial";
+}
+
+export function photoConsentError(draft: Draft): string | null {
+  const photo = !draft.photoConsent;
+  const guardian = isChildRecipient(draft.recipient) && !draft.childGuardianConsent;
+  if (photo && guardian) {
+    return "Cochez le consentement photo (droit à l'image) et le consentement du tuteur.";
+  }
+  if (guardian) return "Cochez le consentement du tuteur avant d'envoyer une photo.";
+  if (photo) return "Cochez le consentement photo (droit à l'image) avant d'envoyer une photo.";
+  return null;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -535,11 +566,7 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
       const has =
         draft.hasPhoto || Boolean(draft.photoPath) || Boolean(draft.photoFaces && draft.photoFaces.length);
       if (!has) return null;
-      if (!draft.photoConsent) return "Cochez le consentement avant d'envoyer une photo.";
-      if (isChildRecipient(draft.recipient) && !draft.childGuardianConsent) {
-        return "Pour un film sur un enfant, le consentement du tuteur est obligatoire.";
-      }
-      return null;
+      return photoConsentError(draft);
     }
     case "prenom-destinataire":
       return need(draft.recipientFirstName, "Indiquez le prénom à l'écran.");
@@ -563,8 +590,11 @@ export function validateStep(step: FunnelStep, draft: Draft): string | null {
       return null;
     case "portraits":
       return null;
-    case "photo-qui":
-      return null;
+    case "photo-qui": {
+      if (photoQuiState(draft) !== "partial") return null;
+      const names = unassignedCharacters(draft).map((person) => person.name);
+      return `Attribuez un visage à chaque personne (${names.join(", ")}).`;
+    }
     case "email":
       if (!isValidEmail(draft.email)) return "Indiquez un e-mail valide.";
       if (draft.emailConfirm.trim().toLowerCase() !== draft.email.trim().toLowerCase()) {

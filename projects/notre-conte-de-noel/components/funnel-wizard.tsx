@@ -30,6 +30,7 @@ import {
   needsSecondName,
   nextStep,
   occasionsFor,
+  photoQuiState,
   prevStep,
   stepIndex,
   stepQuestion,
@@ -237,6 +238,19 @@ export function FunnelWizard({
       return;
     }
     if (step === "photo-qui") {
+      if (photoQuiState(current) === "empty") {
+        const nextDraft = {
+          ...current,
+          hasPhoto: false,
+          photos: {},
+          photoPath: "",
+          photoAssign: {},
+        };
+        persist(nextDraft);
+        setDraft(nextDraft);
+        goTo(nextStep(step, nextDraft));
+        return;
+      }
       void (async () => {
         setBusy(true);
         setError(null);
@@ -342,7 +356,7 @@ export function FunnelWizard({
     </div>
   );
 
-  const shellClass = `mx-auto flex min-h-dvh flex-col px-4 pb-8 ${step === "portraits" ? "max-w-3xl" : "max-w-lg"}`;
+  const shellClass = `mx-auto flex min-h-dvh flex-col px-4 pb-8 ${step === "portraits" ? "max-w-3xl" : "max-w-lg md:max-w-[720px]"}`;
 
   if (!hydrated) {
     return (
@@ -732,6 +746,7 @@ export function FunnelWizard({
                   tone={tone}
                   context={draft.recipient}
                   step="autres"
+                  plain
                   options={petBreedsFor(draft.petKind)}
                   value={draft.petBreed}
                   onPick={(label) => patch({ petBreed: label })}
@@ -741,6 +756,7 @@ export function FunnelWizard({
                   tone={tone}
                   context={draft.recipient}
                   step="autres"
+                  plain
                   options={PET_COAT_CHIPS}
                   value={draft.petCoat}
                   onPick={(label) => patch({ petCoat: label })}
@@ -903,6 +919,12 @@ export function FunnelWizard({
               className="min-h-12 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base"
               value={draft.email}
               onChange={(e) => patch({ email: e.target.value, emailConfirm: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  goNext();
+                }
+              }}
               autoComplete="email"
               inputMode="email"
               placeholder="vous@email.fr"
@@ -1020,6 +1042,7 @@ function AppearanceFields({
       <IllustratedChips
         tone={tone}
         step={step}
+        plain
         options={HAIR_CHIPS}
         value={value.hair}
         onPick={(hair) => onChange({ ...value, hair })}
@@ -1029,6 +1052,7 @@ function AppearanceFields({
       <IllustratedChips
         tone={tone}
         step={step}
+        plain
         options={EYES_CHIPS}
         value={value.eyes}
         onPick={(eyes) => onChange({ ...value, eyes })}
@@ -1037,6 +1061,7 @@ function AppearanceFields({
       <IllustratedChips
         tone={tone}
         step={step}
+        plain
         options={EXTRA_TRAIT_CHIPS}
         value={value.extra}
         onPick={(extra) => onChange({ ...value, extra })}

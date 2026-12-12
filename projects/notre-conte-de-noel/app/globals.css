@@ -8,11 +8,12 @@
   --primary: #1b4d36;
   --primary-foreground: #ffffff;
   --muted: #f2f8f3;
-  --muted-foreground: #6b747b;
+  --muted-foreground: #5f686f;
   --border: #e4e4e7;
   --card: #ffffff;
   --ring: #1b4d36;
   --gold: #c9a227;
+  --gold-ink: #8a6c12;
   --holly: #c8102e;
   --pine: #1b4d36;
   --night: #091723;
@@ -30,7 +31,7 @@
   --color-border: var(--border);
   --color-card: var(--card);
   --color-ring: var(--ring);
-  --color-gold: var(--gold);
+  --color-gold: var(--gold-ink);
   --color-holly: var(--holly);
   --color-pine: var(--pine);
   --color-night: var(--night);
