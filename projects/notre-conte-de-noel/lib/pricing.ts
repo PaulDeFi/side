@@ -25,14 +25,14 @@ export const DURATIONS: Record<DurationId, DurationOffer> = {
     minutesLabel: "1 min 30",
     seconds: 90,
     priceCents: 3990,
-    pitch: "Un conte court, à regarder avant le dessert.",
+    pitch: "Vous le regardez avant le dessert.",
   },
   "120": {
     id: "120",
     minutesLabel: "2 min",
     seconds: 120,
     priceCents: 4990,
-    pitch: "Le format confortable : assez de place pour deux souvenirs.",
+    pitch: "Vous y tenez deux souvenirs, confortablement.",
   },
   "180": {
     id: "180",
@@ -40,14 +40,14 @@ export const DURATIONS: Record<DurationId, DurationOffer> = {
     seconds: 180,
     priceCents: 5990,
     featured: true,
-    pitch: "Le plus complet : plusieurs scènes, la dédicace, le générique.",
+    pitch: "Nous tenons plusieurs scènes, votre dédicace, le générique.",
   },
   pack: {
     id: "pack",
     minutesLabel: "Le conte complet",
     seconds: 180,
     priceCents: 7990,
-    pitch: "Le film de 3 min, le livre illustré et la chanson au générique.",
+    pitch: "Vous recevez le film de 3 min, le livre illustré et la chanson au générique.",
   },
 };
 
@@ -58,31 +58,31 @@ export const EXTRAS: Record<ExtraId, ExtraOffer> = {
     id: "song",
     label: "Chanson au générique",
     priceCents: 1990,
-    pitch: "Une chanson avec vos prénoms, en fichier MP3.",
+    pitch: "Nous composons une chanson avec vos prénoms, en fichier MP3.",
   },
   book: {
     id: "book",
     label: "Livre illustré PDF",
     priceCents: 1290,
-    pitch: "Le même conte en pages à imprimer ou à envoyer.",
+    pitch: "Vous imprimez ou envoyez le même conte en pages.",
   },
   letter: {
     id: "letter",
     label: "Lettre lue par la narratrice",
     priceCents: 790,
-    pitch: "Quelques phrases de vous, dites à la fin du film.",
+    pitch: "La narratrice lit vos phrases à la fin du film.",
   },
   extraPerson: {
     id: "extraPerson",
     label: "Enfant supplémentaire",
     priceCents: 490,
-    pitch: "Un enfant de plus dans le conte, au-delà des personnages inclus.",
+    pitch: "Vous ajoutez un enfant de plus dans le conte.",
   },
   express: {
     id: "express",
     label: "Express",
     priceCents: 990,
-    pitch: "Livraison en 3 h après validation du scénario, seulement les 22 et 23 décembre, selon la capacité.",
+    pitch: "Nous livrons en 3 h après que vous validez le scénario, seulement les 22 et 23 décembre, selon la capacité.",
   },
 };
 
@@ -92,7 +92,7 @@ export const VOUCHER = {
   label: "Bon cadeau Notre Conte de Noël",
   priceCents: 5990,
   usableAfter: "2026-12-21",
-  pitch: "À offrir maintenant, à utiliser après le 21 décembre — le destinataire choisit le conte.",
+  pitch: "Vous offrez maintenant. Le destinataire choisit le conte après le 21 décembre.",
 };
 
 /** Pré-sélection calquée sur le concurrent (durée la plus longue), sans dire « le plus choisi ». */

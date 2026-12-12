@@ -150,8 +150,8 @@ export function OfferForm({
         <legend className="font-serif text-2xl">Options</legend>
         <p className="text-sm text-muted-foreground">
           {questionnaireYes
-            ? "Chanson et livre sont pré-cochés seulement si vous avez dit oui au questionnaire. Vous pouvez les retirer."
-            : "Rien n'est coché : vous ajoutez seulement ce que vous voulez."}
+            ? "Vous avez dit oui au questionnaire : nous pré-cochons chanson et livre. Vous pouvez les retirer."
+            : "Vous ne cochez rien par défaut : vous ajoutez seulement ce que vous voulez."}
         </p>
         {expressCopy.banner ? (
           <p className="rounded-3xl border border-primary bg-card p-4 text-sm" data-testid="express-banner">
@@ -189,13 +189,13 @@ export function OfferForm({
       <p className="font-serif text-3xl">Total {euros(total)} TTC</p>
       <p className="text-sm text-muted-foreground">{COMPANY.vatIncluded}.</p>
       <p className="text-sm text-muted-foreground">
-        Paiement unique. En cliquant, vous commandez avec obligation de payer. Carte ou Klarna sur la page Stripe (PayPal dès qu’il est activé sur le compte).
+        Vous payez une fois. En cliquant, vous commandez avec obligation de payer. Carte ou Klarna sur la page Stripe (PayPal dès qu’il est activé sur le compte).
       </p>
       {!standardOk && !expressOk ? (
-        <p className="text-sm text-primary">Les commandes sont closes depuis le {ORDER_DEADLINE.label}.</p>
+        <p className="text-sm text-primary">Nous avons clos les commandes depuis le {ORDER_DEADLINE.label}.</p>
       ) : null}
       <p className="text-sm text-muted-foreground" data-testid="offer-calendar">
-        {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. Livraison {DELIVERY.noonLabel} pour une commande standard.
+        {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. Nous livrons {DELIVERY.noonLabel} pour une commande standard.
       </p>
 
       <label className="flex items-start gap-2 text-sm">
@@ -206,7 +206,7 @@ export function OfferForm({
           onChange={(e) => setImmediate(e.target.checked)}
         />
         <span>
-          Je demande l'exécution immédiate de la production de mon conte personnalisé (scénario, images, film).
+          Je demande que vous lanciez tout de suite la production de mon conte personnalisé (scénario, images, film).
         </span>
       </label>
       <label className="flex items-start gap-2 text-sm">
@@ -217,9 +217,9 @@ export function OfferForm({
           onChange={(e) => setWaive(e.target.checked)}
         />
         <span>
-          Je reconnais perdre mon droit de rétractation légal une fois le contenu numérique entièrement fourni, parce
-          que le film est confectionné selon mes spécifications. La garantie « satisfait ou refait, sinon remboursé »
-          sous 14 jours après livraison, avec 1 retouche gratuite du scénario, reste.
+          Je reconnais perdre mon droit de rétractation légal une fois que vous avez entièrement fourni le contenu
+          numérique, parce que vous confectionnez le film selon mes spécifications. La garantie « satisfait ou
+          refait, sinon remboursé » sous 14 jours après livraison, avec 1 retouche gratuite du scénario, reste.
         </span>
       </label>
 

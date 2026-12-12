@@ -1,18 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6ebd8;
-  --foreground: #1f1a16;
-  --primary: #8e2436;
-  --primary-foreground: #fbf6ea;
-  --muted: #efe2c9;
-  --muted-foreground: #5c5146;
-  --border: #d9c7a5;
-  --card: #fbf6ea;
-  --ring: #8e2436;
-  --gold: #c4a35a;
-  --pine: #1d3d32;
-  --night: #1c2740;
+  /* Flavor Monzoo (https://flavors.design/f/monzoo) — tokens light.
+     Primary remapped #ff4f40 → #c8102e (rouge Noël, cadre + CTA comme Joshua). */
+  --background: #ffffff;
+  --foreground: #091723;
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
+  --muted: #f2f8f3;
+  --muted-foreground: #6b747b;
+  --border: #e4e4e7;
+  --card: #ffffff;
+  --ring: #c8102e;
+  --gold: #c9a227;
+  --pine: #091723;
+  --night: #091723;
+  --frame: #c8102e;
+  --radius: 32px;
 }
 
 @theme inline {
@@ -28,16 +32,18 @@
   --color-gold: var(--gold);
   --color-pine: var(--pine);
   --color-night: var(--night);
-  --font-sans: var(--font-nunito), sans-serif;
-  --font-serif: var(--font-cormorant), serif;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --radius-lg: 32px;
 }
 
 html {
   scroll-behavior: smooth;
+  background: var(--frame);
 }
 
 body {
-  background: var(--background);
+  background: var(--frame);
   color: var(--foreground);
 }
 
@@ -49,15 +55,32 @@ textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.hero-sky {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, #3a4f6a 0%, transparent 55%),
-    linear-gradient(180deg, var(--night) 0%, #243d38 42%, #7a1f2b 100%);
+.page-frame {
+  background: var(--frame);
+}
+
+.sheet {
+  background: var(--background);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(9, 23, 35, 0.08);
+}
+
+@keyframes still-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.still-track {
+  animation: still-marquee 42s linear infinite;
 }
 
 .legal-prose h2 {
-  font-family: var(--font-serif), serif;
   font-size: 1.5rem;
+  font-weight: 800;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }

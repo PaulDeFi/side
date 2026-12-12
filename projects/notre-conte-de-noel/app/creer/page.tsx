@@ -4,7 +4,7 @@ import { FunnelWizard } from "@/components/funnel-wizard";
 import { RECIPIENTS, type RecipientId } from "@/lib/funnel";
 
 export const metadata: Metadata = {
-  title: "Créer le conte",
+  title: "Créer mon film",
   robots: { index: false, follow: false },
 };
 

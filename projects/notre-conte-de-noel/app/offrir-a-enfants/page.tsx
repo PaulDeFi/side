@@ -10,9 +10,9 @@ export default function Page() {
     <RecipientPage
       destinataire="enfants"
       copy={{
-        title: "Le héros du réveillon a sept ans, ou quatre",
+        title: "Votre enfant devient le héros du réveillon",
         eyebrow: "Cadeau pour un enfant",
-        lead: "Un film où son prénom est dans le titre, et où le doudou a un rôle. Pas une pub. Un conte, à regarder en pyjama.",
+        lead: "Nous mettons son prénom dans le titre. Le doudou joue un rôle. Pas une pub. Vous le lancez en pyjama.",
         onlyYou:
           "Vous savez comment l'enfant dit « Père Noël ». Vous savez quel gâteau l'enfant vole. C'est le matériau du film — pas une histoire générique de lutins.",
         questions: [
@@ -31,7 +31,7 @@ export default function Page() {
         faq: [
           {
             q: "Les photos d'enfants, vous les gardez ?",
-            a: "Non, pas pour toujours. Elles servent à dessiner, puis elles sont effacées au plus tard 30 jours après la livraison, ou plus tôt sur demande.",
+            a: "Non, pas pour toujours. Nous les utilisons pour dessiner, puis nous les effaçons au plus tard 30 jours après la livraison, ou plus tôt si vous le demandez.",
           },
           {
             q: "L'enfant peut-il commander tout seul ?",
