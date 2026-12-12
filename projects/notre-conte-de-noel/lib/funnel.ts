@@ -464,10 +464,15 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
 }
 
 /**
- * Total figé dès le destinataire : skips court / univers / acheteur, pas les skips
- * « pas encore de lieu » ni photo-qui (le chemin apparence est plus long, le dénominateur
- * ne recule jamais : 22 → 23 → 24 → 23).
+ * Total figé dès le destinataire (skips court / univers / acheteur).
+ * Tant que photo-qui n'est pas résolu, on compte le chemin apparence (plus long).
+ * Une fois les visages attribués, on lâche 1 (photo-qui à la place des deux apparences)
+ * et le dernier pas est N sur N. Sans photo, le total ne bouge pas.
  */
+function photoQuiResolved(draft: Draft): boolean {
+  return Boolean(draft.hasPhoto && photoQuiState(draft) === "ok");
+}
+
 function progressSkip(step: FunnelStep, draft: Draft): boolean {
   if (step === "figures") return true;
   if (draft.short && SHORT_SKIP.has(step)) return true;
@@ -475,8 +480,10 @@ function progressSkip(step: FunnelStep, draft: Draft): boolean {
   if ((step === "prenom-acheteur" || step === "apparence-2") && isChildRecipient(draft.recipient)) {
     return true;
   }
-  if (step === "photo-qui") return true;
-  return false;
+  if (photoQuiResolved(draft)) {
+    return step === "apparence-1" || step === "apparence-2";
+  }
+  return step === "photo-qui";
 }
 
 export function progressPool(draft: Draft): FunnelStep[] {

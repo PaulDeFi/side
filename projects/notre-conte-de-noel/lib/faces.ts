@@ -33,8 +33,9 @@ export function laplacianVariance(data: Uint8ClampedArray, width: number, height
   return sumSq / n - mean * mean;
 }
 
-/** Recadrage visage : 512 px max, jamais plus grand que la source (2× d'un affichage 144–192 px). */
-export const FACE_CROP_EDGE = 512;
+/** Affichage Qui est qui : 144 CSS px. Recadrage à 2× pour l'écran retina. */
+export const FACE_DISPLAY_CSS = 144;
+export const FACE_CROP_EDGE = FACE_DISPLAY_CSS * 2;
 
 function cropToDataUrl(
   bitmap: ImageBitmap,
@@ -46,7 +47,7 @@ function cropToDataUrl(
   const w = Math.min(bitmap.width - x, box.width * (1 + pad * 2));
   const h = Math.min(bitmap.height - y, box.height * (1 + pad * 2));
   const canvas = document.createElement("canvas");
-  const scale = Math.min(1, FACE_CROP_EDGE / Math.max(w, h));
+  const scale = FACE_CROP_EDGE / Math.max(w, h);
   canvas.width = Math.max(1, Math.round(w * scale));
   canvas.height = Math.max(1, Math.round(h * scale));
   const ctx = canvas.getContext("2d");

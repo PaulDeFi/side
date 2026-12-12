@@ -217,6 +217,12 @@ export function funnelImageIfPresent(
   if (!FUNNEL_ASSET_FILES.has(rel)) return null;
   if (rel === "shared/surprise.webp") return null;
   if ((opts.tone === "ami" || opts.tone === "autre") && isCoupleDrawnFile(rel)) return null;
+  if (
+    (opts.tone === "ami" || opts.tone === "autre") &&
+    (optionId === "autre" || opts.label === "Autre")
+  ) {
+    return null;
+  }
   return src;
 }
 
