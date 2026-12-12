@@ -3,6 +3,17 @@ import { FUNNEL_ASSET_FILES } from "./funnel-asset-files.ts";
 /** Identifiant stable pour /funnel/<étape>/<option>.webp (branche assets/funnel-illustrations). */
 
 export const FUNNEL_SHARED_SRC = "/funnel/shared/surprise.webp";
+export const FUNNEL_AUTRE_SRC = "/funnel/shared/autre.webp";
+
+/** Options dessinées avec le couple adulte, à décliner si le flux n'est pas un couple. */
+export const SHARED_COUPLE_OPTIONS = [
+  { step: "histoire-detail", option: "son-rire" },
+  { step: "histoire-detail", option: "son-regard" },
+  { step: "histoire-detail", option: "imprevu" },
+  { step: "present-detail", option: "soirees-jeux" },
+] as const;
+
+export const CONTEXT_GROUPS = ["enfant", "parent", "grands-parents"] as const;
 
 const LABEL_IDS: Record<string, string> = {
   "Mon mari": "mari",
@@ -113,11 +124,19 @@ function assetRel(src: string): string {
   return src.replace(/^\/funnel\//, "");
 }
 
+function contextKeys(opts: { tone?: string | null; context?: string | null }): string[] {
+  const keys: string[] = [];
+  if (opts.context) keys.push(opts.context);
+  const tone = fileTone(opts.tone);
+  if (tone && tone !== "couple") keys.push(tone);
+  return keys;
+}
+
 /** Chemin réel sous /funnel/, d'après l'option du code, le ton, et le manifeste des fichiers. */
 export function resolveFunnelImageSrc(
   step: string,
   optionId: string,
-  opts: { label?: string; tone?: string | null } = {},
+  opts: { label?: string; tone?: string | null; context?: string | null } = {},
 ): string {
   const tone = fileTone(opts.tone);
   const slugs = [optionId];
@@ -126,11 +145,18 @@ export function resolveFunnelImageSrc(
       if (!slugs.includes(extra)) slugs.push(extra);
     }
   }
+  const contexts = contextKeys(opts);
   const candidates: string[] = [];
   for (const slug of slugs) {
+    for (const ctx of contexts) {
+      addCandidate(candidates, `/funnel/${step}/${slug}--${ctx}.webp`);
+    }
     if (tone) addCandidate(candidates, `/funnel/${step}/${tone}-${slug}.webp`);
     addCandidate(candidates, `/funnel/${step}/${slug}.webp`);
     addCandidate(candidates, `/funnel/shared/${slug}.webp`);
+  }
+  if (optionId === "autre" || opts.label === "Autre") {
+    addCandidate(candidates, FUNNEL_AUTRE_SRC);
   }
   if (optionId === "surprise" || opts.label === "Surprise") {
     addCandidate(candidates, FUNNEL_SHARED_SRC);
@@ -150,5 +176,18 @@ export function funnelAssetCovers(step: string, optionId: string, label?: string
     if (rel === "shared/surprise.webp" && optionId !== "surprise") continue;
     return true;
   }
+  if (optionId === "autre" && FUNNEL_ASSET_FILES.has("shared/autre.webp")) return true;
   return optionId === "surprise" && FUNNEL_ASSET_FILES.has("shared/surprise.webp");
+}
+
+/** Variantes `--<contexte>` encore absentes pour les options dessinées en couple adulte. */
+export function neededContextVariants(): { step: string; option: string; file: string }[] {
+  const rows: { step: string; option: string; file: string }[] = [];
+  for (const { step, option } of SHARED_COUPLE_OPTIONS) {
+    for (const ctx of CONTEXT_GROUPS) {
+      const file = `${step}/${option}--${ctx}.webp`;
+      if (!FUNNEL_ASSET_FILES.has(file)) rows.push({ step, option, file });
+    }
+  }
+  return rows;
 }

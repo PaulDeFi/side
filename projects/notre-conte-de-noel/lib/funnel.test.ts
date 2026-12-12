@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { chipId, chipImageSrc, resolveFunnelImageSrc } from "./chip-id.ts";
+import {
+  chipId,
+  chipImageSrc,
+  neededContextVariants,
+  resolveFunnelImageSrc,
+} from "./chip-id.ts";
 import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
 import {
   applyCharacterPhoto,
@@ -211,6 +216,9 @@ test("chaque option a un fichier /funnel/<étape>/<id>.webp", () => {
     missing.some((row) => row.step === "destinataire" && row.option === "mari"),
     false,
   );
+  assert.equal(missing.some((row) => row.step === "lieu-detail"), false);
+  assert.equal(missing.some((row) => row.step === "histoire-detail"), false);
+  assert.equal(missing.some((row) => row.option === "autre"), false);
   assert.ok(missing.some((row) => row.step === "apparence-1"));
 });
 
@@ -228,6 +236,26 @@ test("les tuiles funnel pointent vers un webp existant, shared en repli", () => 
     resolveFunnelImageSrc("sentiment", "aime", { label: "Aimé(e)", tone: "couple" }),
     "/funnel/sentiment/couple-aime-e.webp",
   );
+  assert.equal(
+    resolveFunnelImageSrc("lieu-detail", "meme-equipe", { label: "Dans la même équipe" }),
+    "/funnel/lieu-detail/meme-equipe.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("lieu-detail", "autre", { label: "Autre" }),
+    "/funnel/shared/autre.webp",
+  );
+  assert.equal(
+    resolveFunnelImageSrc("histoire-detail", "son-rire", {
+      label: "Son rire",
+      tone: "enfant",
+      context: "enfants",
+    }),
+    "/funnel/histoire-detail/son-rire.webp",
+  );
+  const variants = neededContextVariants();
+  assert.ok(variants.some((row) => row.file === "histoire-detail/son-rire--enfant.webp"));
+  assert.ok(variants.some((row) => row.file === "present-detail/soirees-jeux--parent.webp"));
+  assert.equal(variants.length, 12);
 });
 
 test("apparence et animaux : taches de rousseur, chiens et chats séparés", () => {

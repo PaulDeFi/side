@@ -30,6 +30,7 @@ export function IllustratedChips({
   plus = false,
   imageStep,
   tone = null,
+  context = null,
 }: {
   step: string;
   options: string[];
@@ -41,6 +42,7 @@ export function IllustratedChips({
   plus?: boolean;
   imageStep?: string;
   tone?: FunnelTone | null;
+  context?: string | null;
 }) {
   const [broken, setBroken] = useState<Record<string, true>>({});
   const [fallback, setFallback] = useState<Record<string, true>>({});
@@ -68,7 +70,7 @@ export function IllustratedChips({
       <div className="mt-6 grid grid-cols-2 gap-3" data-testid={`chips-${step}`}>
         {labels.map((label) => {
           const id = chipId(label);
-          const resolved = resolveFunnelImageSrc(imageStep || step, id, { label, tone });
+          const resolved = resolveFunnelImageSrc(imageStep || step, id, { label, tone, context });
           const src = fallback[id] ? FUNNEL_SHARED_SRC : resolved;
           return (
             <button
