@@ -1,9 +1,11 @@
 import { existsSync } from "node:fs";
 import { BRAND } from "../brand.ts";
+import { hydrateOrderArtifacts, persistFilmDeliverable, persistOrderArtifacts } from "../films.ts";
 import type { Order, Scenario } from "../orders.ts";
 import { assertTransition, canDeliver } from "../orders.ts";
 import { DURATIONS } from "../pricing.ts";
 import { assembleFilm } from "./assemble.ts";
+import { formatCostLog } from "./costs.ts";
 import { assemblyBlockedReason, assemblyRunsHere } from "./ffmpeg.ts";
 import { generateReferenceImages, shotsDir } from "./images.ts";
 import { generateMusic } from "./music.ts";
@@ -61,11 +63,19 @@ export async function runPaidToScenario(order: Order): Promise<PipelineResult> {
   events.push(event("scenario", true, `Scénario « ${scenario.title} » (${scenario.model}, ${built.attempts} essai${built.attempts > 1 ? "s" : ""})`, 0));
   const images = await generateReferenceImages(order, scenario);
   events.push(event("images", images.ok, images.detail, images.costUsd));
+  try {
+    await persistOrderArtifacts(order.id);
+  } catch (error) {
+    console.error("[pipeline] persist shots", error);
+    events.push(event("storage", false, error instanceof Error ? error.message : "stockage images clés", 0));
+  }
+  const totalCostUsd = events.reduce((s, e) => s + (e.costUsd ?? 0), 0);
+  console.info(formatCostLog(order.id, events, totalCostUsd));
   return {
     orderId: order.id,
     events,
     scenario,
-    totalCostUsd: events.reduce((s, e) => s + (e.costUsd ?? 0), 0),
+    totalCostUsd,
   };
 }
 
@@ -92,54 +102,84 @@ export async function runApprovedToQa(order: Order): Promise<PipelineResult> {
     };
   }
   const seconds = DURATIONS[order.duration].seconds;
-  const shotsExpected = order.scenario!.chapters.length;
+  const totals = () => events.reduce((s, e) => s + (e.costUsd ?? 0), 0);
+  const blocked = (reason: string): PipelineResult => ({
+    orderId: order.id,
+    events,
+    totalCostUsd: totals(),
+    blockedReason: reason,
+  });
+  const chapters = order.scenario!.chapters;
+  const shotsExpected = chapters.length;
+  const voiceLinesExpected = chapters.filter((c) => c.narration.trim().length > 0).length;
+  const voiceRequired = voiceLinesExpected > 0;
+
+  try {
+    const hydrated = await hydrateOrderArtifacts(order.id);
+    if (hydrated.downloaded.length) {
+      events.push(event("storage", true, `récupéré ${hydrated.downloaded.length} fichiers (bucket films)`, 0));
+    }
+  } catch (error) {
+    console.error("[pipeline] hydrate", error);
+  }
+
+  // 1. Un clip par plan. Sans tous les clips, on s'arrête avant de payer la voix et le montage.
   const clips = await generateClips(order, seconds);
   events.push(event("video", clips.ok, clips.detail, clips.costUsd));
+  if (!clips.ok) {
+    await persistOrderArtifacts(order.id).catch((error) => console.error("[pipeline] persist clips", error));
+    console.info(formatCostLog(order.id, events, totals()));
+    return blocked("Vidéo : " + clips.detail);
+  }
+
+  // 2. Voix : obligatoire dès que le scénario a de la narration.
   const voice = await generateVoiceover(order);
   events.push(event("voice", voice.ok, voice.detail, voice.costUsd));
+  if (!voice.ok) {
+    await persistOrderArtifacts(order.id).catch((error) => console.error("[pipeline] persist voice", error));
+    console.info(formatCostLog(order.id, events, totals()));
+    return blocked("Voix : " + voice.detail);
+  }
+
   const music = await generateMusic(order);
   events.push(event("music", music.ok, music.detail, music.costUsd));
+
   const assembled = await assembleFilm({
     orderId: order.id,
     title: order.scenario!.title,
     clips: clips.files,
-    voicePath: voice.file,
-    voicePaths: voice.files,
+    plans: clips.clips?.map((c) => ({ file: c.file, durationS: c.durationS })),
+    voiceLines: voice.lines?.map((l) => ({ index: l.index, file: l.file })),
+    voicePath: voice.lines?.length ? undefined : voice.file,
+    voicePaths: voice.lines?.length ? undefined : voice.files,
     musicPath: music.file,
     brand: BRAND.name,
     durationSec: seconds,
   });
   events.push(event("assemble", assembled.ok, assembled.detail, 0));
 
-  const shotsPresent = clips.files.length || countShotFiles(order.id, shotsExpected);
-  const baseQuality = {
+  const gate = {
     expectedDurationSec: seconds,
-    shotsPresent,
+    shotsPresent: countShotFiles(order.id, shotsExpected),
     shotsExpected,
     musicBedPresent: Boolean(music.ok && music.file),
+    voiceRequired,
+    voiceLinesPresent: voice.lines?.length ?? 0,
+    voiceLinesExpected,
+    clipsPresent: clips.clips?.length ?? 0,
+    clipsExpected: shotsExpected,
+    warnings: assembled.warnings ?? [],
   };
   let quality: QualityReport;
   if (assembled.file) {
     try {
-      quality = await probeQuality({ file: assembled.file, ...baseQuality });
+      quality = await probeQuality({ file: assembled.file, voiceFile: voice.file, ...gate });
     } catch (error) {
-      quality = evaluateQuality({
-        durationSec: 0,
-        integratedLufs: null,
-        silentGapsSec: [],
-        ...baseQuality,
-      });
-      events.push(
-        event("quality", false, error instanceof Error ? error.message : "contrôle qualité impossible", 0),
-      );
+      quality = evaluateQuality({ durationSec: 0, integratedLufs: null, silentGapsSec: [], ...gate });
+      events.push(event("quality", false, error instanceof Error ? error.message : "contrôle qualité impossible", 0));
     }
   } else {
-    quality = evaluateQuality({
-      durationSec: 0,
-      integratedLufs: null,
-      silentGapsSec: [],
-      ...baseQuality,
-    });
+    quality = evaluateQuality({ durationSec: 0, integratedLufs: null, silentGapsSec: [], ...gate });
   }
   await writeQualityReport(order.id, quality);
   events.push(
@@ -151,12 +191,22 @@ export async function runApprovedToQa(order: Order): Promise<PipelineResult> {
     ),
   );
 
+  try {
+    await persistOrderArtifacts(order.id);
+  } catch (error) {
+    console.error("[pipeline] persist artifacts", error);
+    return blocked("Stockage : " + (error instanceof Error ? error.message : "envoi bucket films"));
+  }
+
+  const totalCostUsd = totals();
+  console.info(formatCostLog(order.id, events, totalCostUsd));
+
   return {
     orderId: order.id,
     events,
     filmPath: assembled.file,
     quality,
-    totalCostUsd: events.reduce((s, e) => s + (e.costUsd ?? 0), 0),
+    totalCostUsd,
     blockedReason: quality.ok
       ? undefined
       : "Contrôles qualité : " +
@@ -176,15 +226,44 @@ function countShotFiles(orderId: string, expected: number): number {
   return n;
 }
 
-export function deliverOrThrow(order: Order, quality?: QualityReport | null): void {
+/**
+ * Livraison : statut qa_approved, scénario non gabarit ET rapport qualité vert. Sans rapport (disque Vercel perdu,
+ * rendu hors pipeline), la livraison est refusée ; ALLOW_UNCHECKED_DELIVERY=1 permet un passage manuel assumé.
+ * Le rapport vient de l'argument, sinon de la commande (persistée en base), sinon du disque.
+ */
+/**
+ * Range le résultat d'un rendu sur la commande. Un rendu bloqué revient en scenario_approved : l'action « render »
+ * n'accepte que ce statut, et les clips déjà payés sont réutilisés au prochain essai. Le rapport qualité est
+ * persisté avec la commande (le disque de la fonction Vercel est éphémère).
+ */
+export function applyRenderResult(order: Order, result: PipelineResult): void {
+  if (result.filmPath) order.filmPath = result.filmPath;
+  if (result.quality) order.qualityReport = result.quality;
+  order.qaNote = result.blockedReason;
+  order.status = result.blockedReason ? "scenario_approved" : "qa_pending";
+}
+
+export async function storeRenderOutput(order: Order, result: PipelineResult): Promise<void> {
+  applyRenderResult(order, result);
+  if (!result.filmPath) return;
+  const stored = await persistFilmDeliverable(order, result.filmPath);
+  order.filmPath = stored.filmPath;
+  if (stored.posterPath) order.posterPath = stored.posterPath;
+}
+
+export function deliverOrThrow(order: Order, quality?: QualityReport | null, env: NodeJS.ProcessEnv = process.env): void {
   if (!canDeliver(order)) {
     throw new Error("Livraison refusée : un humain doit valider le film (étape QA).");
   }
   if (!isDeliverableScenario(order.scenario)) {
     throw new Error("Livraison refusée : le gabarit de secours n'est jamais livré.");
   }
-  const report = quality === undefined ? readQualityReportSync(order.id) : quality;
-  if (report && !report.ok) {
+  const report = quality ?? order.qualityReport ?? readQualityReportSync(order.id);
+  if (!report) {
+    if (env.ALLOW_UNCHECKED_DELIVERY === "1") return;
+    throw new Error("Livraison refusée : aucun rapport de contrôle qualité pour ce film (ALLOW_UNCHECKED_DELIVERY=1 pour forcer).");
+  }
+  if (!report.ok) {
     throw new Error(
       "Livraison refusée : contrôles qualité (" +
         report.checks

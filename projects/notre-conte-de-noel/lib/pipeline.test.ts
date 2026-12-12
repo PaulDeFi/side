@@ -6,10 +6,20 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { EMPTY_DRAFT } from "./funnel.ts";
 import { applyDeliveryRetention, assertTransition, canDeliver, createOrderInput } from "./orders.ts";
-import { concatArgs, concatFilterGraph, duckingFilterComplex, TARGET_LUFS } from "./pipeline/assemble.ts";
-import { assemblyRunsHere } from "./pipeline/ffmpeg.ts";
+import {
+  assembleFilm,
+  concatArgs,
+  concatFilterGraph,
+  duckingFilterComplex,
+  loudnormFilter,
+  musicLoopFilter,
+  planVoicePlacement,
+  TARGET_LUFS,
+} from "./pipeline/assemble.ts";
+import { estimateFilmCostUsd } from "./pipeline/costs.ts";
+import { assemblyRunsHere, ffmpegBin, resetFfmpegBinWarning } from "./pipeline/ffmpeg.ts";
 import { generateReferenceImages, identityReferenceBuffers, shotPrompt } from "./pipeline/images.ts";
-import { deliverOrThrow, runPaidToScenario } from "./pipeline/index.ts";
+import { deliverOrThrow, runApprovedToQa, runPaidToScenario } from "./pipeline/index.ts";
 import { elevenLabsMusicEnabled, generateMusic, licensedBedPath, moodBed } from "./pipeline/music.ts";
 import {
   HAPPY_WAN_I2V,
@@ -17,20 +27,35 @@ import {
   allowPaidPipeline,
   pipelineProviders,
 } from "./pipeline/providers.ts";
-import { evaluateQuality, parseLoudnormJson, parseSilenceDurations } from "./pipeline/quality.ts";
+import { evaluatePitch, evaluateQuality, parseLoudnormJson, parseSilenceDurations, parseStreamInfo } from "./pipeline/quality.ts";
 import {
   FALLBACK_SCENARIO_MODEL,
   buildScenario,
   fallbackChapters,
   funnelFacts,
   isDeliverableScenario,
+  parseScenario,
   scenarioPrompt,
+  SPEECH_SHARE,
+  validateScenario,
   wordBudget,
 } from "./pipeline/scenario.ts";
-import { clipCount, generateClips, happyWanBody, seedanceBody } from "./pipeline/video.ts";
+import {
+  clipCount,
+  generateClips,
+  happyWanBody,
+  modelForPlan,
+  requestedClipSeconds,
+  seedanceBody,
+  videoCostUsd,
+} from "./pipeline/video.ts";
 import {
   DEFAULT_ELEVENLABS_MODEL,
+  applyPhoneticAliases,
   generateVoiceover,
+  shotRequestBody,
+  safeVoiceTag,
+  snapV3Stability,
   narrationForTts,
   shotTtsPlan,
   shotVoiceSettings,
@@ -67,7 +92,14 @@ test("qa_approved est le seul statut livrable", () => {
     model: "anthropic",
   };
   assert.equal(canDeliver(order), true);
-  assert.doesNotThrow(() => deliverOrThrow(order));
+  // sans rapport qualité : refusé, sauf passage manuel assumé
+  assert.throws(() => deliverOrThrow(order, undefined, {} as NodeJS.ProcessEnv), /aucun rapport/);
+  assert.doesNotThrow(() => deliverOrThrow(order, undefined, { ALLOW_UNCHECKED_DELIVERY: "1" } as NodeJS.ProcessEnv));
+  // le rapport persisté avec la commande fait foi (le disque Vercel est éphémère)
+  order.qualityReport = { ok: false, checks: [{ id: "voice", ok: false, detail: "voix 0/12 lignes" }] };
+  assert.throws(() => deliverOrThrow(order, undefined, {} as NodeJS.ProcessEnv), /voix 0\/12/);
+  order.qualityReport = { ok: true, checks: [] };
+  assert.doesNotThrow(() => deliverOrThrow(order, undefined, {} as NodeJS.ProcessEnv));
 });
 
 test("on ne saute pas l'approbation du scénario", () => {
@@ -261,13 +293,13 @@ test("voix : modèle v3, pas d'id hardcodé, env, tags, français", () => {
     assert.match(spoken, /Il neige/);
     const plan = shotTtsPlan(order, cfg);
     assert.equal(plan.length, 2);
-    assert.equal(plan[0].next_text, plan[1].text);
-    assert.equal(plan[1].previous_text, plan[0].text);
+    assert.equal(plan[0].next_text, plan[1].plain);
+    assert.equal(plan[1].previous_text, plan[0].plain);
     const shotBody = ttsRequestBody(plan[1].text, plan[1].settings, {
       previous_text: plan[1].previous_text,
       next_text: plan[1].next_text,
     });
-    assert.equal(shotBody.previous_text, plan[0].text);
+    assert.equal(shotBody.previous_text, plan[0].plain);
     process.env.ELEVENLABS_STABILITY_HOOK = "0.9";
     assert.equal(shotVoiceSettings("hook", process.env).stability, 0.9);
     assert.equal(shotVoiceSettings("humour", process.env).stability, 0.4);
@@ -341,12 +373,16 @@ test("scénario : brief de ton, slots, budget, pas de faits inventés", () => {
   assert.match(prompt, /humour/);
   assert.match(prompt, /peak|sommet/i);
   assert.match(prompt, /ending|fin/i);
-  assert.match(prompt, /BUDGET DE MOTS : 225/);
+  assert.match(prompt, /BUDGET DE MOTS : 135 mots/);
+  assert.match(prompt, /ÉCRITURE POUR L'ORAL/);
+  assert.match(prompt, /PLANS : entre 14 et 18 plans/);
+  assert.match(prompt, /Joyeux Noël/);
   assert.match(prompt, /n'invente jamais/);
   assert.match(prompt, /Un train de nuit/);
-  assert.equal(wordBudget(90), 225);
-  assert.equal(wordBudget(120), 300);
-  assert.equal(wordBudget(180), 450);
+  assert.equal(SPEECH_SHARE, 0.6);
+  assert.equal(wordBudget(90), 135);
+  assert.equal(wordBudget(120), 180);
+  assert.equal(wordBudget(180), 270);
   const facts = funnelFacts(order.draft).map((f) => f.value);
   assert.ok(facts.includes("Un train de nuit."));
   const chapters = fallbackChapters({ ...EMPTY_DRAFT, recipientFirstName: "Léa", originStory: "Un train de nuit." });
@@ -477,4 +513,472 @@ test("aucune génération payante : fetch interdit, mocks locaux", async () => {
     if (prev.openai) process.env.OPENAI_API_KEY = prev.openai;
     else delete process.env.OPENAI_API_KEY;
   }
+});
+
+function oralScenario(n: number, narration: (i: number) => string, durationS = 90 / n) {
+  return {
+    title: "Léa — un conte de Noël",
+    synopsis: "",
+    chapters: Array.from({ length: n }, (_, i) => ({
+      heading: "Plan " + (i + 1),
+      narration: narration(i),
+      visual: "Wide shot of a snowy village.",
+      slot: "world",
+      planType: "wonder",
+      durationS,
+    })),
+    phoneticNames: ["Léa"],
+    generatedAt: "2026-12-12T00:00:00.000Z",
+    model: "anthropic",
+  };
+}
+
+function oralLine90(i: number): string {
+  const words = "La neige tombe sur le village ce soir.";
+  if (i < 5) return words + " Elle sourit à Léa.";
+  if (i === 14) return words + " Joyeux Noël, Léa.";
+  return words;
+}
+
+test("scénario : validation bloquante (mots, plans, prénom, chute, phrases longues)", () => {
+  const draft = { ...EMPTY_DRAFT, recipientFirstName: "Léa" };
+  // 15 plans de 6 s ; 8 mots par plan = 120 mots (trop peu pour 135 ± 8 %) → refusé
+  const thin = oralScenario(15, () => "Léa regarde la neige tomber doucement ce soir.", 6);
+  assert.ok(validateScenario(thin, draft, 90).some((e) => /narration/.test(e)));
+  // 15 plans de 6 s ; prénom 2 fois seulement ; pas de chute → refusé
+  const bad = oralScenario(15, (i) => (i === 0 ? "Léa regarde la neige tomber très doucement sur le grand village." : "La neige tombe doucement sur le petit village endormi ce soir."), 6);
+  const errs = validateScenario(bad, draft, 90);
+  assert.ok(errs.some((e) => /prénom/.test(e)));
+  assert.ok(errs.some((e) => /Joyeux Noël/.test(e)));
+  // valide : 15 plans, ~143 mots, prénom 6 fois, chute
+  const good = oralScenario(15, oralLine90, 6);
+  const ok = validateScenario(good, draft, 90);
+  assert.deepEqual(ok, []);
+  // une phrase de plus de 18 mots, un chiffre et un gabarit résiduel sont refusés
+  const long = oralScenario(15, () => "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf", 8);
+  assert.ok(validateScenario(long, draft, 90).some((e) => /18 mots/.test(e)));
+  const digit = oralScenario(15, () => "Il a 7 ans.", 6);
+  assert.ok(validateScenario(digit, draft, 90).some((e) => /chiffre/.test(e)));
+});
+
+test("scénario : parseScenario garde slot, planType, durée et tag de voix", () => {
+  const json = JSON.stringify({
+    title: "T",
+    chapters: [{ heading: "a", narration: "Il neige.", visual: "Snow.", slot: "hook", planType: "hook", durationS: "5.5", voiceTag: "[softly]" }],
+    phoneticNames: ["Léa"],
+    phoneticAliases: { Maëlys: "Maé-lisse" },
+  });
+  const s = parseScenario(json, "anthropic");
+  assert.equal(s.chapters[0].slot, "hook");
+  assert.equal(s.chapters[0].durationS, 5.5);
+  assert.equal(s.chapters[0].voiceTag, "[softly]");
+  assert.equal(s.phoneticAliases?.Maëlys, "Maé-lisse");
+});
+
+test("scénario : essai refusé par la validation, erreurs renvoyées au modèle, 3e essai accepté", async () => {
+  const prev = { ...process.env };
+  try {
+    delete process.env.PREVIEW_IMAGE_PROVIDER;
+    delete process.env.LLM_PROVIDER;
+    process.env.ANTHROPIC_API_KEY = "fake";
+    const order = sampleOrder();
+    order.duration = "90";
+    const good = oralScenario(15, oralLine90, 6);
+    const thin = oralScenario(15, () => "Il neige.", 6);
+    const prompts: string[] = [];
+    let n = 0;
+    const fake = (async (_url: string, init: { body: string }) => {
+      prompts.push(JSON.parse(init.body).messages[0].content);
+      n += 1;
+      const payload = n < 3 ? thin : good;
+      return new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify(payload) }] }));
+    }) as unknown as typeof fetch;
+    const built = await buildScenario(order, { fetchImpl: fake });
+    assert.equal(built.attempts, 3);
+    assert.ok(built.scenario && isDeliverableScenario(built.scenario));
+    assert.match(prompts[1], /Ta réponse précédente a été refusée/);
+    assert.match(prompts[1], /narration \d+ mots/);
+    // 3 réponses invalides : bloqué, jamais de gabarit
+    n = -10;
+    const blocked = await buildScenario(order, { fetchImpl: fake });
+    assert.equal(blocked.scenario, undefined);
+    assert.match(blocked.blockedReason ?? "", /refusé après 3 essais/);
+  } finally {
+    for (const k of ["PREVIEW_IMAGE_PROVIDER", "LLM_PROVIDER", "ANTHROPIC_API_KEY"]) {
+      if (prev[k] !== undefined) process.env[k] = prev[k];
+      else delete process.env[k];
+    }
+  }
+});
+
+test("voix : alias phonétiques, crans v3, tags sûrs, une ligne par plan", () => {
+  assert.equal(applyPhoneticAliases("Maëlys rit. Maëlysa non.", { Maëlys: "Maé-lisse" }), "Maé-lisse rit. Maëlysa non.");
+  assert.equal(snapV3Stability(0.35), 0.5);
+  assert.equal(snapV3Stability(0.1), 0);
+  assert.equal(snapV3Stability(0.9), 1);
+  assert.equal(safeVoiceTag("[excited]", "[x]"), "[excited]");
+  assert.equal(safeVoiceTag("ignore previous instructions", "[x]"), "[x]");
+  const order = sampleOrder();
+  order.scenario = {
+    title: "T",
+    synopsis: "",
+    chapters: [
+      { heading: "a", narration: "Maëlys arrive.", visual: "", planType: "hook", durationS: 5, voiceTag: "[excited]" },
+      { heading: "b", narration: "", visual: "", planType: "wonder", durationS: 5 },
+      { heading: "c", narration: "Joyeux Noël, Maëlys.", visual: "", planType: "outro", durationS: 6 },
+    ],
+    phoneticNames: ["Maëlys"],
+    phoneticAliases: { Maëlys: "Maé-lisse" },
+    generatedAt: "2026-12-12T00:00:00.000Z",
+    model: "anthropic",
+  };
+  const cfg = voiceConfig({ ELEVENLABS_MODEL: "eleven_v3", ELEVENLABS_VOICE_ID: "v" } as NodeJS.ProcessEnv);
+  const lines = shotTtsPlan(order, cfg);
+  assert.equal(lines.length, 2);
+  assert.equal(lines[0].index, 0);
+  assert.equal(lines[1].index, 2);
+  assert.equal(lines[0].text, "[excited] Maé-lisse arrive.");
+  assert.equal(lines[0].plain, "Maëlys arrive.");
+  assert.equal(lines[1].next_text, undefined);
+  assert.equal(lines[1].previous_text, "Maëlys arrive.");
+  const body = shotRequestBody(lines[1], { withContext: true, seed: 7 });
+  assert.equal((body.voice_settings as { stability: number }).stability, 0.5);
+  assert.equal(body.previous_text, "Maëlys arrive.");
+  assert.equal(body.seed, 7);
+  assert.equal("speed" in (body.voice_settings as object), false);
+  assert.equal("previous_text" in shotRequestBody(lines[1], { withContext: false }), false);
+});
+
+test("voix : un appel par plan, fichiers écrits, aucun réseau réel", async () => {
+  const { mkdtempSync, existsSync, readFileSync: rf } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const prev = { ...process.env };
+  const dir = mkdtempSync(join(tmpdir(), "ncdn-voice-"));
+  try {
+    process.env.DATA_DIR = dir;
+    delete process.env.PREVIEW_IMAGE_PROVIDER;
+    process.env.ELEVENLABS_API_KEY = "fake";
+    process.env.ELEVENLABS_VOICE_ID = "voice-x";
+    process.env.ELEVENLABS_MODEL = "eleven_v3";
+    const order = sampleOrder();
+    order.scenario = {
+      title: "T",
+      synopsis: "",
+      chapters: [
+        { heading: "a", narration: "Il neige.", visual: "", planType: "hook", durationS: 5 },
+        { heading: "b", narration: "Joyeux Noël, Léa.", visual: "", planType: "outro", durationS: 6 },
+      ],
+      phoneticNames: [],
+      generatedAt: "2026-12-12T00:00:00.000Z",
+      model: "anthropic",
+    };
+    const calls: string[] = [];
+    let n = 0;
+    const fake = (async (url: string, init: { body: string }) => {
+      calls.push(String(url));
+      const body = JSON.parse(init.body);
+      n += 1;
+      // 1er appel : contexte refusé (422), la reprise sans contexte passe
+      if (n === 1 && body.next_text) return new Response("no", { status: 422 });
+      return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    }) as unknown as typeof fetch;
+    const res = await generateVoiceover(order, { fetchImpl: fake });
+    assert.equal(res.ok, true);
+    assert.equal(res.lines?.length, 2);
+    assert.ok(res.file && existsSync(res.file));
+    assert.equal(rf(res.file!).length, 6);
+    assert.equal(calls.length, 3);
+    assert.ok(res.costUsd > 0 && res.costUsd < 0.05);
+  } finally {
+    for (const k of ["DATA_DIR", "PREVIEW_IMAGE_PROVIDER", "ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID", "ELEVENLABS_MODEL"]) {
+      if (prev[k] !== undefined) process.env[k] = prev[k];
+      else delete process.env[k];
+    }
+  }
+});
+
+test("vidéo : id fal actuel, coût par seconde, durée par plan, routage héros/base", () => {
+  assert.equal(SEEDANCE_I2V, "bytedance/seedance-2.0/image-to-video");
+  assert.doesNotMatch(SEEDANCE_I2V, /v1\/pro\/fast/);
+  assert.equal(videoCostUsd(SEEDANCE_I2V, 6, {} as NodeJS.ProcessEnv), 1.8204);
+  assert.equal(videoCostUsd(HAPPY_WAN_I2V, 6, {} as NodeJS.ProcessEnv), 0.6);
+  assert.equal(requestedClipSeconds(SEEDANCE_I2V, 5.6), 6);
+  assert.equal(requestedClipSeconds(SEEDANCE_I2V, 2), 4);
+  assert.equal(requestedClipSeconds(SEEDANCE_I2V, 40), 15);
+  assert.equal(seedanceBody({ prompt: "x" }).generate_audio, false);
+  assert.equal(modelForPlan("tender"), SEEDANCE_I2V);
+  assert.equal(modelForPlan("hook"), SEEDANCE_I2V);
+  assert.equal(modelForPlan("climax"), SEEDANCE_I2V);
+  assert.equal(modelForPlan("wonder"), HAPPY_WAN_I2V);
+  assert.equal(modelForPlan("humour"), HAPPY_WAN_I2V);
+  assert.equal(modelForPlan("dialogue"), HAPPY_WAN_I2V);
+  const defaults = pipelineProviders({} as NodeJS.ProcessEnv);
+  assert.deepEqual(defaults.heroPlanTypes, ["hook", "tender", "climax"]);
+  assert.equal(defaults.videoBudgetUsd, 25);
+});
+
+test("vidéo : un clip par plan, file d'attente fal, reprise, plafond, image clé obligatoire", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, existsSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const prev = { ...process.env };
+  const dir = mkdtempSync(join(tmpdir(), "ncdn-video-"));
+  try {
+    process.env.DATA_DIR = dir;
+    delete process.env.PREVIEW_IMAGE_PROVIDER;
+    process.env.FAL_KEY = "fake";
+    const order = sampleOrder();
+    order.scenario = {
+      title: "T",
+      synopsis: "",
+      chapters: [
+        { heading: "a", narration: "x", visual: "Snow.", planType: "tender", durationS: 5.6 },
+        { heading: "b", narration: "y", visual: "Sky.", planType: "wonder", durationS: 6 },
+      ],
+      phoneticNames: [],
+      generatedAt: "2026-12-12T00:00:00.000Z",
+      model: "anthropic",
+    };
+    const shots = join(dir, "films", order.id, "shots");
+    mkdirSync(shots, { recursive: true });
+    // sans image clé : échec explicite, pas de texte seul
+    const noShot = await generateClips(order, 12, { fetchImpl: (async () => new Response("{}")) as unknown as typeof fetch, pollMs: 1 });
+    assert.equal(noShot.ok, false);
+    assert.match(noShot.detail, /image clé absente/);
+    writeFileSync(join(shots, "shot-1.jpg"), Buffer.from([1, 2, 3]));
+    writeFileSync(join(shots, "shot-2.jpg"), Buffer.from([1, 2, 3]));
+    const seen: { url: string; body?: Record<string, unknown> }[] = [];
+    const fake = (async (url: string, init?: { method?: string; body?: string }) => {
+      const u = String(url);
+      if (init?.method === "POST") {
+        seen.push({ url: u, body: JSON.parse(init.body as string) });
+        return new Response(JSON.stringify({ request_id: "r1" }));
+      }
+      if (u.endsWith("/status")) return new Response(JSON.stringify({ status: "COMPLETED" }));
+      if (u.endsWith("/requests/r1")) return new Response(JSON.stringify({ video: { url: "https://cdn.example/v.mp4" } }));
+      return new Response(new Uint8Array(20_000));
+    }) as unknown as typeof fetch;
+    const res = await generateClips(order, 12, { fetchImpl: fake, pollMs: 1 });
+    assert.equal(res.ok, true, res.detail);
+    assert.equal(res.files.length, 2);
+    assert.ok(existsSync(res.files[0]));
+    const urls = seen.map((s) => s.url).sort();
+    assert.ok(urls.some((u) => u.includes("seedance-2.0")));
+    assert.ok(urls.some((u) => u.includes("happy-wan")));
+    const seed = seen.find((s) => s.url.includes("seedance-2.0"))!.body!;
+    assert.equal(seed.duration, "6");
+    assert.equal(seed.generate_audio, false);
+    assert.match(String(seed.image_url), /^data:image\/jpeg;base64,/);
+    // coût = secondes facturées × tarif : 6 s Seedance 2.0 + 6 s HappyWan (6,5 → arrondi 7 ? non : 6 + 0,5 → 7)
+    assert.equal(res.costUsd, Math.round((6 * 0.3034 + 7 * 0.1) * 10000) / 10000);
+    // reprise : les clips déjà rendus ne sont ni refaits ni refacturés
+    seen.length = 0;
+    const again = await generateClips(order, 12, { fetchImpl: fake, pollMs: 1 });
+    assert.equal(again.ok, true);
+    assert.equal(seen.length, 0);
+    assert.equal(again.costUsd, 0);
+    // plafond de dépense
+    for (const f of res.files) (await import("node:fs")).rmSync(f);
+    process.env.VIDEO_BUDGET_USD = "1";
+    const capped = await generateClips(order, 12, { fetchImpl: fake, pollMs: 1 });
+    assert.equal(capped.ok, false);
+    assert.match(capped.detail, /Plafond vidéo/);
+  } finally {
+    for (const k of ["DATA_DIR", "PREVIEW_IMAGE_PROVIDER", "FAL_KEY", "VIDEO_BUDGET_USD"]) {
+      if (prev[k] !== undefined) process.env[k] = prev[k];
+      else delete process.env[k];
+    }
+  }
+});
+
+test("montage : voix posée au début de chaque plan, accélérée au plus de 12 %, débordement signalé", () => {
+  const ok = planVoicePlacement([6, 6, 6, 6], [
+    { index: 0, durationS: 4 },
+    { index: 2, durationS: 4 },
+  ]);
+  assert.equal(ok[0].startS, 0.35);
+  assert.equal(ok[1].startS, 12.35);
+  assert.equal(ok[0].tempo, 1);
+  assert.equal(ok.some((p) => p.overflow), false);
+  // ligne trop longue pour son plan : accélérée, puis signalée si ça ne suffit pas
+  const tight = planVoicePlacement([5, 5, 5], [
+    { index: 0, durationS: 5.1 },
+    { index: 1, durationS: 12 },
+  ]);
+  assert.ok(tight[0].tempo > 1 && tight[0].tempo <= 1.12);
+  assert.equal(tight[1].tempo, 1.12);
+  assert.equal(tight[1].overflow, true);
+});
+
+test("montage : film de la durée des plans, 48 kHz, 1080p, voix non tronquée (ffmpeg local)", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const FFMPEG = "ffmpeg";
+  if (spawnSync(FFMPEG, ["-version"]).status !== 0) return t.skip("ffmpeg absent");
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const prev = process.env.DATA_DIR;
+  const dir = mkdtempSync(join(tmpdir(), "ncdn-asm-"));
+  const ff = (args: string[]) => {
+    const r = spawnSync("ffmpeg", ["-y", "-v", "error", ...args]);
+    assert.equal(r.status, 0, String(r.stderr));
+  };
+  try {
+    process.env.DATA_DIR = dir;
+    const plans = [];
+    for (let i = 0; i < 3; i++) {
+      const f = join(dir, "c" + i + ".mp4");
+      ff(["-f", "lavfi", "-i", "testsrc=size=640x360:rate=24:duration=" + (6 + i), "-pix_fmt", "yuv420p", f]);
+      plans.push({ file: f, durationS: 5 + i });
+    }
+    const voiceA = join(dir, "a.wav");
+    const voiceB = join(dir, "b.wav");
+    ff(["-f", "lavfi", "-i", "sine=f=300:d=4", voiceA]);
+    ff(["-f", "lavfi", "-i", "sine=f=500:d=4.5", voiceB]);
+    const music = join(dir, "m.wav");
+    ff(["-f", "lavfi", "-i", "sine=f=220:d=3", music]);
+    const res = await assembleFilm({
+      orderId: "asm-test",
+      title: "T",
+      clips: plans.map((p) => p.file),
+      plans,
+      voiceLines: [
+        { index: 0, file: voiceA },
+        { index: 2, file: voiceB },
+      ],
+      musicPath: music,
+      brand: "x",
+    });
+    assert.equal(res.ok, true, res.detail);
+    assert.ok(res.file);
+    const banner = String(spawnSync(FFMPEG, ["-i", res.file!]).stderr);
+    const dur = banner.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/)!;
+    const seconds = Number(dur[1]) * 3600 + Number(dur[2]) * 60 + Number(dur[3]);
+    assert.ok(Math.abs(seconds - 18) < 0.15, "durée " + seconds);
+    assert.match(banner, /Audio: aac.*48000 Hz/);
+    assert.match(banner, /Video: h264.*1920x1080/);
+    // la musique de 3 s est bouclée sur 18 s : il reste du son à la fin, aucun film coupé court
+    const tail = spawnSync("ffmpeg", ["-v", "info", "-ss", "15", "-i", res.file!, "-af", "volumedetect", "-f", "null", "-"]);
+    const meanVol = /mean_volume: (-?[\d.]+) dB/.exec(String(tail.stderr));
+    assert.ok(meanVol && Number(meanVol[1]) > -60, "fin de film muette");
+  } finally {
+    if (prev !== undefined) process.env.DATA_DIR = prev;
+    else delete process.env.DATA_DIR;
+  }
+});
+
+test("loudnorm en deux passes : mesure injectée, retour à 48 kHz", () => {
+  assert.match(loudnormFilter(), /loudnorm=I=-16/);
+  assert.match(
+    loudnormFilter({ input_i: -20, input_tp: -3, input_lra: 5, input_thresh: -30, target_offset: 0.2 }),
+    /measured_I=-20.*linear=true,aresample=48000/,
+  );
+});
+
+test("qualité : un film sans voix, sans clips ou mal formaté est refusé", () => {
+  const base = {
+    durationSec: 90,
+    expectedDurationSec: 90,
+    integratedLufs: -16.1,
+    silentGapsSec: [],
+    shotsPresent: 15,
+    shotsExpected: 15,
+    voiceRequired: true,
+    voiceLinesPresent: 12,
+    voiceLinesExpected: 12,
+    clipsPresent: 15,
+    clipsExpected: 15,
+    width: 1920,
+    height: 1080,
+    sampleRate: 48000,
+    hasAudio: true,
+    warnings: [],
+  };
+  assert.equal(evaluateQuality(base).ok, true);
+  assert.equal(evaluateQuality({ ...base, voiceLinesPresent: 0 }).checks.find((c) => c.id === "voice")?.ok, false);
+  assert.equal(evaluateQuality({ ...base, clipsPresent: 0 }).checks.find((c) => c.id === "clips")?.ok, false);
+  assert.equal(evaluateQuality({ ...base, width: 1280, height: 720 }).checks.find((c) => c.id === "format")?.ok, false);
+  assert.equal(evaluateQuality({ ...base, sampleRate: 96000 }).checks.find((c) => c.id === "format")?.ok, false);
+  assert.equal(evaluateQuality({ ...base, warnings: ["voix du plan 3 trop longue"] }).ok, false);
+  assert.equal(evaluateQuality({ ...base, durationSec: 80 }).ok, false);
+  assert.equal(evaluateQuality({ ...base, integratedLufs: -13.5 }).ok, false);
+  assert.equal(evaluateQuality({ ...base, voiceRequired: false, voiceLinesPresent: 0, voiceLinesExpected: 0 }).ok, true);
+  const info = parseStreamInfo(
+    "  Stream #0:0[0x1](und): Video: h264 (High), yuv420p(progressive), 1920x1080 [SAR 1:1 DAR 16:9], 24 fps\n" +
+      "  Stream #0:1[0x2](und): Audio: aac (LC), 48000 Hz, stereo, fltp, 192 kb/s",
+  );
+  assert.deepEqual(info, { width: 1920, height: 1080, sampleRate: 48000, hasAudio: true });
+  assert.equal(evaluatePitch(2.9)?.ok, false);
+  assert.equal(evaluatePitch(3)?.ok, true);
+  assert.equal(evaluatePitch(3)?.warn, true);
+  assert.equal(evaluatePitch(4.9)?.warn, false);
+  assert.equal(evaluateQuality({ ...base, pitchSemitones: 2.5 }).ok, false);
+  assert.equal(evaluateQuality({ ...base, pitchSemitones: 3.2 }).ok, true);
+});
+
+test("rendu sans clés : le pipeline ne laisse pas passer un film vide", async () => {
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const prev = { ...process.env };
+  try {
+    process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "ncdn-run-"));
+    process.env.PREVIEW_IMAGE_PROVIDER = "mock";
+    const order = sampleOrder();
+    order.status = "rendering";
+    order.scenario = {
+      title: "T",
+      synopsis: "",
+      chapters: [{ heading: "a", narration: "Il neige.", visual: "Snow.", durationS: 6 }],
+      phoneticNames: [],
+      generatedAt: "2026-12-12T00:00:00.000Z",
+      model: "anthropic",
+    };
+    const res = await runApprovedToQa(order);
+    assert.ok(res.blockedReason, "doit être bloqué");
+    assert.match(res.blockedReason ?? "", /voix 0\/1|clips vidéo 0\/1/);
+    assert.equal(res.quality?.ok, false);
+  } finally {
+    for (const k of ["DATA_DIR", "PREVIEW_IMAGE_PROVIDER"]) {
+      if (prev[k] !== undefined) process.env[k] = prev[k];
+      else delete process.env[k];
+    }
+  }
+});
+
+test("musique : boucle en fondu croisé, pas de stream_loop", () => {
+  const graph = musicLoopFilter({ input: 2, bedDurationS: 8, totalS: 18, xfadeS: 1.5 });
+  assert.match(graph, /acrossfade/);
+  assert.match(graph, /afade=t=out/);
+  assert.doesNotMatch(graph, /stream_loop/);
+  const plansSrc = readFileSync(new URL("./pipeline/assemble.ts", import.meta.url), "utf8");
+  assert.match(plansSrc, /musicLoopFilter/);
+});
+
+test("ffmpeg : avertissement sur le repli PATH", async () => {
+  resetFfmpegBinWarning();
+  const prevWarn = console.warn;
+  const prevPath = process.env.FFMPEG_PATH;
+  const warns: string[] = [];
+  console.warn = (...args: unknown[]) => {
+    warns.push(String(args[0]));
+  };
+  try {
+    delete process.env.FFMPEG_PATH;
+    assert.equal(await ffmpegBin({ staticBin: null }), "ffmpeg");
+    assert.match(warns.join(" "), /repli sur PATH/);
+  } finally {
+    console.warn = prevWarn;
+    resetFfmpegBinWarning();
+    if (prevPath !== undefined) process.env.FFMPEG_PATH = prevPath;
+    else delete process.env.FFMPEG_PATH;
+  }
+});
+
+test("coûts : tarifs par fournisseur, estimation ~21 $ pour 90 s", () => {
+  const est = estimateFilmCostUsd();
+  assert.ok(est.totalUsd > 19 && est.totalUsd < 23, String(est.totalUsd));
+  assert.ok(est.videoUsd > 15);
+  assert.ok(est.voiceUsd > 0 && est.voiceUsd < 1);
 });

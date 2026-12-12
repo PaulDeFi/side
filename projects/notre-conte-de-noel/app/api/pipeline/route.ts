@@ -1,13 +1,12 @@
 import { isAdminRequest } from "@/lib/admin-auth";
 import { verifyFilmAccess } from "@/lib/film-access";
+import { isLocalFilmPath, localFilmFile, persistOrderArtifacts, signedFilmUrl } from "@/lib/films";
 import { readRequestJson, withJson } from "@/lib/http";
 import { assertTransition, getOrder, invalidOrderIdResponse, isOrderId, saveOrder } from "@/lib/orders";
 import { assemblyRunsHere } from "@/lib/pipeline/ffmpeg";
-import { runApprovedToQa, runPaidToScenario } from "@/lib/pipeline";
-import { writableDataDir } from "@/lib/storage";
+import { runApprovedToQa, runPaidToScenario, storeRenderOutput } from "@/lib/pipeline";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import path from "node:path";
 
 export const GET = withJson(async (request: Request) => {
   const url = new URL(request.url);
@@ -32,7 +31,12 @@ export const GET = withJson(async (request: Request) => {
     return Response.json({ error: "Lien de film incomplet." }, { status: 401 });
   }
 
-  const file = path.join(writableDataDir(), "films", orderId, "final.mp4");
+  const orderForFile = await getOrder(orderId);
+  if (orderForFile?.filmPath && !isLocalFilmPath(orderForFile.filmPath)) {
+    const remote = await signedFilmUrl(orderForFile.filmPath);
+    if (remote) return Response.redirect(remote, 302);
+  }
+  const file = localFilmFile(orderId, orderForFile?.filmPath);
   try {
     await stat(file);
   } catch {
@@ -65,6 +69,7 @@ export const POST = withJson(async (request: Request) => {
     order.scenario = result.scenario;
     assertTransition(order.status, "scenario_ready");
     order.status = "scenario_ready";
+    await persistOrderArtifacts(order.id);
     await saveOrder(order);
     return Response.json({ ok: true, detail: result.events.map((e) => e.detail).join(" · ") });
   }
@@ -85,13 +90,13 @@ export const POST = withJson(async (request: Request) => {
     }
     order.status = "rendering";
     const result = await runApprovedToQa(order);
-    order.filmPath = result.filmPath;
-    order.status = result.blockedReason ? "rendering" : "qa_pending";
+    await storeRenderOutput(order, result);
     await saveOrder(order);
     return Response.json({
       ok: !result.blockedReason,
       detail: result.events.map((e) => e.detail).join(" · "),
       blockedReason: result.blockedReason,
+      costUsd: result.totalCostUsd,
     });
   }
 

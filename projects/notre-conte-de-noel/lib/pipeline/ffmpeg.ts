@@ -23,8 +23,25 @@ export function assemblyBlockedReason(env: NodeJS.ProcessEnv = process.env): str
     : "Assemblage ffmpeg indisponible sur cet hôte.";
 }
 
-export async function ffmpegBin(): Promise<string> {
+let pathFallbackWarned = false;
+
+export function resetFfmpegBinWarning(): void {
+  pathFallbackWarned = false;
+}
+
+function warnPathFallback(): void {
+  if (pathFallbackWarned) return;
+  pathFallbackWarned = true;
+  console.warn("[ffmpeg] ffmpeg-static introuvable, repli sur PATH (`ffmpeg`).");
+}
+
+export async function ffmpegBin(opts?: { staticBin?: string | null }): Promise<string> {
   if (process.env.FFMPEG_PATH) return process.env.FFMPEG_PATH;
+  if (opts && "staticBin" in opts) {
+    if (typeof opts.staticBin === "string" && opts.staticBin) return opts.staticBin;
+    warnPathFallback();
+    return "ffmpeg";
+  }
   try {
     const mod = (await import("ffmpeg-static")) as { default?: string | null };
     const resolved = mod.default;
@@ -32,6 +49,7 @@ export async function ffmpegBin(): Promise<string> {
   } catch {
     /* fall through to PATH */
   }
+  warnPathFallback();
   return "ffmpeg";
 }
 

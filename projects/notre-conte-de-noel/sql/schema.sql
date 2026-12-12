@@ -75,3 +75,8 @@ insert into storage.buckets (id, name, public)
   on conflict (id) do nothing;
 -- Les affiches d'aperçu IA sont stockées dans le même bucket privé (préfixe date/uuid.jpg),
 -- liées à orders.payload.previewImageUrl.
+
+-- Bucket privé `films` : images clés, clips, voix, MP4 final. Pas de lecture anon.
+insert into storage.buckets (id, name, public)
+  values ('films', 'films', false)
+  on conflict (id) do nothing;

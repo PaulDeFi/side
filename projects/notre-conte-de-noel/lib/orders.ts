@@ -26,11 +26,27 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+export type ScenarioChapter = {
+  heading: string;
+  narration: string;
+  visual: string;
+  /** Rôle du plan : hook, world, trigger, stake, obstacle, humour, peak, emotion, ending, dedication. */
+  slot?: string;
+  /** Type de plan pour les réglages de voix : hook, wonder, action, humour, dialogue, tender, climax, outro. */
+  planType?: string;
+  /** Durée visée du plan en secondes (3,5 à 8). */
+  durationS?: number;
+  /** Indication de jeu eleven_v3 entre crochets, en anglais. */
+  voiceTag?: string;
+};
+
 export type Scenario = {
   title: string;
   synopsis: string;
-  chapters: { heading: string; narration: string; visual: string }[];
+  chapters: ScenarioChapter[];
   phoneticNames: string[];
+  /** Graphie phonétique française par prénom (ex. { "Maëlys": "Maé-lisse" }), appliquée avant la synthèse vocale. */
+  phoneticAliases?: Record<string, string>;
   generatedAt: string;
   model: string;
 };
@@ -59,6 +75,7 @@ export type Order = {
   previewImageUrl?: string;
   scenario?: Scenario;
   filmPath?: string;
+  posterPath?: string;
   photoPath?: string;
   customerToken: string;
   voucherCode: string;
@@ -69,6 +86,8 @@ export type Order = {
   paidAt?: string;
   deliveredAt?: string;
   qaNote?: string;
+  /** Dernier rapport de contrôle qualité du rendu (persisté avec la commande : le disque Vercel est éphémère). */
+  qualityReport?: { ok: boolean; at?: string; checks: { id: string; ok: boolean; detail: string }[] };
 };
 
 const PHOTO_DAYS = Number(process.env.PHOTO_RETENTION_DAYS || 30);
