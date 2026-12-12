@@ -18,7 +18,7 @@ function Logo() {
   return (
     <Link
       href="/"
-      className="min-h-[44px] min-w-0 shrink text-[0.8rem] font-extrabold leading-none tracking-tight text-foreground whitespace-nowrap min-[380px]:text-lg"
+      className="inline-flex min-h-[44px] min-w-0 shrink items-center text-[0.8rem] font-extrabold leading-none tracking-tight text-foreground whitespace-nowrap min-[380px]:text-lg"
     >
       {BRAND.name}
     </Link>
