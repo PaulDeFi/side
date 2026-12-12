@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { MEDIAPIPE_WASM_ROOT } from "./faces-mediapipe.ts";
+import {
+  DETECT_MAX_EDGE,
+  MEDIAPIPE_WASM_ROOT,
+  MIN_DETECTION_CONFIDENCE,
+  detectionCanvasSize,
+  mergeFaceBoxes,
+  tileWindows,
+} from "./faces-mediapipe.ts";
 import { laplacianVariance } from "./faces.ts";
 
 test("une image unie a une variance nulle, un damier a du contraste", () => {
@@ -46,4 +53,18 @@ test("MediaPipe est auto-hébergé, sans CDN", () => {
   assert.match(csp, /worker-src 'self' blob:/);
   const loader = readFileSync(new URL("./faces-mediapipe.ts", import.meta.url), "utf8");
   assert.match(loader, /delegate:\s*"CPU"/);
+  assert.equal(DETECT_MAX_EDGE, 1024);
+  assert.ok(MIN_DETECTION_CONFIDENCE < 0.5);
+  const scaled = detectionCanvasSize(1260, 520);
+  assert.equal(scaled.width, 1024);
+  assert.equal(scaled.height, Math.round((520 * 1024) / 1260));
+  const tiles = tileWindows(1024, 423);
+  assert.ok(tiles.length >= 3);
+  assert.equal(tiles[0].width, 1024);
+  const merged = mergeFaceBoxes([
+    { x: 0, y: 0, width: 100, height: 100 },
+    { x: 10, y: 10, width: 90, height: 90 },
+    { x: 400, y: 0, width: 100, height: 100 },
+  ]);
+  assert.equal(merged.length, 2);
 });
