@@ -9,8 +9,13 @@ import {
 } from "@/lib/brand";
 import { showUpsells } from "@/lib/flags";
 import { COMPANY as C, companyLine } from "@/lib/legal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Conditions générales de vente" };
+export const metadata = pageMeta({
+  title: "Conditions générales de vente",
+  description: "Conditions générales de vente de Notre Conte de Noël.",
+  path: "/cgv",
+});
 
 export default function Page() {
   return (

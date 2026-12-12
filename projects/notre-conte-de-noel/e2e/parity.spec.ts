@@ -128,7 +128,7 @@ test("cadeau, bon et pages légales", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sur la télé" })).toBeVisible();
   await page.getByTestId("cta-voucher").click();
   await expect(page.getByTestId("page-voucher")).toBeVisible();
-  await expect(page.getByText(/après le 21 décembre/)).toBeVisible();
+  await expect(page.getByText(/crée le film avant le 21 décembre/)).toBeVisible();
 
   await page.goto("/offrir/surprise?id=inconnu");
   await expect(page.getByTestId("page-surprise")).toHaveCount(0);

@@ -93,13 +93,14 @@ export const EXTRAS: Record<ExtraId, ExtraOffer> = {
   },
 };
 
-/** Bon cadeau, utilisable après la clôture du 21 décembre. Produit Stripe dédié. */
+/** Bon cadeau : le destinataire crée le film avant la clôture du 21 décembre. */
 export const VOUCHER = {
   id: "voucher" as const,
   label: "Bon cadeau Notre Conte de Noël",
   priceCents: 5990,
-  usableAfter: "2026-12-21",
-  pitch: "Vous offrez maintenant. Le destinataire choisit le conte après le 21 décembre.",
+  usableUntil: "2026-12-21",
+  pitch:
+    "Vous offrez maintenant. Le destinataire crée le film avant le 21 décembre, 23 h 59.",
 };
 
 /** Pré-sélection calquée sur le concurrent (durée la plus longue), sans dire « le plus choisi ». */

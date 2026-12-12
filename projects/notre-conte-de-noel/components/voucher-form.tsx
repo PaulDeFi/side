@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
+import { CLOSED_BANNER, isFunnelClosed } from "@/lib/calendar";
 import { VOUCHER, euros } from "@/lib/pricing";
 
 export function VoucherForm() {
@@ -11,6 +12,7 @@ export function VoucherForm() {
   const [waive, setWaive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const closed = isFunnelClosed();
 
   async function pay() {
     if (email.trim().toLowerCase() !== emailConfirm.trim().toLowerCase()) {
@@ -86,15 +88,16 @@ export function VoucherForm() {
           légal ne s'applique plus une fois envoyé.
         </span>
       </label>
+      {closed ? <p className="text-sm text-primary">{CLOSED_BANNER}</p> : null}
       {error ? <p className="text-sm text-primary">{error}</p> : null}
       <button
         type="button"
         data-testid="voucher-pay"
-        disabled={busy}
+        disabled={busy || closed}
         onClick={() => void pay()}
         className="w-full min-h-12 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-60"
       >
-        {busy ? "Redirection…" : "Offrir le bon, avec obligation de paiement"}
+        {busy ? "Redirection…" : closed ? CLOSED_BANNER : "Offrir le bon, avec obligation de paiement"}
       </button>
     </div>
   );

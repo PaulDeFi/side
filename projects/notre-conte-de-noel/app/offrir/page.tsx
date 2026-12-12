@@ -3,10 +3,13 @@ import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
 import { showUpsells } from "@/lib/flags";
 import { euros, DURATIONS, VOUCHER } from "@/lib/pricing";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Offrir le conte",
-};
+  description: "Offrez un film d'animation de Noël. Le destinataire crée le film avant le 21 décembre, 23 h 59.",
+  path: "/offrir",
+});
 
 export default function Page() {
   return (

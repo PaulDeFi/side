@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BRAND, ORDER_DEADLINE } from "@/lib/brand";
+import { CLOSED_BANNER, isFunnelClosed } from "@/lib/calendar";
 import { showAllRecipients } from "@/lib/flags";
 
 const NAV = [
@@ -43,6 +44,16 @@ function NavLinks() {
 
 function HeaderCta({ hide }: { hide: boolean }) {
   if (hide) return <span className="min-h-11" />;
+  if (isFunnelClosed()) {
+    return (
+      <span
+        data-testid="header-cta"
+        className="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-muted px-3 py-2 text-xs font-extrabold text-muted-foreground whitespace-nowrap min-[380px]:px-4 min-[380px]:text-sm"
+      >
+        {CLOSED_BANNER}
+      </span>
+    );
+  }
   return (
     <Link
       href="/creer"
@@ -136,12 +147,28 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const isHome = pathname === "/";
   const hideCta = HIDE_CTA.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const funnel = pathname === "/creer" || pathname.startsWith("/questions/");
+  const closed = isFunnelClosed();
+  const deadlineBanner = closed ? CLOSED_BANNER : ORDER_DEADLINE.banner;
   if (funnel) {
-    return <div className="min-h-dvh bg-background">{children}</div>;
+    return (
+      <div className="min-h-dvh bg-background">
+        {closed ? (
+          <p className="bg-primary px-4 py-2 text-center text-sm text-primary-foreground" data-testid="closed-banner">
+            {CLOSED_BANNER}
+          </p>
+        ) : null}
+        {children}
+      </div>
+    );
   }
 
   return (
     <div className="page-frame min-h-screen px-3 py-3 sm:px-5 sm:py-5">
+      {closed ? (
+        <p className="mb-3 rounded-full bg-primary px-4 py-2 text-center text-sm text-primary-foreground" data-testid="closed-banner">
+          {CLOSED_BANNER}
+        </p>
+      ) : null}
       {isHome ? (
         <>
           <div className="sheet mx-auto max-w-6xl px-5 py-3 sm:px-10">
@@ -163,7 +190,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
               className="bg-primary px-4 py-2 text-center text-sm leading-snug text-pretty text-primary-foreground"
               data-testid="site-deadline-banner"
             >
-              {ORDER_DEADLINE.banner}
+              {deadlineBanner}
             </p>
           )}
           <header className="flex flex-nowrap items-center justify-between gap-2 px-4 py-3 sm:px-6">

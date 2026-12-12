@@ -203,8 +203,12 @@ export function PhotoStep({
         </aside>
       ) : null}
 
+      <label htmlFor="input-photo" className="sr-only">
+        Choisir une photo des visages
+      </label>
       <input
         ref={input}
+        id="input-photo"
         data-testid="input-photo"
         className="sr-only"
         type="file"
@@ -252,7 +256,12 @@ export function PhotoStep({
       ) : null}
 
       {qualityAlert ? (
-        <p className="mt-6 rounded-[24px] border border-primary bg-muted px-4 py-3 text-sm text-primary" data-testid="photo-quality-alert">
+        <p
+          className="mt-6 rounded-[24px] border border-primary bg-muted px-4 py-3 text-sm text-primary"
+          data-testid="photo-quality-alert"
+          role="alert"
+          aria-live="polite"
+        >
           {qualityAlert}
         </p>
       ) : null}
@@ -317,7 +326,7 @@ export function PhotoStep({
       </div>
 
       {error ? (
-        <p className="mt-4 text-sm text-primary" data-testid="photo-error">
+        <p className="mt-4 text-sm text-primary" data-testid="photo-error" role="alert" aria-live="assertive">
           {error}
         </p>
       ) : null}

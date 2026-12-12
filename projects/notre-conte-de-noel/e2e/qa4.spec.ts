@@ -55,7 +55,7 @@ test("SEC-02 : /carte-cadeau exige le customerToken, /merci et le mail l'incluen
   const ok = await page.goto(href);
   expect(ok?.status() ?? 0).toBe(200);
   await expect(page.getByTestId("page-gift-card")).toBeVisible();
-  await expect(page.getByTestId("gift-url")).toContainText("/offrir/surprise?t=");
+  await expect(page.getByTestId("gift-url")).toContainText("/creer?bon=");
   await expect(page.getByTestId("gift-code")).toContainText("Code du bon");
 });
 

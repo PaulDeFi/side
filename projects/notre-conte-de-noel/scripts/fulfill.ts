@@ -51,6 +51,7 @@ if (action === "scenario") {
   order.status = "rendering";
   const result = await runApprovedToQa(order);
   await storeRenderOutput(order, result);
+  await persistOrderArtifacts(order.id);
   await saveOrder(order);
   console.log(result);
   if (result.blockedReason) process.exit(1);

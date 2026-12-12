@@ -288,6 +288,7 @@ export type Draft = {
   reminderOptIn: boolean;
   letterText: string;
   short: boolean;
+  voucherCode: string;
 };
 
 const EMPTY_APPEARANCE: Appearance = { hair: "", eyes: "", extra: "" };
@@ -345,6 +346,7 @@ export const EMPTY_DRAFT: Draft = {
   reminderOptIn: false,
   letterText: "",
   short: false,
+  voucherCode: "",
 };
 
 export function isChildRecipient(recipient: RecipientId | null): boolean {

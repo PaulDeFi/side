@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { RecipientPage } from "@/components/recipient-page";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Un film pour deux",
-};
+  description:
+    "Un film d'animation de Noël pour un couple. Vous recevez votre film sous 24 h. Une retouche incluse.",
+  path: "/offrir-a-couple",
+});
 
 export default function Page() {
   return (
@@ -46,7 +50,7 @@ export default function Page() {
             a: "Oui. Un animal est gratuit.",
           },
           {
-            q: "C'est trop tard après le 21 décembre ?",
+            q: "C'est trop tard le 21 décembre ?",
             a: "Vous recevez votre film sous 24 h. Une retouche incluse. Commandez avant le 21 décembre, 23 h 59, à temps pour Noël.",
           },
         ],

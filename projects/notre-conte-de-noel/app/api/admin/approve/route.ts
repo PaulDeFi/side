@@ -2,6 +2,7 @@ import { isAdminRequest } from "@/lib/admin-auth";
 import { statusEmail, sendMail } from "@/lib/email";
 import { readRequestJson, withJson } from "@/lib/http";
 import { assertTransition, getOrder, invalidOrderIdResponse, saveOrder } from "@/lib/orders";
+import { statusLabel } from "@/lib/status-labels";
 
 export const POST = withJson(async (request: Request) => {
   const parsed = await readRequestJson<{ orderId?: string; kind?: string; token?: string }>(request);
@@ -46,7 +47,7 @@ export const POST = withJson(async (request: Request) => {
   }
   order.updatedAt = new Date().toISOString();
   await saveOrder(order);
-  const mail = statusEmail(order, `Statut : ${order.status.replaceAll("_", " ")}.`);
+  const mail = statusEmail(order, `Statut : ${statusLabel(order.status)}.`);
   await sendMail({ to: order.email, ...mail });
   return Response.json({ ok: true, detail: order.status });
 });

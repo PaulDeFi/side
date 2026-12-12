@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import { COMPANY as C, companyLine } from "@/lib/legal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Mentions légales" };
+export const metadata: Metadata = pageMeta({
+  title: "Mentions légales",
+  description: "Éditeur, hébergeur et mentions légales de Notre Conte de Noël.",
+  path: "/mentions-legales",
+});
 
 export default function Page() {
   return (

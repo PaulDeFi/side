@@ -2,12 +2,12 @@ import type { NextConfig } from "next";
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://js.stripe.com https://connect.facebook.net",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://js.stripe.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.facebook.com https://*.facebook.com https://*.fbcdn.net",
+  "img-src 'self' data: blob: https://www.facebook.com https://*.facebook.com https://*.fbcdn.net https://*.supabase.co",
   "font-src 'self'",
-  "media-src 'self' blob: data:",
-  "connect-src 'self' https://challenges.cloudflare.com https://api.stripe.com https://www.facebook.com https://graph.facebook.com https://connect.facebook.net",
+  "media-src 'self' blob: data: https://*.supabase.co",
+  "connect-src 'self' https://challenges.cloudflare.com https://api.stripe.com https://www.facebook.com https://graph.facebook.com https://connect.facebook.net https://*.supabase.co",
   "frame-src https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://www.facebook.com",
   "frame-ancestors 'none'",
   "worker-src 'self' blob:",

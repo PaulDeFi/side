@@ -50,7 +50,7 @@ export function PricingGrid() {
         <Link className="inline-flex min-h-[44px] items-center underline" href="/bon-cadeau">
           Bon cadeau {euros(VOUCHER.priceCents)}
         </Link>
-        , utilisable après le 21 décembre.
+        . Le destinataire crée le film avant le 21 décembre, 23 h 59.
       </p>
     </div>
   );

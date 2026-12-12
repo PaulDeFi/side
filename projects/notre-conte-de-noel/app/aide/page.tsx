@@ -3,8 +3,13 @@ import Link from "next/link";
 import { PHOTO_RETENTION } from "@/lib/brand";
 import { showAllRecipients } from "@/lib/flags";
 import { nbspFr } from "@/lib/nbsp";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Aide" };
+export const metadata: Metadata = pageMeta({
+  title: "Aide",
+  description: "Questions sur la commande, le film, le paiement et la rétractation.",
+  path: "/aide",
+});
 
 const FAQ = [
   {
@@ -20,8 +25,8 @@ const FAQ = [
     a: "Écrivez à la même adresse, nous déplaçons le lien. Sans le numéro de commande, c'est plus long.",
   },
   {
-    q: "Commande après le 21 décembre",
-    a: "Après le 21 décembre, 23 h 59, nous ne prenons plus de commande standard. Écrivez à paul@instatech.fr.",
+    q: "Commandes closes pour Noël",
+    a: "À partir du 22 décembre, 00 h 00, nous ne prenons plus de commande pour Noël. Écrivez à paul@instatech.fr.",
   },
   {
     q: "Les personnages ne me plaisent pas",

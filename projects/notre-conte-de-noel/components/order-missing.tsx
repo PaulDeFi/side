@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function OrderMissing() {
   return (
-    <main className="mx-auto max-w-lg px-4 py-12" data-testid="order-missing">
+    <main className="mx-auto max-w-lg px-4 py-12" lang="fr" data-testid="order-missing">
       <h1 className="font-serif text-4xl">Commande introuvable</h1>
       <p className="mt-4 text-muted-foreground">
         Cette page n'existe plus, ou le lien a expiré. Rouvrez le lien reçu par e-mail, ou recommencez le questionnaire.

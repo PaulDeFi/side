@@ -82,6 +82,12 @@ textarea:focus-visible {
   animation: still-marquee 42s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .still-track {
+    animation: none;
+  }
+}
+
 .legal-prose h2 {
   font-size: 1.5rem;
   font-weight: 800;

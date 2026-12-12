@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { VoucherForm } from "@/components/voucher-form";
 import { VOUCHER, euros } from "@/lib/pricing";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Bon cadeau",
-};
+  description: VOUCHER.pitch,
+  path: "/bon-cadeau",
+});
 
 export default function Page() {
   return (

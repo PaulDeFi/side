@@ -1,5 +1,7 @@
 import { BRAND, ORDER_DEADLINE, SITE_URL } from "./brand.ts";
+import { standardCloseAt } from "./calendar.ts";
 import { sendMail } from "./email.ts";
+import { helloLine } from "./greeting.ts";
 import type { Order } from "./orders.ts";
 
 export const REMINDER_SLOTS = ["r1", "r2", "r3", "deadline"] as const;
@@ -21,7 +23,7 @@ export function reminderCopy(
   slot: ReminderSlot,
   order: Order,
 ): { subject: string; html: string; text: string } {
-  const name = order.draft.buyerFirstName || "";
+  const hello = helloLine(order.draft.buyerFirstName);
   const offer = `${SITE_URL}/offre?id=${order.id}`;
   const unsub = unsubUrl(order);
   const lines: Record<ReminderSlot, { subject: string; body: string }> = {
@@ -39,12 +41,12 @@ export function reminderCopy(
     },
     deadline: {
       subject: `Avant le ${ORDER_DEADLINE.label} — ${BRAND.name}`,
-      body: `La commande standard se clôt le ${ORDER_DEADLINE.label} à ${ORDER_DEADLINE.timeLabel}. Après, il restera l'Express (22 et 23) ou un bon cadeau.`,
+      body: `La commande se clôt le ${ORDER_DEADLINE.label} à ${ORDER_DEADLINE.timeLabel}. Après, nous ne prenons plus de commande pour Noël.`,
     },
   };
   const { subject, body } = lines[slot];
-  const text = `Bonjour ${name},\n\n${body}\n\n${offer}\n\nSe désinscrire : ${unsub}\n${BRAND.name}`;
-  const html = `<p>Bonjour ${escapeHtml(name)},</p><p>${escapeHtml(body)}</p><p><a href="${offer}">Reprendre l'offre</a></p><p><a href="${unsub}">Se désinscrire</a></p>`;
+  const text = `${hello}\n\n${body}\n\n${offer}\n\nSe désinscrire : ${unsub}\n${BRAND.name}`;
+  const html = `<p>${escapeHtml(hello)}</p><p>${escapeHtml(body)}</p><p><a href="${offer}">Reprendre l'offre</a></p><p><a href="${unsub}">Se désinscrire</a></p>`;
   return { subject, html, text };
 }
 
@@ -61,6 +63,7 @@ export function shouldSendReminder(order: Order, slot: ReminderSlot, now = new D
   if (order.unsubscribedAt) return false;
   if (order.status !== "preview" && order.status !== "pending_payment") return false;
   if ((order.remindersSent || []).includes(slot)) return false;
+  if (now.getTime() > standardCloseAt()) return false;
   return now.getTime() >= reminderDueAt(order.createdAt, slot).getTime();
 }
 

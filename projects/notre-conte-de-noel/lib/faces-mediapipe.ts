@@ -137,6 +137,11 @@ async function getDetector(): Promise<MpDetector | null> {
   return detectorPromise;
 }
 
+/** Précharge WASM + modèle avant l'étape photo. */
+export function warmFaceDetector(): void {
+  void getDetector();
+}
+
 export async function mediaPipeFaceBoxes(bitmap: ImageBitmap): Promise<Box[]> {
   const detector = await getDetector();
   if (!detector) {

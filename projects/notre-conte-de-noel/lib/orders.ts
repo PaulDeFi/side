@@ -79,6 +79,10 @@ export type Order = {
   photoPath?: string;
   customerToken: string;
   voucherCode: string;
+  giftPaid?: boolean;
+  redeemedVoucherId?: string;
+  redeemedByOrderId?: string;
+  redeemedAt?: string;
   photosDeleteAfter: string;
   filmDeleteAfter: string;
   createdAt: string;
