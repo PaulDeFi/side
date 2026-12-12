@@ -23,6 +23,7 @@ export function FunnelIllustration({ step }: { step: FunnelStep }) {
         className="mx-auto block object-contain"
         testId="funnel-illustration-img"
         onError={() => setBroken(true)}
+        key={item.src}
       />
     </div>
   );
