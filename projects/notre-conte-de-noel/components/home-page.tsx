@@ -5,7 +5,8 @@ import { PhotoTo3d } from "@/components/photo-to-3d";
 import { PricingGrid } from "@/components/pricing-grid";
 import { HeroSocialProof, TestimonialSection } from "@/components/social-proof";
 import { StillCarousel } from "@/components/still-carousel";
-import { DELIVERY, GUARANTEE, ORDER_DEADLINE, SCENARIO_VALIDATION } from "@/lib/brand";
+import { FILM_PROMISE, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
+import { showUpsells } from "@/lib/flags";
 import { RECIPIENT_LABELS, visibleRecipients } from "@/lib/funnel";
 import type { SocialProof } from "@/lib/social-proof";
 
@@ -22,8 +23,8 @@ const STEPS = [
   },
   {
     n: "3",
-    title: "Vous voyez l'affiche, nous livrons pour le 24",
-    text: `Vous voyez le titre et vos prénoms avant de payer. Vous relisez le scénario sous ${SCENARIO_VALIDATION.label}. Vous commandez avant le ${ORDER_DEADLINE.label} ${ORDER_DEADLINE.timeLabel} : nous livrons ${DELIVERY.noonLabel}.`,
+    title: "Vous voyez l'affiche, vous recevez le film sous 24 h",
+    text: `Vous voyez le titre et vos prénoms avant de payer. ${FILM_PROMISE.banner}. ${ORDER_DEADLINE.longLabel}.`,
   },
 ];
 
@@ -34,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Quand recevez-vous le film ?",
-    a: `Nous envoyons le scénario après votre paiement. Vous avez ${SCENARIO_VALIDATION.label} pour le valider. Vous commandez en standard avant le ${ORDER_DEADLINE.label} ${ORDER_DEADLINE.timeLabel} : nous livrons ${DELIVERY.noonLabel}.`,
+    a: `${FILM_PROMISE.banner}. ${ORDER_DEADLINE.longLabel}, à temps pour Noël.`,
   },
   {
     q: "Et si le film ne vous plaît pas ?",
@@ -159,10 +160,12 @@ export function HomePage({ proof }: { proof: SocialProof }) {
         id="delai"
         data-testid="deadline-banner"
       >
-        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Nous livrons pour le 24</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{FILM_PROMISE.delivery}</h2>
         <p className="mt-3 max-w-2xl text-pretty leading-snug text-primary-foreground/90">
-          {ORDER_DEADLINE.banner} Vous validez le scénario, nous envoyons le film. Nous n'ouvrons l'Express (3 h) que
-          les 22 et 23 décembre, selon la capacité.
+          {ORDER_DEADLINE.banner} {FILM_PROMISE.retouch}.
+          {showUpsells()
+            ? " Nous n'ouvrons l'Express (3 h) que les 22 et 23 décembre, selon la capacité."
+            : ""}
         </p>
       </section>
 

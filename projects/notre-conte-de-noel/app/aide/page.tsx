@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Aide" };
 const FAQ = [
   {
     q: "Combien de temps avant le film ?",
-    a: "Nous envoyons le scénario après votre paiement. Vous avez 24 h pour le valider (1 retouche gratuite). Un humain relit le film. Vous commandez en standard avant le 21 décembre 23 h 59 : nous livrons avant midi le 24.",
+    a: "Vous recevez votre film sous 24 h. Une retouche incluse. Un humain relit le film. Commandez avant le 21 décembre, 23 h 59, à temps pour Noël.",
   },
   {
     q: "Mon film n'est pas arrivé",
@@ -18,11 +18,11 @@ const FAQ = [
   },
   {
     q: "Commande après le 21 décembre",
-    a: "Nous n'ouvrons l'Express (3 h après validation) que les 22 et 23 décembre, selon la capacité. Sinon nous remboursons ou nous envoyons un avoir. Nous garantissons midi le 24 pour les commandes standard closes le 21 à 23 h 59.",
+    a: "Après le 21 décembre, 23 h 59, nous ne prenons plus de commande standard. Écrivez à paul@instatech.fr.",
   },
   {
     q: "Les personnages ne me plaisent pas",
-    a: "1 retouche gratuite du scénario, avant le tournage. Si un trait de personnage cloche, dites-le à ce moment-là : nous le reprenons dans la même retouche.",
+    a: "Une retouche incluse. Si un trait de personnage cloche, dites-le : nous le reprenons dans cette retouche.",
   },
   {
     q: "Livraison",

@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { FACE_CROP_EDGE, FACE_DISPLAY_CSS, laplacianVariance } from "./faces.ts";
+import {
+  DARK_LUMA_MAX,
+  FACE_CROP_EDGE,
+  FACE_DISPLAY_CSS,
+  FACE_MIN_EDGE,
+  faceQualityWarning,
+  isSmallFace,
+  laplacianVariance,
+  meanLuma,
+} from "./faces.ts";
 import {
   DETECT_MAX_EDGE,
   FACE_DETECTOR_OPTIONS,
@@ -36,6 +45,26 @@ test("une image unie a une variance nulle, un damier a du contraste", () => {
     }
   }
   assert.ok(laplacianVariance(checker, 8, 8) > 18);
+});
+
+test("qualité photo : visage trop petit, flou ou sombre, sans bloquer", () => {
+  assert.equal(FACE_MIN_EDGE, 160);
+  assert.equal(isSmallFace({ width: 80, height: 90 }), true);
+  assert.equal(isSmallFace({ width: 200, height: 180 }), false);
+  const dark = new Uint8ClampedArray(4 * 4 * 4);
+  for (let i = 0; i < dark.length; i += 4) {
+    dark[i] = 20;
+    dark[i + 1] = 18;
+    dark[i + 2] = 16;
+    dark[i + 3] = 255;
+  }
+  assert.ok(meanLuma(dark) < DARK_LUMA_MAX);
+  const warning = faceQualityWarning({ small: true, blurry: true, dark: true });
+  assert.match(warning || "", /visages paraissent un peu petits/i);
+  assert.match(warning || "", /floue/);
+  assert.match(warning || "", /sombre/);
+  assert.match(warning || "", /Vous pouvez continuer/);
+  assert.equal(faceQualityWarning({}), undefined);
 });
 
 test("MediaPipe est auto-hébergé, sans CDN", () => {

@@ -12,8 +12,9 @@ import {
   type DurationId,
   type ExtraId,
 } from "@/lib/pricing";
-import { DELIVERY, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
+import { FILM_PROMISE, GUARANTEE, ORDER_DEADLINE } from "@/lib/brand";
 import { COMPANY } from "@/lib/legal";
+import { FilmPromiseBanner } from "@/components/film-promise";
 import { expressOfferCopy, expressShouldPreselect, isExpressOpen, isStandardOpen } from "@/lib/calendar";
 import { CONSENT_STORAGE_KEY, UTM_STORAGE_KEY } from "@/lib/funnel";
 import { marketingAllowed, parseCookieChoice } from "@/lib/consent";
@@ -130,6 +131,7 @@ export function OfferForm({
 
   return (
     <div className="space-y-6">
+      <FilmPromiseBanner testId="film-promise-checkout" />
       <p
         className="rounded-3xl border border-border bg-card px-4 py-3 text-sm font-medium"
         data-testid="offer-guarantee"
@@ -139,7 +141,7 @@ export function OfferForm({
       <fieldset className="space-y-3">
         <legend className="font-serif text-2xl">Durée</legend>
         {FILM_DURATIONS.map((id) => durationCard(id))}
-        {durationCard("pack")}
+        {showUpsells() ? durationCard("pack") : null}
       </fieldset>
 
       {showUpsells() ? (
@@ -195,7 +197,7 @@ export function OfferForm({
         <p className="text-sm text-primary">Nous avons clos les commandes depuis le {ORDER_DEADLINE.label}.</p>
       ) : null}
       <p className="text-sm text-muted-foreground" data-testid="offer-calendar">
-        {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. Nous livrons {DELIVERY.noonLabel} pour une commande standard.
+        {ORDER_DEADLINE.longLabel}. {GUARANTEE.label}. {FILM_PROMISE.banner}.
       </p>
 
       <label className="flex items-start gap-3 text-sm">
@@ -221,7 +223,7 @@ export function OfferForm({
         <span>
           Je reconnais perdre mon droit de rétractation légal une fois que vous avez entièrement fourni le contenu
           numérique, parce que vous confectionnez le film selon mes spécifications. La garantie « satisfait ou
-          refait, sinon remboursé » sous 14 jours après livraison, avec 1 retouche gratuite du scénario, reste.
+          refait, sinon remboursé » sous 14 jours après livraison, avec 1 retouche incluse, reste.
         </span>
       </label>
 

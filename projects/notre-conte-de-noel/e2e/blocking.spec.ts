@@ -80,14 +80,16 @@ test("7. /offrir-a-enfants saute l'étape destinataire", async ({ page }) => {
   await expect(page.getByTestId("step-occasion")).toBeVisible();
 });
 
-test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", async ({ page }) => {
+test("8. Film sous 24 h, clôture le 21 à 23 h 59, pas d'Express affiché", async ({ page }) => {
   expect(isStandardOpen(new Date("2026-12-21T23:00:00+01:00"))).toBe(true);
   expect(isExpressOpen(new Date("2026-12-22T12:00:00+01:00"))).toBe(true);
   expect(isExpressOpen(new Date("2026-12-21T12:00:00+01:00"))).toBe(false);
   await page.goto("/");
   await expect(page.getByText(/21 décembre/).first()).toBeVisible();
+  await expect(page.getByText(/sous 24 h/).first()).toBeVisible();
   await page.goto("/aide");
-  await expect(page.getByText(/22 et 23 décembre/).first()).toBeVisible();
+  await expect(page.getByText(/Vous recevez votre film sous 24 h/).first()).toBeVisible();
+  await expect(page.getByText(/22 et 23 décembre/)).toHaveCount(0);
   await page.goto("/creer");
   await page.getByTestId("cookies-reject").click({ timeout: 8_000 }).catch(() => undefined);
   await page.getByTestId("chip-Mon mari").click();
@@ -106,6 +108,8 @@ test("8. Express seulement les 22 et 23 décembre, clôture le 21 à 23 h 59", a
   await expect(page.getByTestId("extra-express")).toHaveCount(0);
   await expect(page.getByTestId("extra-song")).toHaveCount(0);
   await expect(page.getByTestId("extra-book")).toHaveCount(0);
+  await expect(page.getByTestId("duration-pack")).toHaveCount(0);
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
 });
 
 test("hero : vidéo autoplay muette ou poster", async ({ page }) => {

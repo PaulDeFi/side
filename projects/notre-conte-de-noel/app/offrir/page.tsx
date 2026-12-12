@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
+import { showUpsells } from "@/lib/flags";
 import { euros, DURATIONS, VOUCHER } from "@/lib/pricing";
 
 export const metadata: Metadata = {
@@ -39,10 +40,12 @@ export default function Page() {
           </Link>
         </p>
       </section>
-      <section className="mt-6 rounded-3xl border border-border bg-card p-5">
-        <h2 className="font-serif text-2xl">{DURATIONS.pack.minutesLabel} — {euros(DURATIONS.pack.priceCents)}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{DURATIONS.pack.pitch}</p>
-      </section>
+      {showUpsells() ? (
+        <section className="mt-6 rounded-3xl border border-border bg-card p-5">
+          <h2 className="font-serif text-2xl">{DURATIONS.pack.minutesLabel} — {euros(DURATIONS.pack.priceCents)}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{DURATIONS.pack.pitch}</p>
+        </section>
+      ) : null}
       <div className="mt-8">
         <CtaButton />
       </div>

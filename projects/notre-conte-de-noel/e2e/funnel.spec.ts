@@ -137,6 +137,8 @@ async function runCoreFunnel(page: Page, shotDir: string, tag: string) {
   await page.getByTestId("consent-waive").check();
   await expect(page.getByTestId("extra-song")).toHaveCount(0);
   await expect(page.getByTestId("extra-book")).toHaveCount(0);
+  await expect(page.getByTestId("duration-pack")).toHaveCount(0);
+  await expect(page.getByText("Le conte complet")).toHaveCount(0);
   await page.screenshot({ path: path.join(shotDir, `${tag}-offre.png`), fullPage: true });
   await page.getByTestId("pay-button").click();
   await expect(page.getByTestId("page-merci")).toBeVisible({ timeout: 20_000 });

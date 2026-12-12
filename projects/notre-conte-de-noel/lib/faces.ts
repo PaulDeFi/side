@@ -5,6 +5,36 @@ export type DetectedFace = {
 };
 
 const BLUR_MIN = 18;
+/** Côté du cadre visage dans l'image d'origine. En dessous, ressemblance fragile. */
+export const FACE_MIN_EDGE = 160;
+/** Luminance moyenne 0–255. En dessous, la photo est trop sombre. */
+export const DARK_LUMA_MAX = 52;
+
+export function meanLuma(data: Uint8ClampedArray): number {
+  let sum = 0;
+  const n = data.length / 4;
+  for (let i = 0; i < data.length; i += 4) {
+    sum += (data[i] + data[i + 1] + data[i + 2]) / 3;
+  }
+  return n ? sum / n : 0;
+}
+
+export function isSmallFace(box: { width: number; height: number }): boolean {
+  return Math.min(box.width, box.height) < FACE_MIN_EDGE;
+}
+
+/** Avertissement doux : jamais bloquant. */
+export function faceQualityWarning(opts: { blurry?: boolean; dark?: boolean; small?: boolean }): string | undefined {
+  const bits: string[] = [];
+  if (opts.small) bits.push("les visages paraissent un peu petits");
+  if (opts.blurry) bits.push("elle paraît un peu floue");
+  if (opts.dark) bits.push("elle paraît un peu sombre");
+  if (!bits.length) return undefined;
+  const lead = bits[0].charAt(0).toUpperCase() + bits[0].slice(1);
+  const rest = bits.slice(1);
+  const sentence = rest.length ? `${lead}, et ${rest.join(", ")}` : lead;
+  return `${sentence}. Une photo plus nette, en pleine lumière, visages de face, aidera les personnages à vous ressembler. Vous pouvez continuer, ou en choisir une autre.`;
+}
 
 export function laplacianVariance(data: Uint8ClampedArray, width: number, height: number): number {
   let sum = 0;
@@ -105,22 +135,24 @@ export async function facesFromFile(file: File): Promise<{ faces: DetectedFace[]
   sctx.drawImage(bitmap, 0, 0, sw, sh);
   const pixels = sctx.getImageData(0, 0, sw, sh).data;
   const blurry = laplacianVariance(pixels, sw, sh) < BLUR_MIN;
+  const dark = meanLuma(pixels) < DARK_LUMA_MAX;
   const boxes = await detectBoxes(bitmap);
   const faces: DetectedFace[] = [];
   if (boxes.length === 0) {
+    const tiny = isSmallFace({ width: bitmap.width, height: bitmap.height });
     faces.push({
       id: crypto.randomUUID(),
       src: cropToDataUrl(bitmap, { x: 0, y: 0, width: bitmap.width, height: bitmap.height }),
-      warning: blurry
-        ? "Cette photo paraît floue, et nous n'y voyons pas de visage net."
-        : "Nous n'avons pas détecté de visage. Vous pouvez quand même l'attribuer.",
+      warning:
+        faceQualityWarning({ blurry, dark, small: tiny }) ||
+        "Nous n'avons pas détecté de visage. Vous pouvez quand même l'attribuer, ou changer de photo.",
     });
   } else {
     for (const box of boxes) {
       faces.push({
         id: crypto.randomUUID(),
         src: cropToDataUrl(bitmap, box),
-        warning: blurry ? "Cette photo paraît floue." : undefined,
+        warning: faceQualityWarning({ blurry, dark, small: isSmallFace(box) }),
       });
     }
   }

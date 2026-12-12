@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import {
-  DELIVERY,
   EXPRESS_WINDOW,
+  FILM_PROMISE,
   GUARANTEE,
   ORDER_DEADLINE,
   PHOTO_RETENTION,
-  SCENARIO_VALIDATION,
 } from "@/lib/brand";
+import { showUpsells } from "@/lib/flags";
 import { COMPANY as C, companyLine } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
@@ -22,8 +22,10 @@ export default function Page() {
       <h2>Objet</h2>
       <p>
         Un film d'animation personnalisé (durée 1 min 30, 2 min ou 3 min), livré par lien, à partir des
-        souvenirs et photos que vous nous envoyez. Options : chanson, livre PDF, lettre lue, personne
-        supplémentaire, express.
+        souvenirs et photos que vous nous envoyez.
+        {showUpsells()
+          ? " Options : chanson, livre PDF, lettre lue, personne supplémentaire, express."
+          : ""}
       </p>
       <h2>Prix</h2>
       <p>
@@ -32,11 +34,12 @@ export default function Page() {
       </p>
       <h2>Livraison</h2>
       <p>
-        Commande standard avant le {ORDER_DEADLINE.label} 2026 à {ORDER_DEADLINE.timeLabel} (heure de
-        Paris) et scénario validé sous {SCENARIO_VALIDATION.label} : film livré {DELIVERY.noonLabel}{" "}
-        (midi, heure de Paris). Express ({EXPRESS_WINDOW.hours} h après validation du scénario) :
-        seulement les {EXPRESS_WINDOW.fromLabel} et {EXPRESS_WINDOW.toLabel}, selon la capacité. 100 %
-        numérique. Pas de DVD.
+        {FILM_PROMISE.delivery} (heure de Paris), après commande. {FILM_PROMISE.retouch}. Commande
+        standard avant le {ORDER_DEADLINE.label} 2026 à {ORDER_DEADLINE.timeLabel} (heure de Paris), à
+        temps pour Noël. 100 % numérique. Pas de DVD.
+        {showUpsells()
+          ? ` Express (${EXPRESS_WINDOW.hours} h) : seulement les ${EXPRESS_WINDOW.fromLabel} et ${EXPRESS_WINDOW.toLabel}, selon la capacité.`
+          : ""}
       </p>
       <h2>Droit de rétractation</h2>
       <p>

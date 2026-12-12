@@ -186,6 +186,22 @@ export function PhotoStep({
         </label>
       ) : null}
 
+      {isCoupleLike(draft.recipient) ? (
+        <aside
+          className="mt-6 rounded-[24px] border-2 border-primary bg-muted px-4 py-3"
+          data-testid="photo-quality-hint"
+        >
+          <p className="text-sm font-semibold leading-snug">
+            Pour des personnages qui vous ressemblent vraiment : une photo nette, en pleine lumière, vos deux visages
+            de face et bien visibles.
+          </p>
+          <p className="mt-2 text-xs leading-snug text-muted-foreground">
+            Nette et bien éclairée · visages de face · sans lunettes de soleil ni bonnet si possible · pas trop loin ·
+            pas de filtre.
+          </p>
+        </aside>
+      ) : null}
+
       <input
         ref={input}
         data-testid="input-photo"

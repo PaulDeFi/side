@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PosterFrame } from "@/components/poster-frame";
 import { PurchasePixel } from "@/components/purchase-pixel";
-import { DELIVERY, SCENARIO_VALIDATION } from "@/lib/brand";
+import { FILM_PROMISE } from "@/lib/brand";
 import { getOrder, getOrderBySession, giftCardPath, orderIsPaid } from "@/lib/orders";
 import { dataUrl } from "@/lib/preview";
 import { euros } from "@/lib/pricing";
@@ -56,9 +56,7 @@ export default async function Page({
             </p>
           ) : (
             <p className="mt-4">
-              Prochaine étape : le scénario à relire sous {SCENARIO_VALIDATION.label} (1 retouche gratuite). Le
-              film ne tourne qu'après votre feu vert, puis une relecture humaine. Livraison garantie{" "}
-              {DELIVERY.noonLabel} pour une commande standard.
+              {FILM_PROMISE.banner}. Un humain relit le film avant envoi.
             </p>
           )}
           {order.productKind !== "voucher" ? (

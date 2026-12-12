@@ -53,6 +53,7 @@ import { PhotoStep } from "@/components/photo-step";
 import { PhotoWhoStep } from "@/components/photo-who-step";
 import { fileFromDataUrl } from "@/lib/photo-prepare";
 import { BRAND } from "@/lib/brand";
+import { FilmPromiseBanner } from "@/components/film-promise";
 import { nbspFr } from "@/lib/nbsp";
 
 function loadDraft(): Draft {
@@ -398,6 +399,9 @@ export function FunnelWizard({
         {step === "chanson" || step === "livre" ? <FunnelIllustration step={step} /> : null}
         {step === "destinataire" && (
           <fieldset>
+            <div className="mb-4">
+              <FilmPromiseBanner testId="film-promise-funnel" />
+            </div>
             <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce conte ?')}</h1>
             <IllustratedChips
               tone={tone}
