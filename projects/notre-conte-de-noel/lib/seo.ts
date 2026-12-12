@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { BRAND } from "./brand.ts";
+import { BRAND, SITE_URL } from "./brand.ts";
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "https://www.instatech.fr";
+const siteUrl = () => SITE_URL;
 export const DEFAULT_OG = "/funnel/home/hero.webp";
 export const DEFAULT_DESCRIPTION =
   "Vous envoyez vos photos, nous créons votre film d'animation de Noël en 3D. Vous recevez votre film sous 24 h. Une retouche incluse.";

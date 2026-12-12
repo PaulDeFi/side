@@ -1,6 +1,6 @@
 # Notre Conte de Noël
 
-Contes de Noël animés, personnalisés. Site : **instatech.fr** (en remplacement de l'offre GEO).
+Contes de Noël animés, personnalisés. Site : **contedenoel.fr**.
 
 ## Hypothèse
 
@@ -26,30 +26,31 @@ npm run dev
 
 Sans `STRIPE_SECRET_KEY`, le checkout **simule** un paiement **seulement hors production** (`NODE_ENV !== "production"`) et envoie vers `/merci`. En production sans clé : **503**. Sans `RESEND_API_KEY`, l'envoi passe par SMTP (`INSTATECH_SMTP_PASSWORD` / `SMTP_PASS`, défauts OVH). Sans les deux, dry-run dans les logs. Sans Supabase, les commandes sont dans `.data/orders.json`. Le hero de la home est une image fixe (`public/stills/hero-living-room.jpg`) tant qu'un nouveau film de démo n'est pas validé.
 
-## Ce que Paul doit faire ce soir pour aller en ligne sur instatech.fr
+## Ce que Paul doit faire ce soir pour aller en ligne sur contedenoel.fr
 
 Ne pas merger à l'aveugle : relire les pages légales (médiateur encore à `[À COMPLÉTER]` dans `lib/legal.ts`), puis :
 
 1. **Vercel Pro** (Hobby = usage non commercial). Projet actuel : `paullaulans-projects/side`.
 2. **Root Directory** → `projects/notre-conte-de-noel` (à la place de `projects/geo-instatech`). Ne pas changer ça depuis l'agent.
-3. **Domaine** `www.instatech.fr` : laisser tel quel. Plus tard : `notrecontedenoel.fr` (RDAP : libre au 11/12, à acheter soi-même).
+3. **Domaine** `www.contedenoel.fr` (OVH). Ancien : `www.instatech.fr`.
 4. **Variables d'environnement** (Production + Preview), d'après `.env.example` :
 
 | Variable | Où la prendre | Obligatoire ce soir |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://www.instatech.fr` | oui |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.contedenoel.fr` | oui |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | `paul@contedenoel.fr` (footer, pages, mails) | oui |
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys, **live** pour encaisser, **test** pour une répétition | oui |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | idem | oui |
-| `STRIPE_WEBHOOK_SECRET` | Endpoint `https://www.instatech.fr/api/stripe-webhook`, event `checkout.session.completed` | oui |
+| `STRIPE_WEBHOOK_SECRET` | Endpoint `https://www.contedenoel.fr/api/stripe-webhook`, event `checkout.session.completed` | oui |
 | `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` | Projet Supabase **région UE**, coller `sql/schema.sql` | oui |
-| `RESEND_API_KEY` | Resend, domaine `instatech.fr`, from `paul@instatech.fr` | non si SMTP OVH est là |
-| `INSTATECH_SMTP_PASSWORD` (ou `SMTP_PASS`) | mot de passe de `paul@instatech.fr` ; host/user par défaut OVH | oui, l'un des deux transporteurs |
-| `EMAIL_FROM` / `EMAIL_REPLY_TO` | `paul@instatech.fr` | oui |
+| `RESEND_API_KEY` | Resend, domaine `contedenoel.fr`, from `paul@contedenoel.fr` | non si SMTP OVH est là |
+| `INSTATECH_SMTP_PASSWORD` (ou `SMTP_PASS`) | mot de passe de `paul@contedenoel.fr` ; host/user par défaut OVH Zimbra | oui, l'un des deux transporteurs |
+| `EMAIL_FROM` / `EMAIL_REPLY_TO` | `paul@contedenoel.fr` | oui |
 | `ADMIN_PASSWORD` + `ADMIN_SESSION_SECRET` | mot de passe long, secret aléatoire | oui |
 | `NEXT_PUBLIC_META_PIXEL_ID` + `META_CAPI_TOKEN` | Events Manager, CAPI | oui pour les pubs |
 | `FAL_KEY`, `ELEVENLABS_API_KEY`, `ANTHROPIC_API_KEY` | pipeline film | non pour ouvrir le tunnel ; oui avant de livrer un vrai film |
 
-5. GitHub → Settings → Variables : `SITE_URL=https://www.instatech.fr` pour activer le smoke horaire (désactivé tant que la variable est vide).
+5. GitHub → Settings → Variables : `SITE_URL=https://www.contedenoel.fr` pour activer le smoke horaire (désactivé tant que la variable est vide).
 6. Stripe : KYC, TVA/micro-entreprise, moyen de paiement FR, **mode live** seulement après un paiement test 0,50 € remboursé.
 7. Meta : Pixel + CAPI, événement Purchase, domaine vérifié, créas dans `ads/`.
 8. Relire CGV / mentions / confidentialité (médiateur encore à compléter dans `lib/legal.ts`).

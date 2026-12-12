@@ -123,7 +123,7 @@ test("P2 : cibles 44 px footer couple/enfant, e-mail d'aide, case bon cadeau", a
   expect((await cookies.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
 
   await page.goto("/aide");
-  const mail = page.getByRole("main").getByRole("link", { name: "paul@instatech.fr" });
+  const mail = page.getByRole("main").getByRole("link", { name: "paul@contedenoel.fr" });
   await mail.scrollIntoViewIfNeeded();
   expect((await mail.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
 

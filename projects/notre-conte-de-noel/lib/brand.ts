@@ -1,11 +1,29 @@
+export const DEFAULT_CONTACT_EMAIL = "paul@contedenoel.fr";
+export const DEFAULT_SITE_DOMAIN = "contedenoel.fr";
+export const DEFAULT_SITE_URL = "https://www.contedenoel.fr";
+
+/**
+ * Adresse affichée (footer, mails, pages légales).
+ * Client : NEXT_PUBLIC_CONTACT_EMAIL. Serveur : EMAIL_REPLY_TO aussi.
+ */
+export function contactEmail(env: NodeJS.ProcessEnv = process.env): string {
+  const publicAddr = env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+  if (publicAddr) return publicAddr;
+  const replyTo = env.EMAIL_REPLY_TO?.trim();
+  if (replyTo) return replyTo;
+  return DEFAULT_CONTACT_EMAIL;
+}
+
 export const BRAND = {
   name: "Notre Conte de Noël",
-  domain: "instatech.fr",
-  email: "paul@instatech.fr",
+  domain: DEFAULT_SITE_DOMAIN,
+  get email() {
+    return contactEmail();
+  },
   tagline: "Votre propre conte de Noël. Vous en êtes les héros.",
   promise: "Prêt pour le réveillon.",
   owner: "Paul Laulan",
-} as const;
+};
 
 /** Promesse affichée dès le funnel et au checkout. */
 export const FILM_PROMISE = {
@@ -58,4 +76,4 @@ export const PHOTO_RETENTION = {
 } as const;
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || DEFAULT_SITE_URL;

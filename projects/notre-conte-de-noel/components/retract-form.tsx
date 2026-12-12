@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
+import { BRAND } from "@/lib/brand";
 
 export function RetractForm() {
   const [sent, setSent] = useState<string | null>(null);
@@ -36,7 +37,7 @@ export function RetractForm() {
   if (sent) {
     return (
       <p className="mt-6 rounded-2xl border border-border bg-card p-4" data-testid="contact-sent">
-        Demande reçue le {sent}. Un accusé part à votre adresse. Nous répondons depuis paul@instatech.fr.
+        Demande reçue le {sent}. Un accusé part à votre adresse. Nous répondons depuis {BRAND.email}.
       </p>
     );
   }
