@@ -9,7 +9,7 @@ export const POST = withJson(async (request: Request) => {
   if (!(file instanceof File)) {
     return Response.json({ error: "Aucune photo reçue." }, { status: 400 });
   }
-  const problem = assertImageFile(file.type || "application/octet-stream", file.size);
+  const problem = assertImageFile(file.type || "application/octet-stream", file.size, file.name);
   if (problem) return Response.json({ error: problem }, { status: 400 });
   try {
     const buffer = Buffer.from(await file.arrayBuffer());

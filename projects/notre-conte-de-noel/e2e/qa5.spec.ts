@@ -51,8 +51,11 @@ test("funnel : chrome compact, dénominateur fixe, photo, upsells, e-mail", asyn
   expect(font).toBeGreaterThanOrEqual(14);
   await expect(page.getByTestId("photo-example")).toBeVisible();
 
+  await expect(page.getByTestId("photo-example").locator("img").first()).toHaveAttribute("src", /example-lea-photo/);
+  await expect(page.getByTestId("photo-tips")).toBeVisible();
+  await expect(page.getByTestId("photo-slots")).toBeVisible();
   await page.getByTestId("skip-photo").click();
-  await expect(page.getByTestId("step-prenom-destinataire")).toBeVisible();
+  await expect(page.getByTestId("step-apparence-1").or(page.getByTestId("step-autres"))).toBeVisible();
   const afterPhoto = await page.getByTestId("step-progress").innerText();
   const totalAfter = Number(afterPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   expect(totalAfter).toBe(totalPhoto);

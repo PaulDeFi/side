@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { chipId, chipImageSrc } from "./chip-id.ts";
 import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
 import {
+  applyCharacterPhoto,
   EMPTY_DRAFT,
   EXTRA_TRAIT_CHIPS,
   FUNNEL_STEPS,
@@ -40,16 +41,30 @@ test("12 destinataires affichés", () => {
 });
 
 test("l'apparence est sautée si une photo est fournie", () => {
-  const draft = { ...EMPTY_DRAFT, hasPhoto: true };
-  assert.equal(nextStep("photo", draft), "prenom-destinataire");
+  const draft = { ...EMPTY_DRAFT, hasPhoto: true, recipient: "mari" as const };
   assert.equal(nextStep("prenom-destinataire", draft), "prenom-acheteur");
+  assert.equal(nextStep("prenom-acheteur", draft), "photo");
+  assert.equal(nextStep("photo", draft), "autres");
   assert.ok(!visibleSteps(draft).includes("apparence-1"));
 });
 
 test("on revient en arrière sans retomber sur l'apparence sautée", () => {
-  const draft = { ...EMPTY_DRAFT, hasPhoto: true };
-  assert.equal(prevStep("prenom-acheteur", draft), "prenom-destinataire");
-  assert.equal(prevStep("prenom-destinataire", draft), "photo");
+  const draft = { ...EMPTY_DRAFT, hasPhoto: true, recipient: "mari" as const };
+  assert.equal(prevStep("photo", draft), "prenom-acheteur");
+  assert.equal(prevStep("autres", draft), "photo");
+});
+
+test("une photo par personnage se range dans photos et photoPath", () => {
+  const first = applyCharacterPhoto(EMPTY_DRAFT, "recipient", "a.jpg");
+  assert.equal(first.photos.recipient, "a.jpg");
+  assert.equal(first.photoPath, "a.jpg");
+  assert.equal(first.hasPhoto, true);
+  const both = applyCharacterPhoto(first, "buyer", "b.jpg");
+  assert.equal(both.photos.buyer, "b.jpg");
+  assert.equal(both.photoPath, "a.jpg");
+  const cleared = applyCharacterPhoto(both, "recipient", "");
+  assert.equal(cleared.photos.recipient, undefined);
+  assert.equal(cleared.photoPath, "b.jpg");
 });
 
 test("photo d'enfant : tuteur obligatoire", () => {
@@ -67,7 +82,8 @@ test("photo d'enfant : tuteur obligatoire", () => {
 
 test("enfant : pas de prénom ni d'apparence de l'acheteur", () => {
   const draft = { ...EMPTY_DRAFT, recipient: "enfants" as const, hasPhoto: true };
-  assert.equal(nextStep("prenom-destinataire", draft), "autres");
+  assert.equal(nextStep("prenom-destinataire", draft), "photo");
+  assert.equal(nextStep("photo", draft), "autres");
   assert.ok(!visibleSteps(draft).includes("prenom-acheteur"));
   assert.ok(!visibleSteps(draft).includes("apparence-2"));
 });
@@ -125,14 +141,12 @@ test("figures sautée : on passe à livre, pas au début", () => {
 test("compteur d'étapes : dénominateur fixe, même après une photo", () => {
   const couple = { ...EMPTY_DRAFT, recipient: "mari" as const };
   const photo = stepIndex("photo", couple);
-  const afterPhoto = stepIndex("prenom-destinataire", { ...couple, hasPhoto: true });
-  assert.equal(afterPhoto.current, photo.current + 1);
+  const afterPhoto = stepIndex("autres", { ...couple, hasPhoto: true });
   assert.equal(afterPhoto.total, photo.total);
-  const skippedLooks = stepIndex("prenom-acheteur", { ...couple, hasPhoto: true });
-  assert.equal(skippedLooks.total, photo.total);
-  assert.ok(skippedLooks.current > afterPhoto.current);
-  const autres = stepIndex("autres", { ...couple, hasPhoto: true });
-  assert.equal(autres.current, skippedLooks.current + 1);
+  assert.ok(afterPhoto.current > photo.current);
+  const names = stepIndex("prenom-acheteur", couple);
+  assert.equal(names.total, photo.total);
+  assert.ok(photo.current > names.current);
 });
 
 test("e-mail : opt-in d'aperçu non pré-coché", () => {

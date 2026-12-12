@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CONSENT_COPY } from "@/lib/consent";
 import {
   DRAFT_STORAGE_KEY,
   EMPTY_DRAFT,
@@ -45,6 +44,7 @@ import { CLIENT_ERROR, readResponseJson } from "@/lib/api-client";
 import { readStoredAttribution } from "@/lib/utm";
 import { FunnelIllustration } from "@/components/funnel-illustration";
 import { IllustratedChips } from "@/components/illustrated-chips";
+import { PhotoStep } from "@/components/photo-step";
 import { nbspFr } from "@/lib/nbsp";
 
 function loadDraft(): Draft {
@@ -59,6 +59,7 @@ function loadDraft(): Draft {
       appearance: { ...EMPTY_DRAFT.appearance, ...parsed.appearance },
       appearanceBuyer: { ...EMPTY_DRAFT.appearanceBuyer, ...parsed.appearanceBuyer },
       portraits: { ...parsed.portraits },
+      photos: { ...parsed.photos },
       extraKids: Number(parsed.extraKids) || 0,
       reminderOptIn: Boolean(parsed.reminderOptIn),
     };
@@ -105,10 +106,8 @@ export function FunnelWizard({
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [photoName, setPhotoName] = useState("");
   const [busy, setBusy] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
-  const photoInput = useRef<HTMLInputElement>(null);
   const turnstileBox = useRef<HTMLDivElement>(null);
   const previewLock = useRef(false);
 
@@ -244,38 +243,6 @@ export function FunnelWizard({
     } catch (e) {
       previewLock.current = false;
       setError(e instanceof Error ? e.message : CLIENT_ERROR);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onPhoto(file: File | undefined) {
-    if (!file) {
-      patch({ hasPhoto: false, photoConsent: false, photoPath: "" });
-      setPhotoName("");
-      return;
-    }
-    if (file.size > 5_000_000) {
-      setError("Photo trop lourde (5 Mo maximum).");
-      setPhotoName("");
-      patch({ hasPhoto: false, photoPath: "" });
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      const body = new FormData();
-      body.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body });
-      const json = await readResponseJson<{ path?: string; error?: string }>(res);
-      if (!res.ok || !json.path) throw new Error(json.error || "Envoi de la photo impossible. Réessayez.");
-      setPhotoName(file.name);
-      patch({ hasPhoto: true, photoPath: json.path });
-    } catch (e) {
-      setPhotoName("");
-      patch({ hasPhoto: false, photoPath: "" });
-      setError(e instanceof Error ? e.message : "Envoi de la photo impossible. Réessayez.");
-      if (photoInput.current) photoInput.current.value = "";
     } finally {
       setBusy(false);
     }
@@ -536,80 +503,19 @@ export function FunnelWizard({
         )}
 
         {step === "photo" && (
-          <fieldset>
-            <h1 className={titleClass}>Une photo, si vous voulez</h1>
-            <p className="mt-3 text-base leading-snug text-foreground" data-testid="photo-privacy">
-              {CONSENT_COPY.photo}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-3" data-testid="photo-example">
-              <div className="flex aspect-[3/4] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card p-3 text-center">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Votre photo</p>
-                <p className="mt-2 text-sm text-muted-foreground">Un visage net suffit.</p>
-              </div>
-              <div className="flex aspect-[3/4] flex-col items-center justify-center rounded-2xl border border-border bg-muted p-3 text-center">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Personnage 3D</p>
-                <p className="mt-2 text-sm text-muted-foreground">Rendu Pixar, plus tard.</p>
-              </div>
-            </div>
-            <input
-              ref={photoInput}
-              data-testid="input-photo"
-              className="sr-only"
-              type="file"
-              accept="image/*"
-              onChange={(e) => void onPhoto(e.target.files?.[0])}
-            />
-            <button
-              type="button"
-              data-testid="choose-photo"
-              className="mt-6 min-h-11 w-full rounded-full border border-border bg-card px-4 text-base font-medium"
-              onClick={() => photoInput.current?.click()}
-              disabled={busy}
-            >
-              {busy ? "Envoi…" : "Choisir une photo"}
-            </button>
-            {photoName ? (
-              <p className="mt-2 text-sm" data-testid="photo-stored">
-                Fichier : {photoName}
-              </p>
-            ) : null}
-            {draft.hasPhoto ? (
-              <label className="mt-4 flex items-start gap-3 text-sm">
-                <input
-                  data-testid="consent-photo"
-                  className="mt-1 h-11 w-11 shrink-0"
-                  type="checkbox"
-                  checked={draft.photoConsent}
-                  onChange={(e) => patch({ photoConsent: e.target.checked })}
-                />
-                <span>{CONSENT_COPY.rights}</span>
-              </label>
-            ) : null}
-            {isChildRecipient(draft.recipient) ? (
-              <label className="mt-4 flex items-start gap-3 text-sm">
-                <input
-                  data-testid="consent-child"
-                  className="mt-1 h-11 w-11 shrink-0"
-                  type="checkbox"
-                  checked={draft.childGuardianConsent}
-                  onChange={(e) => patch({ childGuardianConsent: e.target.checked })}
-                />
-                <span>{CONSENT_COPY.child}</span>
-              </label>
-            ) : null}
-            <button
-              type="button"
-              data-testid="skip-photo"
-              className="mt-4 min-h-12 text-sm underline"
-              onClick={() => {
-                const nextDraft = { ...draft, hasPhoto: false, photoConsent: false, photoPath: "" };
-                setDraft(nextDraft);
-                goNext(nextDraft);
-              }}
-            >
-              Continuer sans photo
-            </button>
-          </fieldset>
+          <PhotoStep
+            draft={draft}
+            busy={busy}
+            error={error}
+            onPatch={patch}
+            onBusy={setBusy}
+            onError={setError}
+            onSkip={() => {
+              const nextDraft = { ...draft, hasPhoto: false, photoConsent: false, photoPath: "", photos: {} };
+              setDraft(nextDraft);
+              goNext(nextDraft);
+            }}
+          />
         )}
 
         {step === "prenom-destinataire" && (

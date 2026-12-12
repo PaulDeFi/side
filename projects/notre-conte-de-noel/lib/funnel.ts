@@ -188,10 +188,10 @@ export const FUNNEL_STEPS = [
   "present",
   "present-detail",
   "sentiment",
-  "photo",
   "prenom-destinataire",
-  "apparence-1",
   "prenom-acheteur",
+  "photo",
+  "apparence-1",
   "apparence-2",
   "autres",
   "ambiance",
@@ -247,6 +247,7 @@ export type Draft = {
   skipAppearance: boolean;
   hasPhoto: boolean;
   photoPath: string;
+  photos: Partial<Record<PortraitRole, string>>;
   photoConsent: boolean;
   childGuardianConsent: boolean;
   extras: {
@@ -301,6 +302,7 @@ export const EMPTY_DRAFT: Draft = {
   skipAppearance: false,
   hasPhoto: false,
   photoPath: "",
+  photos: {},
   photoConsent: false,
   childGuardianConsent: false,
   extras: {
@@ -411,9 +413,9 @@ export const SHORT_STEPS: FunnelStep[] = [
   "email",
   "occasion",
   "histoire",
-  "photo",
   "prenom-destinataire",
   "prenom-acheteur",
+  "photo",
   "essentiel",
 ];
 
@@ -569,6 +571,18 @@ export function titleFromDraft(draft: Draft): string {
   }
   if (a) return a;
   return "Votre conte";
+}
+
+export function applyCharacterPhoto(
+  draft: Pick<Draft, "photos" | "photoPath" | "hasPhoto">,
+  role: PortraitRole,
+  path: string,
+): Pick<Draft, "photos" | "photoPath" | "hasPhoto"> {
+  const photos = { ...draft.photos };
+  if (path) photos[role] = path;
+  else delete photos[role];
+  const photoPath = photos.recipient || photos.buyer || photos.pet || "";
+  return { photos, photoPath, hasPhoto: Object.values(photos).some(Boolean) };
 }
 
 export function funnelCharacters(draft: Draft): { role: PortraitRole; name: string }[] {
