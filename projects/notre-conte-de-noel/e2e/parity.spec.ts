@@ -65,6 +65,7 @@ test("photo : échec visible et étape bloquée", async ({ page }) => {
     mimeType: "image/png",
     buffer: PNG,
   });
+  await expect(page.getByTestId("photo-error")).toHaveCount(1);
   await expect(page.getByTestId("photo-error")).toBeVisible();
   await expect(page.getByTestId("photo-stored")).toHaveCount(0);
   await expect(page.getByTestId("step-photo")).toBeVisible();

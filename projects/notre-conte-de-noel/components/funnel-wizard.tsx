@@ -45,6 +45,7 @@ import { readStoredAttribution } from "@/lib/utm";
 import { FunnelIllustration } from "@/components/funnel-illustration";
 import { IllustratedChips } from "@/components/illustrated-chips";
 import { PhotoStep } from "@/components/photo-step";
+import { BRAND } from "@/lib/brand";
 import { nbspFr } from "@/lib/nbsp";
 
 function loadDraft(): Draft {
@@ -257,6 +258,11 @@ export function FunnelWizard({
 
   const compactBar = (
     <div className="sticky top-0 z-20 -mx-4 mb-2 border-b border-border bg-background/95 px-4 py-2 backdrop-blur" data-testid="funnel-chrome">
+      {step === "portraits" ? (
+        <p className="mb-1 hidden font-serif text-sm sm:block" data-testid="funnel-logo">
+          {BRAND.name}
+        </p>
+      ) : null}
       <div className="flex items-center gap-3">
         {step !== FUNNEL_STEPS[0] ? (
           <button
@@ -286,9 +292,11 @@ export function FunnelWizard({
     </div>
   );
 
+  const shellClass = `mx-auto flex min-h-dvh flex-col px-4 pb-8 ${step === "portraits" ? "max-w-3xl" : "max-w-lg"}`;
+
   if (!hydrated) {
     return (
-      <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-8" data-testid={`step-${step}`}>
+      <div className={shellClass} data-testid={`step-${step}`}>
         {compactBar}
         <p className="text-sm text-muted-foreground">Chargement…</p>
       </div>
@@ -296,11 +304,11 @@ export function FunnelWizard({
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-8" data-testid={`step-${step}`}>
+    <div className={shellClass} data-testid={`step-${step}`}>
       {compactBar}
 
       <div className="mt-4 flex-1">
-        <FunnelIllustration step={step} />
+        {step !== "portraits" ? <FunnelIllustration step={step} /> : null}
         {step === "destinataire" && (
           <fieldset>
             <h1 className={titleClass}>{nbspFr('À qui offrez-vous ce conte ?')}</h1>
@@ -833,7 +841,7 @@ export function FunnelWizard({
         </p>
       ) : null}
 
-      <div className="mt-6 flex gap-3">
+      <div className={`mt-6 flex gap-3 ${step === "portraits" ? "sticky bottom-0 z-10 -mx-4 bg-background px-4 py-3" : ""}`}>
         {(autreOpen ||
           ![
             "destinataire",
@@ -861,7 +869,13 @@ export function FunnelWizard({
             onClick={() => goNext()}
             disabled={busy}
           >
-            {busy ? (step === "photo" ? "Envoi de la photo…" : "Dessin de l'affiche…") : step === "email" ? "Voir l'affiche" : "Continuer"}
+            {busy
+              ? step === "photo"
+                ? "Envoi de la photo…"
+                : "Dessin de l'affiche… environ 20 secondes"
+              : step === "email"
+                ? "Voir l'affiche"
+                : "Continuer"}
           </button>
         ) : null}
       </div>
@@ -963,13 +977,13 @@ function PortraitsStep({
         {done} / {characters.length} personnages
       </p>
       <p className="text-sm text-muted-foreground">Ce n'est pas un portrait photo. Style 3D Pixar. Retoucher relance le dessin.</p>
-      <div className="grid gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {characters.map((c) => {
           const src = draft.portraits[c.role];
           const active = busyRole === c.role;
           return (
             <article key={c.role} className="overflow-hidden rounded-3xl border border-border bg-card" data-testid={`portrait-${c.role}`}>
-              <div className="relative aspect-[3/4] w-full bg-muted" data-testid={`portrait-frame-${c.role}`}>
+              <div className="relative mx-auto aspect-[3/4] max-h-[42vh] w-full bg-muted" data-testid={`portrait-frame-${c.role}`}>
                 {src ? (
                   <img src={src} alt="" className="h-full w-full object-cover" />
                 ) : (

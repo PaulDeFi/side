@@ -21,7 +21,6 @@ function previewSrc(path: string | undefined): string | null {
 export function PhotoStep({
   draft,
   busy,
-  error,
   onPatch,
   onBusy,
   onError,
@@ -199,7 +198,7 @@ export function PhotoStep({
         <label className="mt-4 flex items-start gap-3 text-sm">
           <input
             data-testid="consent-photo"
-            className="mt-1 h-5 w-5"
+            className="mt-1 h-11 w-11 shrink-0"
             type="checkbox"
             checked={draft.photoConsent}
             onChange={(e) => onPatch({ photoConsent: e.target.checked })}
@@ -211,19 +210,13 @@ export function PhotoStep({
         <label className="mt-4 flex items-start gap-3 text-sm">
           <input
             data-testid="consent-child"
-            className="mt-1 h-5 w-5"
+            className="mt-1 h-11 w-11 shrink-0"
             type="checkbox"
             checked={draft.childGuardianConsent}
             onChange={(e) => onPatch({ childGuardianConsent: e.target.checked })}
           />
           <span>{CONSENT_COPY.child}</span>
         </label>
-      ) : null}
-
-      {error ? (
-        <p className="mt-4 text-sm text-primary" data-testid="photo-error">
-          {error}
-        </p>
       ) : null}
 
       <button type="button" data-testid="skip-photo" className="mt-4 min-h-12 text-sm underline" onClick={onSkip}>
