@@ -2,15 +2,24 @@ import { BRAND } from "../brand.ts";
 import type { Order, Scenario } from "../orders.ts";
 import { assertTransition, canDeliver } from "../orders.ts";
 import { DURATIONS } from "../pricing.ts";
+import { existsSync } from "node:fs";
+import { assembleFilm } from "./assemble.ts";
+import { generateReferenceImages, shotsDir } from "./images.ts";
+import { generateMusic } from "./music.ts";
+import { PROVIDERS } from "./providers.ts";
+import {
+  evaluateQuality,
+  probeQuality,
+  readQualityReportSync,
+  writeQualityReport,
+  type QualityReport,
+} from "./quality.ts";
 import { buildFallbackScenario } from "./scenario.ts";
-import { generateReferenceImages } from "./images.ts";
 import { generateClips } from "./video.ts";
 import { generateVoiceover } from "./voice.ts";
-import { generateMusic } from "./music.ts";
-import { assembleFilm } from "./assemble.ts";
-import { PROVIDERS } from "./providers.ts";
 
 export { PROVIDERS };
+export type { QualityReport };
 
 export type PipelineEvent = {
   at: string;
@@ -25,6 +34,7 @@ export type PipelineResult = {
   events: PipelineEvent[];
   scenario?: Scenario;
   filmPath?: string;
+  quality?: QualityReport;
   totalCostUsd: number;
   blockedReason?: string;
 };
@@ -49,7 +59,9 @@ export async function runPaidToScenario(order: Order): Promise<PipelineResult> {
 }
 
 export async function runApprovedToQa(order: Order): Promise<PipelineResult> {
-  assertTransition(order.status, "rendering");
+  if (order.status !== "rendering") {
+    assertTransition(order.status, "rendering");
+  }
   const events: PipelineEvent[] = [];
   if (!order.scenario) {
     return {
@@ -60,6 +72,7 @@ export async function runApprovedToQa(order: Order): Promise<PipelineResult> {
     };
   }
   const seconds = DURATIONS[order.duration].seconds;
+  const shotsExpected = order.scenario.chapters.length;
   const clips = await generateClips(order, seconds);
   events.push(event("video", clips.ok, clips.detail, clips.costUsd));
   const voice = await generateVoiceover(order);
@@ -73,18 +86,85 @@ export async function runApprovedToQa(order: Order): Promise<PipelineResult> {
     voicePath: voice.file,
     musicPath: music.file,
     brand: BRAND.name,
+    durationSec: seconds,
   });
   events.push(event("assemble", assembled.ok, assembled.detail, 0));
+
+  const shotsPresent = clips.files.length || countShotFiles(order.id, shotsExpected);
+  let quality: QualityReport;
+  if (assembled.file) {
+    try {
+      quality = await probeQuality({
+        file: assembled.file,
+        expectedDurationSec: seconds,
+        shotsPresent,
+        shotsExpected,
+      });
+    } catch (error) {
+      quality = evaluateQuality({
+        durationSec: 0,
+        expectedDurationSec: seconds,
+        integratedLufs: null,
+        silentGapsSec: [],
+        shotsPresent,
+        shotsExpected,
+      });
+      events.push(
+        event("quality", false, error instanceof Error ? error.message : "contrôle qualité impossible", 0),
+      );
+    }
+  } else {
+    quality = evaluateQuality({
+      durationSec: 0,
+      expectedDurationSec: seconds,
+      integratedLufs: null,
+      silentGapsSec: [],
+      shotsPresent,
+      shotsExpected,
+    });
+  }
+  await writeQualityReport(order.id, quality);
+  events.push(
+    event(
+      "quality",
+      quality.ok,
+      quality.checks.map((check) => `${check.id}: ${check.ok ? "ok" : check.detail}`).join(" · "),
+      0,
+    ),
+  );
+
   return {
     orderId: order.id,
     events,
     filmPath: assembled.file,
+    quality,
     totalCostUsd: events.reduce((s, e) => s + (e.costUsd ?? 0), 0),
+    blockedReason: quality.ok ? undefined : "Contrôles qualité : " + quality.checks.filter((c) => !c.ok).map((c) => c.detail).join(" ; "),
   };
 }
 
-export function deliverOrThrow(order: Order): void {
+function countShotFiles(orderId: string, expected: number): number {
+  const dir = shotsDir(orderId);
+  let n = 0;
+  for (let i = 1; i <= expected; i++) {
+    if (existsSync(`${dir}/shot-${i}.jpg`)) n += 1;
+  }
+  return n;
+}
+
+export function deliverOrThrow(order: Order, quality?: QualityReport | null): void {
   if (!canDeliver(order)) {
     throw new Error("Livraison refusée : un humain doit valider le film (étape QA).");
+  }
+  const report = quality === undefined ? readQualityReportSync(order.id) : quality;
+  if (report && !report.ok) {
+    throw new Error(
+      "Livraison refusée : contrôles qualité (" +
+        report.checks
+          .filter((check) => !check.ok)
+          .map((check) => check.detail)
+          .join(" ; ") +
+        ").",
+    );
   }
 }

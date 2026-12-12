@@ -83,14 +83,16 @@ export async function callFal(params: {
   photos?: Buffer[];
   model?: string;
   fetchImpl?: PaidFetch;
+  aspectRatio?: string;
+  imageSize?: { width: number; height: number };
 }): Promise<Buffer> {
   const fetchImpl = assertNotMock(params.fetchImpl);
   const model = params.model || process.env.IMAGE_MODEL || FAL_IMAGE_MODEL_DEFAULT;
   const refs = params.photos?.length ? params.photos : params.photo ? [params.photo] : [];
   const body: Record<string, unknown> = {
     prompt: params.prompt,
-    aspect_ratio: "3:4",
-    image_size: { width: 768, height: 1024 },
+    aspect_ratio: params.aspectRatio || "3:4",
+    image_size: params.imageSize || { width: 768, height: 1024 },
   };
   if (refs.length) {
     body.image_urls = refs.map((photo) => `data:image/jpeg;base64,${photo.toString("base64")}`);
