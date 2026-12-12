@@ -61,6 +61,7 @@ function loadDraft(): Draft {
     const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) return { ...EMPTY_DRAFT, extras: { ...EMPTY_DRAFT.extras }, portraits: {} };
     const parsed = JSON.parse(raw) as Partial<Draft>;
+    const photoFaces = Array.isArray(parsed.photoFaces) ? parsed.photoFaces : [];
     return {
       ...EMPTY_DRAFT,
       ...parsed,
@@ -69,8 +70,9 @@ function loadDraft(): Draft {
       appearanceBuyer: { ...EMPTY_DRAFT.appearanceBuyer, ...parsed.appearanceBuyer },
       portraits: { ...parsed.portraits },
       photos: { ...parsed.photos },
-      photoFaces: Array.isArray(parsed.photoFaces) ? parsed.photoFaces : [],
+      photoFaces,
       photoAssign: { ...parsed.photoAssign },
+      hasPhoto: Boolean(parsed.hasPhoto) || photoFaces.length > 0,
       extraKids: Number(parsed.extraKids) || 0,
       reminderOptIn: Boolean(parsed.reminderOptIn),
     };
@@ -267,6 +269,7 @@ export function FunnelWizard({
           hasPhoto: false,
           photos: {},
           photoPath: "",
+          photoFaces: [],
           photoAssign: {},
         };
         persist(nextDraft);

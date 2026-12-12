@@ -421,6 +421,15 @@ const SHORT_SKIP = new Set<FunnelStep>([
   "portraits",
 ]);
 
+/** Visages détectés ou photo enregistrée : le chemin photo-qui, pas les deux apparences. */
+export function hasFacePhotos(draft: Draft): boolean {
+  return Boolean(
+    (draft.photoFaces && draft.photoFaces.length > 0) ||
+      draft.photoPath ||
+      Object.values(draft.photos || {}).some(Boolean),
+  );
+}
+
 function shouldSkip(step: FunnelStep, draft: Draft): boolean {
   if (step === "figures") return true;
   if (!showUpsells() && (step === "chanson" || step === "livre")) return true;
@@ -430,12 +439,15 @@ function shouldSkip(step: FunnelStep, draft: Draft): boolean {
     return true;
   }
   if (step === "prenom-acheteur" && isCoupleLike(draft.recipient)) return true;
-  if ((step === "apparence-1" || step === "apparence-2") && (draft.skipAppearance || draft.hasPhoto)) {
+  if (
+    (step === "apparence-1" || step === "apparence-2") &&
+    (draft.skipAppearance || draft.hasPhoto || hasFacePhotos(draft))
+  ) {
     return true;
   }
   if (step === "lieu-detail" && !draft.place) return true;
   if (step === "histoire-detail" && !draft.originStory) return true;
-  if (step === "photo-qui" && !(draft.photoFaces && draft.photoFaces.length > 0)) return true;
+  if (step === "photo-qui" && !hasFacePhotos(draft)) return true;
   return false;
 }
 
@@ -489,7 +501,7 @@ export function prevStep(current: FunnelStep, draft: Draft): FunnelStep | null {
  * et le dernier pas est N sur N. Sans photo, le total ne bouge pas.
  */
 function photoQuiResolved(draft: Draft): boolean {
-  return Boolean(draft.hasPhoto && photoQuiState(draft) === "ok");
+  return (draft.hasPhoto || hasFacePhotos(draft)) && photoQuiState(draft) === "ok";
 }
 
 function progressSkip(step: FunnelStep, draft: Draft): boolean {

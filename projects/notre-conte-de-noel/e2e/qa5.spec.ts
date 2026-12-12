@@ -303,25 +303,43 @@ test("ami et autre : tuiles couple et Surprise en chips texte", async ({ page })
   await expect(page.getByTestId("chip-img-personne-dautre")).toHaveCount(0);
 });
 
-test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", async ({ page }) => {
-  await seedDraft(page, {
+function coupleEmailDraft(extra: Record<string, unknown> = {}) {
+  return {
+    ...EMPTY_DRAFT,
+    extras: { ...EMPTY_DRAFT.extras },
+    portraits: {},
+    recipient: "mari" as const,
     recipientFirstName: "Léa",
     buyerFirstName: "Paul",
     place: "Au travail",
     originStory: "Un regard",
-  });
+    ...extra,
+  };
+}
+
+async function openEmail(page: Page, extra: Record<string, unknown> = {}) {
   await page.goto("/questions/email");
   await dismissCookies(page);
+  await page.evaluate(
+    ({ key, draft }) => {
+      window.localStorage.setItem(key, JSON.stringify(draft));
+    },
+    { key: DRAFT_STORAGE_KEY, draft: coupleEmailDraft(extra) },
+  );
+  await page.reload();
+  await dismissCookies(page);
+  await expect(page.getByTestId("input-email")).toBeVisible();
+  await expect(page.getByTestId("step-email")).toBeVisible();
+}
+
+test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", async ({ page }) => {
+  await openEmail(page);
   const noPhoto = await page.getByTestId("step-progress").innerText();
   const noPhotoTotal = Number(noPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   const noPhotoCurrent = Number(noPhoto.match(/Étape (\d+)/)?.[1] ?? 0);
   expect(noPhotoCurrent).toBe(noPhotoTotal);
 
-  await seedDraft(page, {
-    recipientFirstName: "Léa",
-    buyerFirstName: "Paul",
-    place: "Au travail",
-    originStory: "Un regard",
+  await openEmail(page, {
     hasPhoto: true,
     photoConsent: true,
     photoFaces: [
@@ -330,7 +348,6 @@ test("e-mail : N sur N une fois photo-qui résolu, total inchangé sans photo", 
     ],
     photoAssign: { recipient: "f1", buyer: "f2" },
   });
-  await page.goto("/questions/email");
   const withPhoto = await page.getByTestId("step-progress").innerText();
   const withPhotoTotal = Number(withPhoto.match(/sur (\d+)/)?.[1] ?? 0);
   const withPhotoCurrent = Number(withPhoto.match(/Étape (\d+)/)?.[1] ?? 0);

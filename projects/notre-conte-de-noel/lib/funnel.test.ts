@@ -16,6 +16,7 @@ import { funnelOptionManifest, missingFunnelImages } from "./funnel-options.ts";
 import {
   applyCharacterPhoto,
   EMPTY_DRAFT,
+  hasFacePhotos,
   EXTRA_TRAIT_CHIPS,
   FUNNEL_STEPS,
   petBreedsFor,
@@ -247,6 +248,13 @@ test("compteur d'étapes : le parcours visible avance de 1 et le total ne recule
   const emailAssigned = stepIndex("email", assigned);
   assert.equal(emailAssigned.total, emailNoPhoto.total - 1);
   assert.equal(emailAssigned.current, emailAssigned.total);
+  const facesWithoutFlag = { ...assigned, hasPhoto: false };
+  assert.equal(hasFacePhotos(facesWithoutFlag), true);
+  assert.ok(!visibleSteps(facesWithoutFlag).includes("apparence-1"));
+  assert.ok(visibleSteps(facesWithoutFlag).includes("photo-qui"));
+  assert.ok(!visibleSteps(facesWithoutFlag).includes("apparence-2"));
+  assert.equal(stepIndex("email", facesWithoutFlag).total, emailAssigned.total);
+  assert.equal(stepIndex("email", facesWithoutFlag).current, stepIndex("email", facesWithoutFlag).total);
   const shownAssigned = visibleSteps(assigned);
   for (let i = 1; i < shownAssigned.length; i += 1) {
     const prev = stepIndex(shownAssigned[i - 1], assigned);
