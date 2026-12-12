@@ -50,6 +50,13 @@ test("home : film 3D, destinataires couple, CTA au premier écran SE", async ({ 
   await expect(page.getByTestId("photo-to-3d-pair-couple-f")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-pair-soon")).toHaveCount(0);
   await expect(page.getByTestId("photo-to-3d-empty")).toHaveCount(0);
+  for (const id of ["couple-chloe-maxime", "couple-maya-kevin", "couple-clara-louis"]) {
+    await expect(page.getByTestId(`photo-to-3d-pair-${id}`)).toBeVisible();
+  }
+  await expect(page.getByTestId("before-after")).toBeVisible();
+  await page.getByTestId("before-after-range").fill("20");
+  await expect(page.getByTestId("home-privacy")).toContainText("Vos données restent privées");
+  await expect(page.getByText("Et pour finir, votre dédicace")).toHaveCount(0);
   await expect(page.getByTestId("still-carousel")).toBeVisible();
   await expect(page.getByTestId("still-carousel").locator("img").first()).toHaveAttribute(
     "src",
